@@ -36,6 +36,28 @@ if [ -n "${CLAUDECODE:-}${AIDER:-}" ]; then
 fi
 
 
+# Ghostty tab titles: repo name (or last two dirs) at the prompt, plus the
+# command while it runs; ghostty's own title feature is off (no-title)
+if [[ "${TERM_PROGRAM:-}" == ghostty ]]; then
+  _tab_title_base() {
+    local dir=$PWD
+    while [[ $dir != / ]]; do
+      # -e: worktrees and submodules have a .git file, not a directory
+      [[ -e $dir/.git ]] && { print -r -- ${dir:t}; return; }
+      dir=${dir:h}
+    done
+    print -rP -- '%2~'
+  }
+  _tab_title_precmd() { print -rn -- $'\e]0;'"$(_tab_title_base)"$'\a'; }
+  _tab_title_preexec() {
+    local cmd=${${(z)1}[1]}
+    print -rn -- $'\e]0;'"$(_tab_title_base) › ${cmd:t}"$'\a'
+  }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook precmd _tab_title_precmd
+  add-zsh-hook preexec _tab_title_preexec
+fi
+
 # setup starship
 if command_exists starship; then
   eval "$(starship init zsh)"
