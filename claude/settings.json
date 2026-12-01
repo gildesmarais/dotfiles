@@ -67,6 +67,18 @@
           }
         ]
       }
+    ],
+    "Notification": [
+      { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
+    ],
+    "PostToolUse": [
+      { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
     ]
   },
   "enabledPlugins": {

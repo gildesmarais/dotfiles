@@ -1,0 +1,41 @@
+#!/bin/sh
+#
+# claude-attention
+#
+# Claude Code hook: puts ⏳ in front of the Ghostty tab title while Claude
+# waits on the operator, and sends Claude's notifications under the repo's
+# mark, so with several sessions open the one that needs you is known before
+# switching. Hooks run without a terminal, so this writes to the tty of the
+# Claude process that launched it.
+
+[ "${TERM_PROGRAM:-}" = ghostty ] || exit 0
+
+# "|" separates fields; ";" would end an OSC field; control bytes are dropped
+IFS='|' read -r event cwd message <<EOF
+$(jq -r '[.hook_event_name, .cwd, (.message // "")]
+  | map(tostring | gsub("[|;]"; ",") | gsub("[\u0000-\u001f]"; " "))
+  | join("|")')
+EOF
+
+pid=$PPID tty=
+while [ "${pid:-1}" -gt 1 ]; do
+  tty=$(ps -o tty= -p "$pid" | tr -d ' ')
+  case $tty in '' | '??') pid=$(ps -o ppid= -p "$pid" | tr -d ' ') ;; *) break ;; esac
+done
+out=/dev/$tty
+[ -n "$tty" ] && [ -w "$out" ] || exit 0
+
+read -r _ glyph name <<EOF
+$("${0%/*}/repo-mark" "$cwd")
+EOF
+# matches zsh's _tab_title_preexec for the running claude command
+title="$glyph $name › claude"
+
+case $event in
+  Notification)
+    printf '\033]0;⏳ %s\a\033]777;notify;%s %s;%s\a' "$title" "$glyph" "$name" "$message" > "$out" ;;
+  Stop)
+    printf '\033]0;⏳ %s\a' "$title" > "$out" ;;
+  UserPromptSubmit | PostToolUse)
+    printf '\033]0;%s\a' "$title" > "$out" ;;
+esac

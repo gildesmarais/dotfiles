@@ -36,10 +36,10 @@ if [ -n "${CLAUDECODE:-}${AIDER:-}" ]; then
 fi
 
 
-# repo-mark: one color + glyph per repo, shared by the prompt, the Ghostty
-# tab, and Claude's status line; refreshed on cd
+# repo-mark: one color, glyph, and name per repo, shared by the prompt, the
+# Ghostty tab, and Claude's status line and hooks; refreshed on cd
 if command_exists repo-mark; then
-  _repo_mark_chpwd() { read -r REPO_COLOR REPO_GLYPH <<< "$(repo-mark)"; }
+  _repo_mark_chpwd() { read -r REPO_COLOR REPO_GLYPH REPO_NAME <<< "$(repo-mark)"; }
   autoload -Uz add-zsh-hook
   add-zsh-hook chpwd _repo_mark_chpwd
   _repo_mark_chpwd
@@ -49,14 +49,13 @@ fi
 # prompt, plus the command while it runs; ghostty's own title feature is off
 # (no-title). Titles can't be colored, so the cursor carries the repo color.
 if [[ "${TERM_PROGRAM:-}" == ghostty ]]; then
+  # claude-attention rewrites this title while Claude waits; keep them alike
   _tab_title_base() {
-    local dir=$PWD mark=${REPO_GLYPH:+$REPO_GLYPH }
-    while [[ $dir != / ]]; do
-      # -e: worktrees and submodules have a .git file, not a directory
-      [[ -e $dir/.git ]] && { print -r -- "$mark${dir:t}"; return; }
-      dir=${dir:h}
-    done
-    print -rP -- "$mark%2~"
+    if [[ -n ${REPO_NAME:-} ]]; then
+      print -r -- "$REPO_GLYPH $REPO_NAME"
+    else
+      print -rP -- '%2~'
+    fi
   }
   _tab_title_precmd() {
     print -rn -- $'\e]0;'"$(_tab_title_base)"$'\a'
@@ -64,8 +63,9 @@ if [[ "${TERM_PROGRAM:-}" == ghostty ]]; then
     [[ -n ${REPO_COLOR:-} ]] && print -rn -- $'\e]12;'"$REPO_COLOR"$'\a'
   }
   _tab_title_preexec() {
-    local cmd=${${(z)1}[1]}
-    print -rn -- $'\e]0;'"$(_tab_title_base) › ${cmd:t}"$'\a'
+    # array, so a one-word command isn't indexed as a string ("claude" -> "c")
+    local -a words=(${(z)1})
+    print -rn -- $'\e]0;'"$(_tab_title_base) › ${words[1]:t}"$'\a'
   }
   # OSC 112 hands the cursor color back to the theme when the shell exits
   _cursor_color_reset() { print -rn -- $'\e]112\a'; }

@@ -32,15 +32,14 @@ $(jq -r '[
 ] | map(tostring) | join("|")')
 EOF
 
-root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || root=$dir
-read -r hex glyph <<EOF
+read -r hex glyph name <<EOF
 $("${0%/*}/repo-mark" "$dir")
 EOF
 hex=${hex#\#}
 r=$(printf %d "0x$(echo "$hex" | cut -c1-2)")
 g=$(printf %d "0x$(echo "$hex" | cut -c3-4)")
 b=$(printf %d "0x$(echo "$hex" | cut -c5-6)")
-out=$(printf '%s[38;2;%s;%s;%sm%s %s%s' "$esc" "$r" "$g" "$b" "$glyph" "${root##*/}" "$reset")
+out=$(printf '%s[38;2;%s;%s;%sm%s %s%s' "$esc" "$r" "$g" "$b" "$glyph" "$name" "$reset")
 
 # --no-optional-locks: never contend with git commands Claude is running
 branch=$(git -C "$dir" branch --show-current 2>/dev/null)

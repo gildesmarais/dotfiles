@@ -2,25 +2,39 @@
 #
 # repo-mark [DIR]
 #
-# Prints "HEX GLYPH" for DIR's git repo (or DIR itself outside a repo).
-# One owner for the zsh prompt mark and the Claude Code status line, so a
-# folder looks the same everywhere. Stable per path; overrides pin favorites.
+# Prints "HEX GLYPH NAME" for DIR's git repo (or DIR itself outside a repo).
+# One owner for the zsh prompt, Ghostty tab title, Claude status line, and
+# Claude attention hooks, so a folder looks the same everywhere. Stable per
+# path; overrides pin favorites. NAME is the repo name, else the last two
+# directories, and may contain spaces, so it comes last.
 
 dir=${1:-$PWD}
-root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || root=$dir
+if root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null); then
+  name=${root##*/}
+else
+  root=$dir
+  case $dir in
+    "$HOME") name='~' ;;
+    "$HOME"/*/*) name=${dir%/*}; name=${name##*/}/${dir##*/} ;;
+    "$HOME"/*) name=\~/${dir##*/} ;;
+    /*/*) name=${dir%/*}; name=${name##*/}/${dir##*/} ;;
+    *) name=$dir ;;
+  esac
+fi
 
 case $root in
-  "$HOME/.dotfiles") echo '#ff8800 ●'; exit ;; # neon-ember accent
+  "$HOME/.dotfiles") echo "#ff8800 ● $name"; exit ;; # neon-ember accent
 esac
 
 sum=$(printf %s "$root" | cksum | cut -d' ' -f1)
 
-# hue alone tops out near eight clearly distinct colors on a dark
-# background, so shape is a second channel: 8 hues x 3 glyphs = 24 marks.
-# Orange stays out so it marks only the dotfiles.
-set -- '#ff3b3b' '#ffe033' '#3ddc5a' '#00e5ff' '#3d6bff' '#a35cff' '#ff5cc8' '#f0f0f0'
-shift $((sum % 8))
+# Hue tops out near eight clearly distinct colors, so shape is a second
+# channel: 6 hues x 4 glyphs = 24 marks. Red and yellow stay out because
+# they mean warning and error in the prompt and status line; orange marks
+# only the dotfiles.
+set -- '#3ddc5a' '#00e5ff' '#3d6bff' '#a35cff' '#ff5cc8' '#f0f0f0'
+shift $((sum % 6))
 hex=$1
-set -- ● ◆ ▲
-shift $((sum / 8 % 3))
-echo "$hex $1"
+set -- ● ◆ ▲ ■
+shift $((sum / 6 % 4))
+echo "$hex $1 $name"
