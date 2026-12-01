@@ -1,5 +1,6 @@
 {
   "env": {
+    "CLAUDE_CODE_DISABLE_TERMINAL_TITLE": "1",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
     "GH_PROMPT_DISABLED": "1",
     "GIT_TERMINAL_PROMPT": "0"
