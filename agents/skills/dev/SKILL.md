@@ -4,7 +4,7 @@ description: >-
   Build entry: classify, route language packs, phase commits. Use for implement,
   fix, feature, code change, implementation or phased plan, optimize, hot
   path, profile.
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Dev
