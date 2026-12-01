@@ -2,16 +2,56 @@
 #
 # claude-statusline
 #
-# Claude Code status line: the folder's repo-mark plus the repo name,
-# matching the zsh prompt mark.
+# Claude Code status line: the folder's repo-mark and name (matching the zsh
+# prompt), git branch with a dirty star, context use, model, lines changed,
+# and plan usage once it nears the cap. Reads the session JSON on stdin.
 
-dir=$(jq -r '.workspace.current_dir')
+esc=$(printf '\033')
+reset="${esc}[0m"
+dim="${esc}[2m"
+yellow="${esc}[33m"
+red="${esc}[31m"
+
+# color for a 0-100 share: plain, then yellow from 60, red from 80
+level() {
+  if [ "$1" -ge 80 ]; then printf %s "$red"
+  elif [ "$1" -ge 60 ]; then printf %s "$yellow"
+  fi
+}
+
+# "|" because read merges runs of whitespace separators, dropping empty fields
+IFS='|' read -r dir model ctx added removed limit <<EOF
+$(jq -r '[
+  .workspace.current_dir,
+  .model.display_name,
+  (.context_window.used_percentage // "" | if . == "" then . else floor end),
+  (.cost.total_lines_added // 0),
+  (.cost.total_lines_removed // 0),
+  ([.rate_limits.five_hour.used_percentage, .rate_limits.seven_day.used_percentage]
+    | map(select(. != null)) | max // "" | if . == "" then . else floor end)
+] | map(tostring) | join("|")')
+EOF
+
 root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || root=$dir
-read -r hex glyph <<MARK
+read -r hex glyph <<EOF
 $("${0%/*}/repo-mark" "$dir")
-MARK
+EOF
 hex=${hex#\#}
 r=$(printf %d "0x$(echo "$hex" | cut -c1-2)")
 g=$(printf %d "0x$(echo "$hex" | cut -c3-4)")
 b=$(printf %d "0x$(echo "$hex" | cut -c5-6)")
-printf '\033[38;2;%s;%s;%sm%s %s\033[0m' "$r" "$g" "$b" "$glyph" "${root##*/}"
+out=$(printf '%s[38;2;%s;%s;%sm%s %s%s' "$esc" "$r" "$g" "$b" "$glyph" "${root##*/}" "$reset")
+
+# --no-optional-locks: never contend with git commands Claude is running
+branch=$(git -C "$dir" branch --show-current 2>/dev/null)
+if [ -n "$branch" ]; then
+  [ -n "$(git --no-optional-locks -C "$dir" status --porcelain -uno 2>/dev/null)" ] && branch="$branch*"
+  out="$out  $branch"
+fi
+
+[ -n "$ctx" ] && out="$out  $(level "$ctx")ctx $ctx%$reset"
+out="$out  $dim$model$reset"
+[ "$added$removed" != 00 ] && out="$out  $dim+$added/−$removed$reset"
+[ -n "$limit" ] && [ "$limit" -ge 70 ] && out="$out  $(level "$limit")limit $limit%$reset"
+
+printf '%s' "$out"
