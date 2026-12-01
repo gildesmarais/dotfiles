@@ -1,0 +1,26 @@
+#!/bin/sh
+#
+# repo-mark [DIR]
+#
+# Prints "HEX GLYPH" for DIR's git repo (or DIR itself outside a repo).
+# One owner for the zsh prompt mark and the Claude Code status line, so a
+# folder looks the same everywhere. Stable per path; overrides pin favorites.
+
+dir=${1:-$PWD}
+root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || root=$dir
+
+case $root in
+  "$HOME/.dotfiles") echo '#ff8800 ●'; exit ;; # neon-ember accent
+esac
+
+sum=$(printf %s "$root" | cksum | cut -d' ' -f1)
+
+# hue alone tops out near eight clearly distinct colors on a dark
+# background, so shape is a second channel: 8 hues x 3 glyphs = 24 marks.
+# Orange stays out so it marks only the dotfiles.
+set -- '#ff3b3b' '#ffe033' '#3ddc5a' '#00e5ff' '#3d6bff' '#a35cff' '#ff5cc8' '#f0f0f0'
+shift $((sum % 8))
+hex=$1
+set -- ● ◆ ▲
+shift $((sum / 8 % 3))
+echo "$hex $1"

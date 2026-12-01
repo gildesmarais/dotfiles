@@ -1,8 +1,8 @@
 # Get editor completions based on the config schema
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Inserts a blank line between shell prompts
-add_newline = true
+# zshrc adds the blank line between prompts, ahead of its repo-color dot
+add_newline = false
 
 # Faster prompt for demos and workshops
 command_timeout = 500

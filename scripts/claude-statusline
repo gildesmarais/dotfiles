@@ -1,0 +1,17 @@
+#!/bin/sh
+#
+# claude-statusline
+#
+# Claude Code status line: the folder's repo-mark plus the repo name,
+# matching the zsh prompt mark.
+
+dir=$(jq -r '.workspace.current_dir')
+root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || root=$dir
+read -r hex glyph <<MARK
+$("${0%/*}/repo-mark" "$dir")
+MARK
+hex=${hex#\#}
+r=$(printf %d "0x$(echo "$hex" | cut -c1-2)")
+g=$(printf %d "0x$(echo "$hex" | cut -c3-4)")
+b=$(printf %d "0x$(echo "$hex" | cut -c5-6)")
+printf '\033[38;2;%s;%s;%sm%s %s\033[0m' "$r" "$g" "$b" "$glyph" "${root##*/}"

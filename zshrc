@@ -36,31 +36,58 @@ if [ -n "${CLAUDECODE:-}${AIDER:-}" ]; then
 fi
 
 
-# Ghostty tab titles: repo name (or last two dirs) at the prompt, plus the
-# command while it runs; ghostty's own title feature is off (no-title)
+# repo-mark: one color + glyph per repo, shared by the prompt, the Ghostty
+# tab, and Claude's status line; refreshed on cd
+if command_exists repo-mark; then
+  _repo_mark_chpwd() { read -r REPO_COLOR REPO_GLYPH <<< "$(repo-mark)"; }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook chpwd _repo_mark_chpwd
+  _repo_mark_chpwd
+fi
+
+# Ghostty tab titles: repo-mark glyph and repo name (or last two dirs) at the
+# prompt, plus the command while it runs; ghostty's own title feature is off
+# (no-title). Titles can't be colored, so the cursor carries the repo color.
 if [[ "${TERM_PROGRAM:-}" == ghostty ]]; then
   _tab_title_base() {
-    local dir=$PWD
+    local dir=$PWD mark=${REPO_GLYPH:+$REPO_GLYPH }
     while [[ $dir != / ]]; do
       # -e: worktrees and submodules have a .git file, not a directory
-      [[ -e $dir/.git ]] && { print -r -- ${dir:t}; return; }
+      [[ -e $dir/.git ]] && { print -r -- "$mark${dir:t}"; return; }
       dir=${dir:h}
     done
-    print -rP -- '%2~'
+    print -rP -- "$mark%2~"
   }
-  _tab_title_precmd() { print -rn -- $'\e]0;'"$(_tab_title_base)"$'\a'; }
+  _tab_title_precmd() {
+    print -rn -- $'\e]0;'"$(_tab_title_base)"$'\a'
+    # OSC 12 cursor color, re-sent each prompt in case a program changed it
+    [[ -n ${REPO_COLOR:-} ]] && print -rn -- $'\e]12;'"$REPO_COLOR"$'\a'
+  }
   _tab_title_preexec() {
     local cmd=${${(z)1}[1]}
     print -rn -- $'\e]0;'"$(_tab_title_base) › ${cmd:t}"$'\a'
   }
+  # OSC 112 hands the cursor color back to the theme when the shell exits
+  _cursor_color_reset() { print -rn -- $'\e]112\a'; }
   autoload -Uz add-zsh-hook
   add-zsh-hook precmd _tab_title_precmd
   add-zsh-hook preexec _tab_title_preexec
+  add-zsh-hook zshexit _cursor_color_reset
 fi
 
 # setup starship
 if command_exists starship; then
   eval "$(starship init zsh)"
+
+  # repo-mark before the prompt; zsh owns the blank line between prompts
+  # (starship add_newline is off) because starship's own newline would land
+  # before the mark
+  if [[ -n ${REPO_GLYPH:-} ]]; then
+    _prompt_gap_precmd() { (( ${+_prompt_drawn} )) && _prompt_gap=$'\n'; _prompt_drawn=1; }
+    PROMPT='${_prompt_gap}%F{${REPO_COLOR}}${REPO_GLYPH}%f '"$PROMPT"
+    # no gap on the first prompt, so a fresh shell starts at the top
+    add-zsh-hook precmd _prompt_gap_precmd
+  fi
 fi
 
 # setup fzf

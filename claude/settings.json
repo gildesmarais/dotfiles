@@ -86,6 +86,10 @@
       "autoCompactWindow": 400000
     }
   },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.scripts/claude-statusline"
+  },
   "theme": "dark",
   "autoMode": {
     "allow": [
