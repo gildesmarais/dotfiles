@@ -46,6 +46,7 @@ Single Build entry. Load packs/overlays by name, never paste their bodies. Repo 
 5. **No destructive git** (`push --force`, hard reset, …) unless explicitly asked.
 6. **Validation:** repo-native entrypoints, narrow → broad, per phase. Claim green only on an observed exit 0 per cited command. Check the diff against every `AGENTS.md` rule naming a touched surface (file kind, layer, route); loading a rule does not apply it.
    - **Lint:** first safe-autocorrect touched files via the repo wrapper (`rubocop -a`, `eslint --fix`, `ruff check --fix`, `prettier -w`), output to `/dev/null`, exit ignored; unsafe or repo-wide only per `AGENTS.md`, never generated trees. Then check, one line per offense (`rubocop --format emacs`, `ruff check --output-format concise`), first 40 lines; hand-fix from flagged hunks only.
+7. **Ordered identifiers** other branches also mint (migration versions, numbered files, sequence ids) come from the framework generator or the clock, never hand-picked; re-check for duplicates after merging the base.
 
 ## Branch reference
 

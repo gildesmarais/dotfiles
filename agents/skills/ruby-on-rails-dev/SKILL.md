@@ -29,6 +29,10 @@ Scope: controllers, routes, models, services, policies, serializers, workers/mai
 
 rswag keys `response` by status, so a second same-code `response` overwrites (allowed only with `document: false`). Put every variant in that one block: uniquely named examples (duplicate names overwrite), each with nested context, `let`s, and `run_test!`. Declare the schema once; widen it (`additionalProperties` or `oneOf`) so every example validates. Regenerate OpenAPI from request specs; never hand-edit. Enums: document format/defaults/examples at schema level.
 
+## Migrations
+
+Create with `bin/rails g migration` (stamps current UTC time); never hand-pick or round a version. After merging the base, `ls db/migrate | cut -c1-14 | sort | uniq -d` must be empty and the branch's migrations must sort after the base's. On a clash, `git mv` to a fresh timestamp and set the `schema.rb` version to the newest.
+
 ## Handoff deltas
 
 Rails-layer impact, authz/tenancy impact, API contract impact, security-skill invocation status, validation gaps.
