@@ -29,7 +29,7 @@ Repo-local conventions also apply. `Resolves: DEBT-<NUMBER>`: [`../../harvest/re
 - Base: `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name` → `git symbolic-ref refs/remotes/origin/HEAD` → repo-declared base; ask only if underivable.
 - Unasked open needs a green gate; red → stop, report. On default branch → branch first.
 - Push with upstream, confirm, then `gh pr create --draft --base <default> --title … --body …`. `gh` unavailable → URL/manual step.
-- `gh pr checks --watch --fail-fast`: clean/none → `gh pr ready`; red → stay draft, report. Never merge.
+- Checks register seconds after the push, and `gh pr checks --watch` exits at once while none exist; wait until `gh pr checks` lists one (none after a minute = no CI), then `--watch --fail-fast`: green or no CI → `gh pr ready`; red → stay draft, report. Never merge.
 
 ## Ticket sync
 
