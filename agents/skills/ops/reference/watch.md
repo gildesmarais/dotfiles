@@ -7,11 +7,12 @@ One background process per profile. `start` arms it after the first brief.
 Skip when `ops-github doctor` shows `watcher_alive`. `ops-github watch` runs:
 
 ```sh
-ops-github --state-dir <dir> watch --brief-every <sec> 2>&1 | grep -E --line-buffered 'OPS_GITHUB_WAKE|rror|FAIL'
+OPS_GITHUB_DRY=<0|1> ops-github --state-dir <dir> watch --brief-every <sec> 2>&1 | grep -E --line-buffered 'OPS_GITHUB_WAKE|rror|FAIL'
 ```
 
 - Claude Code: `Monitor` with `timeout_ms` 1800000; re-arm on expiry.
-- No `nohup … &`. `<sec>` = `brief_every` from config.
+- No `nohup … &`. `<sec>` = `brief_every` from config;
+  `OPS_GITHUB_DRY` from `github.dry` (SKILL.md Shared prep).
 
 ## Wake
 

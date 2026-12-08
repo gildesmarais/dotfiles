@@ -35,7 +35,10 @@ on **act** (Tier 2/3 brief, checkpoints, verify); briefs and wakes need none of 
 ## Shared prep
 
 1. `ops-github doctor` exit 0; escalate network for `gh`. Profile config
-   `~/.local/state/ops/<profile>/config.json` (see setup).
+   `~/.local/state/ops/<profile>/config.json` (see setup). The CLI reads only
+   env: prefix every `ops-github` call (tick, watch, act) with
+   `OPS_GITHUB_DRY=1` when `github.dry` is true, else `OPS_GITHUB_DRY=0`. Envelope
+   `dry` must match config; on mismatch, stop and re-arm.
 2. Print the Active Config Banner on start, after setup, and after `/compact`.
 3. After `/compact`, re-read only the Brain Ledger and `ops-github ledger summary`.
 4. A leaf failure degrades one channel, never the others.
