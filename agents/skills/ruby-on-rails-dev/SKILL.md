@@ -33,6 +33,8 @@ rswag keys `response` by status, so a second same-code `response` overwrites (al
 
 Create with `bin/rails g migration` (stamps current UTC time); never hand-pick or round a version. After merging the base, `ls db/migrate | cut -c1-14 | sort | uniq -d` must be empty and the branch's migrations must sort after the base's. On a clash, `git mv` to a fresh timestamp and set the `schema.rb` version to the newest.
 
+Modern baseline: when the declared version supports it (dev: Modernize touched code), `params.expect` (Rails 8.0+), `enum :status, {…}` syntax, `normalizes`, `Rails.event`/Solid* defaults per `config.load_defaults`.
+
 ## Handoff deltas
 
 Rails-layer impact, authz/tenancy impact, API contract impact, security-skill invocation status, validation gaps.

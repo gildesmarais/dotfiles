@@ -30,6 +30,8 @@ Apple public APIs and shipped module public interfaces — unless the ask or `AG
 
 Hot path → `$dev` `design` → `architecture` `performance` first; recipes after its stop rules: [`reference.md`](reference.md).
 
+Modern baseline: when the declared version supports it (dev: Modernize touched code), async/await over completion handlers, `if`/`switch` expressions, Swift Testing over XCTest for new tests, typed throws, `Sendable`/actors over locks.
+
 ## Compose routes
 
 - UI → `swiftui-dev` (with this pack).

@@ -18,6 +18,8 @@ Scope: views, navigation, layout, WidgetKit, AppKit bridges, Transferable, prese
 - Outbound data mirroring stays unidirectional: no `.onChange` on properties updated by outbound text flushes.
 - Persist via one non-reentrant trigger, not stacked parallel `.onChange` modifiers.
 
+- Modern baseline: when the declared version supports it (dev: Modernize touched code), `@Observable` (iOS 17+) over `ObservableObject`, `NavigationStack` over `NavigationView`, `#Preview` over `PreviewProvider`, `.onChange` two-arg form.
+
 ## Handoff deltas
 
 UI-layer impact, AppKit bridge touch, optional-pack invocation status, validation gaps.

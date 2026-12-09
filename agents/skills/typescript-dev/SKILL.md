@@ -36,6 +36,8 @@ Load [`reference.md`](reference.md) for boundary typing, dual compilers, schema 
 
 - React / Next performance → `vercel-react-best-practices` when installed.
 
+Modern baseline: when the declared version supports it (dev: Modernize touched code), `satisfies`, `import type`, `using` (needs target/lib support), discriminated unions over flag bags, `unknown` over `any`.
+
 ## Non-goals
 
 Type-level golf and default branded-type theater; inventing ESLint rules (cite `AGENTS.md`); framework list/scroll/UI recipes (overlays).

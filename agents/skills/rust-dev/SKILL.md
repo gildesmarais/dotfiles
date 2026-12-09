@@ -20,5 +20,7 @@ Crate public API / semver-stable surfaces and documented FFI boundaries — unle
 
 ## Deltas
 
+- Modern baseline: when the declared version supports it (dev: Modernize touched code), `let … else`, let chains (2024 edition), `?` over `match` on Result/Option, inline format args, `LazyLock` over `lazy_static`.
+
 - Entrypoints: `cargo test`, `cargo clippy`, project wrappers, `mise exec --`, Make targets.
 - Measured perf / hot path → `$dev` `design` → `architecture` `performance`; then [`reference.md`](reference.md).

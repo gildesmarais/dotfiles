@@ -47,6 +47,10 @@ Single Build entry. Load packs/overlays by name, never paste their bodies. Repo 
 6. **Validation:** repo-native entrypoints, narrow → broad, per phase. Claim green only on an observed exit 0 per cited command. Check the diff against every `AGENTS.md` rule naming a touched surface (file kind, layer, route); loading a rule does not apply it.
    - **Lint:** first safe-autocorrect touched files via the repo wrapper (`rubocop -a`, `eslint --fix`, `ruff check --fix`, `prettier -w`), output to `/dev/null`, exit ignored; unsafe or repo-wide only per `AGENTS.md`, never generated trees. Then check, one line per offense (`rubocop --format emacs`, `ruff check --output-format concise`), first 40 lines; hand-fix from flagged hunks only.
 7. **Ordered identifiers** other branches also mint (migration versions, numbered files, sequence ids) come from the framework generator or the clock, never hand-picked; re-check for duplicates after merging the base.
+8. **Modernize touched code:** rewrite only symbols/blocks the change touches, never whole files or untouched files, to the current idiom of the version the repo declares (`.ruby-version`, Gemfile Rails, tsconfig target/strict, Cargo edition, Swift tools version), never newer.
+   - Behavior-preserving, in its own `refactor:` commit before the behavior commit, gate green between. Skip for a one-line hotfix or when it would outgrow review; note it in Discoveries.
+   - A mechanically checkable idiom → propose a linter rule in Discoveries, not more prose.
+   - Hands: this is part of the smallest correct change.
 
 ## Branch reference
 

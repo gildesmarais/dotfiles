@@ -9,7 +9,8 @@ Fixed part first, task fields last (cached prefix). Worktrees do not start on th
 ```text
 Read ~/.agents/skills/dev/SKILL.md, follow branch `implement`. You are a Hand:
 one task, then return. Narrowest check per iteration, full gate once at the
-end; smallest correct change; improvements → Discoveries.
+end; smallest correct change, plus modernizing touched code per dev; other
+improvements → Discoveries.
 At the timebox, a wrong assumption, or one check failing twice with no new hypothesis, return `blocked`
 or `partial` with evidence. Run Setup; edit only whitelisted paths; commit on your branch per the commit law;
 no push, merge, or rebase. Follow Token hygiene in ~/.agents/skills/dev/reference/plan.md. Return the
@@ -19,6 +20,7 @@ Checkpoint `plan`: after orientation reads, before the first edit, return only
 continued. `plan+done` also returns `Plan` before the full gate.
 
 Task: <id> — <imperative intent>
+Why: <user/product outcome; pointer to repo product docs (golden paths, personas) when they exist>
 Repo: <root>
 Base: <target branch>@<sha> — Setup: `git switch -c brain/<id> <sha>`
 Whitelist: <paths>
@@ -85,6 +87,7 @@ Opt-in: cheaper Brain plus a stronger advisor (Fable class, never weaker than th
 ## Re-plan
 
 After every verdict, fold `Discoveries` into Backlog; merge, split, reorder, drop, or add tranches, one-line reason each. Unknowns first, cosmetic last; cut scope before stretching time (cuts become residuals). Product scope → `product-owner` `gate`.
+At each slice end, rank accumulated Discoveries and report the top 3 to the operator as proposals (one line each: what, why, rough cost). Never edit on them unasked; accepted ones become tranches.
 
 ## Brain Ledger
 
