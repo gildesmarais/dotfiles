@@ -11,41 +11,40 @@ description: >-
 
 | User intent                                                  | Branch                                         |
 | ------------------------------------------------------------ | ---------------------------------------------- |
-| Commit session work, push, create PR                         | [**open**](reference/open.md)                  |
-| Split one branch into smaller PRs                            | [**slice**](reference/slice.md)                |
-| Update PR title and/or description (no code)                 | [**retitle**](reference/retitle.md)            |
-| Submit already-verified findings on a PR                     | [**comment**](reference/comment.md)            |
-| Fix review feedback end-to-end (assess, code, push, resolve) | [**resolve**](reference/resolve.md)            |
-| Respond on existing threads only — no new findings, no code  | [**reply**](reference/reply.md)                |
-| Fix failing CI on a PR / Actions run                         | [**fix-ci**](reference/fix-ci.md)              |
-| Resolve merge conflicts / rebase PR onto base                | [**conflicts**](reference/conflicts.md)        |
+| Commit, push, create PR                         | [**open**](reference/open.md)                  |
+| Split a branch into smaller PRs                            | [**slice**](reference/slice.md)                |
+| Update PR title/description (no code)                 | [**retitle**](reference/retitle.md)            |
+| Post verified findings                     | [**comment**](reference/comment.md)            |
+| Fix review feedback (assess, code, push, resolve) | [**resolve**](reference/resolve.md)            |
+| Respond on existing threads only; no findings, no code  | [**reply**](reference/reply.md)                |
+| Fix failing CI / Actions run                         | [**fix-ci**](reference/fix-ci.md)              |
+| Resolve conflicts / rebase onto base                | [**conflicts**](reference/conflicts.md)        |
 
-**Unblock chain** ("unblock", "make merge-ready", "get this PR green"; preserve intents, push with lease when rebased): refresh live PR state each pass; **conflicts** → **resolve** → **fix-ci**; stop for `needs-user`.
+**Unblock chain** ("unblock", "make merge-ready", "get this PR green"; push with lease if rebased): refresh PR state each pass; **conflicts** → **resolve** → **fix-ci**; stop on `needs-user`.
 
-Routing edges: "address/fix PR comments" → **resolve**, not reply. "update the PR" with no code → **retitle**. A ledger of verified findings → **comment**; "review the PR" / "post review" without a ledger → stop, `review.gil` (`findings` or `publish`). "Why is CI failing?" (no fix) → report only.
+Routing edges: "address/fix PR comments" → **resolve**, not reply. Verified-findings ledger → **comment**; "review the PR" / "post review" without one → stop, `review.gil` (`findings` or `publish`). "Why is CI failing?" → report only.
 
 ## Shared prep
 
-- Tools: `git`, `gh`, `jq`; non-interactive.
-- Target PR: given, else current branch; ask only when none or several plausible.
-- Threads for **resolve**/**reply** (script path relative to this skill): `./scripts/gh-review-comments --filter unresolved --format json <pr-url>`.
-- Frugal fetches: failing-job logs only (**fix-ci**); unresolved threads only; explicit `--json` fields; never paste raw JSON.
-- Comment/event policy: [`reference/gh-api.md`](reference/gh-api.md). Never auto-approve or merge.
-- Titles, bodies, comments, replies: [`../communication/reference/outward-text.md`](../communication/reference/outward-text.md).
+- Tools: `git`, `gh`, `jq`, non-interactive. Target PR: given, else current branch; ask only if none or ambiguous.
+- Threads for **resolve**/**reply**: `./scripts/gh-review-comments --filter unresolved --format json <pr-url>` (relative to this skill).
+- Frugal fetches: failing-job logs only; unresolved threads only; explicit `--json` fields; no raw JSON.
+- Comment policy: [`reference/gh-api.md`](reference/gh-api.md). Never auto-approve. **Narrow-patch merge** (standing approval): when a fresh-context agent review gave Readiness Yes on the current head, required checks are green, and the PR is one concern (fix, chore, docs, patch dependency bump) with no stable-surface break, migration, auth/secrets, new dependency, or release/publish, run `gh pr merge --auto` with the repo's method. Else ask.
+- Titles, bodies, comments: [`../communication/reference/outward-text.md`](../communication/reference/outward-text.md).
 
 ## Branch reference
 
-Load only the matched branch's reference; the unblock chain loads each step as it runs. Extras: **open** and **retitle** also load [`reference/pr-narrative.md`](reference/pr-narrative.md); **comment**, **resolve** and **reply** load [`reference/gh-api.md`](reference/gh-api.md) when posting or resolving. **slice** blocks open/resolve until its ledger row is ready.
+Load only the matched branch's reference (unblock: each step as it runs). **open** and **retitle** also load [`reference/pr-narrative.md`](reference/pr-narrative.md); **comment**, **resolve**, **reply** load [`reference/gh-api.md`](reference/gh-api.md) when posting. **slice** blocks open/resolve until its ledger row is ready.
 
 ## Handoff
 
-Handoff load: [`../CONTEXT.md`](../CONTEXT.md).
+Load [`../CONTEXT.md`](../CONTEXT.md).
 
-- Green gate + Assure readiness Yes/Conditional → **open** (do not ask "want a PR?").
-- Dependabot PR assessment → `dependabot` **triage** (may call back into **fix-ci**/**conflicts**).
-- Multi-repo attention list → `ops-github`.
+- Green gate + Assure readiness Yes/Conditional → **open** (don't ask "want a PR?").
+- Dependabot PR assessment → `dependabot` **triage** (may call back **fix-ci**/**conflicts**).
+- Multi-repo attention → `ops-github`.
 - After landing, non-obvious review fixes, or systemic CI → `harvest` (`distill`; `debt` → `.agents/debt-ledger.md`).
 
 ## Completion criteria
 
-Per-branch **Done when** in the matched reference. Unblock: conflicts clear, threads triaged, CI green or blockers reported.
+Per-branch **Done when** in the reference. Unblock: conflicts clear, threads triaged, CI green or blockers reported.

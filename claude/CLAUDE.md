@@ -10,4 +10,4 @@ Shell: agent shells have no `noclobber` or `-i` file aliases, so `>`, `cp`, `mv`
 
 Regex: don't use `[...]+\z` on page text, because CodeQL flags it.
 
-Delivery: this is standing approval to commit, push, and open a PR for finished code changes once the repo gate is green, following `pull-request` `open`. CI decides whether the PR leaves draft. Never merge or force-push unasked. Skip when the user says not to, the task changes no code, you are a subagent, or the repo is `~/.dotfiles`, which commits directly to `master`.
+Delivery: this is standing approval to commit, push, and open a PR for finished code changes once the repo gate is green, following `pull-request` `open`. CI decides whether the PR leaves draft. Merge only per `pull-request` narrow-patch merge or on ask; never force-push unasked. Skip when the user says not to, the task changes no code, you are a subagent, or the repo is `~/.dotfiles`, which commits directly to `master`.

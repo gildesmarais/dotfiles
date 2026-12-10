@@ -1,10 +1,10 @@
 # Orchestrate
 
-`brain` `orchestrate`: brief, tiers, verify loop, re-plan, ledger. Optimize wall-clock to shippable at full Definition of Done.
+Optimize wall-clock to shippable at full Definition of Done.
 
 ## Hand brief
 
-Fixed part first, task fields last (cached). Worktrees skip the target branch, hence Setup; parallel Hands get disjoint whitelists.
+Fixed part first, task fields last (cached). Parallel Hands get disjoint whitelists.
 ```text
 Read ~/.agents/skills/dev/SKILL.md, follow branch `implement`. You are a Hand:
 one task, then return. Narrowest check per iteration, full gate once at the
@@ -44,7 +44,7 @@ Return: new head SHA, conflicts + resolution, check exits.
 
 ## Tiers
 
-Per spawn `model` + `effort` + `Checkpoint` (choice rule: `plan.md` Token hygiene):
+Per spawn `model` + `effort` + `Checkpoint`:
 
 - mechanical (rename, lint, format, config) → smallest, low, `none`.
 - one-module change → mid, medium, `none`; `plan` if the brief names an unknown.
@@ -76,15 +76,15 @@ Answer each `Plan` via `SendMessage`: `go`, a correction (<=5 lines), or `stop` 
 
 - **Wave:** ≥3 independent same-shape tranches → one `Workflow` of parallel Hands returning Ledgers (`/brain` is the opt-in), then Verify loop each.
 - **Slice:** one shippable PR on `<TICKET>-<slice>`, else `brain/<goal>-<slice>`, in its own `.claude/worktrees/` checkout; that branch is the Land target. Stack only on a true dependency: open after the parent's CI is green, target the parent, merge its changes.
-- **Ship:** reviewer Hand per slice before push; Readiness No blocks. Then `pull-request` `open`, watch CI in the background, continue other slices. Red CI: a Hand fixes it, two attempts; then stay draft with a residual. Never wait for merge; human review only on ask.
+- **Ship:** reviewer Hand per slice before push; Readiness No blocks. Then `pull-request` `open`, watch CI in the background, continue other slices. Red CI: a Hand fixes it, two attempts; then stay draft with a residual. Narrow patch → merge per `pull-request`; else never wait for merge.
 - **Lean:** after each PR rewrite the ledger, print `Ledger saved, safe to /compact`. On resume, re-poll `gh pr checks`; live state wins.
 - **Worktrees:** share package caches, never build output, unless `AGENTS.md` says otherwise; remove when CI is clean.
 - **Interrupt** and push-notify (also at Project done) only for destructive actions, product scope, a stable-surface break, or another writer. One status line per verdict: `T3 green · PR #42 draft · CI running · 2 left`.
 
 ## Re-plan
 
-After each verdict, fold `Discoveries` and `Ruled out` into Backlog; merge, split, reorder, drop, or add tranches, one-line reason each. Unknowns first, cosmetic last; cut scope before stretching time (cuts become residuals). Product scope → `product-owner` `gate`.
-At each slice end, report the top 3 ranked Discoveries as proposals (one line each: what, why, cost). Never edit on them unasked; accepted ones become tranches.
+After each verdict, fold `Discoveries` and `Ruled out` into Backlog; merge, split, reorder, drop, or add tranches, one-line reason each. Announce the order, never ask it. Unknowns first, cosmetic last; cut scope before stretching time (cuts become residuals). Product scope → `product-owner` `gate`.
+At each slice end, report the top 3 ranked Discoveries as proposals (one line each: what, why, cost). Accepted ones become tranches; never edit unasked.
 
 ## Brain Ledger
 
@@ -96,5 +96,5 @@ Repos: <root> · <target branch> · <expected HEAD> · <gate>
 | Tranche | Repo | Status | SHA | Date | Residual |
 PRs: <slice · number · head SHA · CI>
 Backlog: <ordered ids; last re-plan reason>
-Decisions: <date: decision, why>
+Decisions: <date: decision, why> · Pending: <defaulted choices, asked at slice end>
 ```

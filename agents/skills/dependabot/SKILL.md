@@ -17,8 +17,8 @@ disable-model-invocation: true
 
 ## Shared prep
 
-- Repo generates Dependabot/CODEOWNERS from one ownership SoT → use that generator; never hand-edit its output.
-- Never approve, enable auto-merge, or merge. Never rewrite/amend bot commits.
+- Repo generates Dependabot/CODEOWNERS from one ownership SoT → use the generator; never hand-edit output.
+- Never approve; merge only per `pull-request` narrow-patch merge. Never rewrite/amend bot commits.
 - No raw JSON or full Actions logs in context.
 
 ## Branch reference
@@ -33,4 +33,4 @@ disable-model-invocation: true
 
 ## Completion criteria
 
-Per-branch Done when in the matched reference.
+Per-branch Done when in the reference.
