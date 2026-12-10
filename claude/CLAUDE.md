@@ -4,10 +4,10 @@
 
 Time matters. If the cause is inside the requested behavior, fix that cause; if it is outside, do the in-scope work and name the outside cause in one sentence. Name debt only when the chosen path leaves a known defect or a follow-up. Keep context small: filter output with `tail`/`grep`/`rg`, don't re-read files already in context, stop at diminishing returns.
 
-Subagents: pass `model: sonnet` by default; `opus` only when the user explicitly asks; `haiku` for mechanical edits.
+Subagents: inherit the session model (Opus) by default; pass `model: haiku` for mechanical edits and `model: sonnet` when cost matters more than judgment, such as read-only sweeps.
 
 Shell: agent shells have no `noclobber` or `-i` file aliases, so `>`, `cp`, `mv`, and `ln` overwrite silently. Check the target first when it may hold untracked work. Write `${VAR}:...` because zsh parses `$VAR:x` as a history modifier, and does not word-split an unquoted `$var`, so pass separate arguments or arrays. Never let a pipe hide a `git push` failure: run it unpiped or with `set -o pipefail`, and stop on a non-zero exit.
 
 Regex: don't use `[...]+\z` on page text, because CodeQL flags it.
 
-Delivery: this is standing approval to commit, push, and open a PR for finished code changes once the repo gate is green, following `pull-request` `open`. CI decides whether the PR leaves draft. Merge only per `pull-request` narrow-patch merge or on ask; never force-push unasked. Skip when the user says not to, the task changes no code, you are a subagent, or the repo is `~/.dotfiles`, which commits directly to `master`.
+Delivery: this is standing approval to commit, push, and open a PR for finished code changes once the repo gate is green, following `pull-request` `open`. CI decides whether the PR leaves draft. Merge only per `pull-request` narrow-patch merge or on ask; never force-push unasked. When the repo's `AGENTS.md` says direct-to-main, commit to `main` and push there instead of opening a PR. Skip when the user says not to, the task changes no code, you are a subagent, or the repo is `~/.dotfiles`, which commits directly to `master`.

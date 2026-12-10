@@ -8,8 +8,7 @@ Fixed part first, task fields last (cached). Parallel Hands get disjoint whiteli
 ```text
 Read ~/.agents/skills/dev/SKILL.md, follow branch `implement`. You are a Hand:
 one task, then return. Narrowest check per iteration, full gate once at the
-end; smallest correct change, plus modernizing touched code per dev; other
-improvements → Discoveries.
+end; smallest correct change; improvements → Discoveries.
 At the timebox, a wrong assumption, or one check failing twice with no new hypothesis, return `blocked`
 or `partial` with evidence. Run Setup; edit only whitelisted paths; commit on your branch per the commit law;
 no push, merge, or rebase. Follow Token hygiene in ~/.agents/skills/dev/reference/plan.md. Return the
@@ -33,7 +32,7 @@ Timebox: <turns or minutes>
 Checkpoint: <none | plan | plan+done>
 ```
 
-Update variant (smallest tier; replaces task fields):
+Update variant (mechanical tier; replaces task fields):
 ```text
 Task: <PR | brain/<id>> — bring onto <branch>@<sha>. PR: merge origin/main, no
 rebase/force; you MAY commit the merge. Unpushed Hand branch: rebase.
@@ -44,12 +43,13 @@ Return: new head SHA, conflicts + resolution, check exits.
 
 ## Tiers
 
-Per spawn `model` + `effort` + `Checkpoint`:
+Per spawn `model` + `effort` + `Checkpoint`, by task risk (default `opus`):
 
-- mechanical (rename, lint, format, config) → smallest, low, `none`.
-- one-module change → mid, medium, `none`; `plan` if the brief names an unknown.
-- design, cross-boundary → mid, high, `plan`; `plan+done` for a stable surface or data migration.
-- reviewer, or the retry after a reject → strongest, high.
+- mechanical (rename, lint, format, config) → `haiku`, low, `none`.
+- read-only sweep → `sonnet`, medium, `none`.
+- one-module change → `opus`, medium, `none`; `plan` if the brief names an unknown.
+- design, cross-boundary → `opus`, high, `plan`; `plan+done` for a stable surface or data migration.
+- reviewer, or the retry after a reject → `opus`, high.
 
 ## Checkpoint
 
@@ -57,7 +57,7 @@ Answer each `Plan` via `SendMessage`: `go`, a correction (<=5 lines), or `stop` 
 
 ## Advisor
 
-`advisorModel` unset with 3+ tranches or multiple repos → suggest once: Opus Brain, Fable advisor, Sonnet Hands; tiers smallest/mid/strongest = Haiku/Sonnet/Opus.
+`advisorModel` unset with 3+ tranches or multiple repos → suggest once: Opus Brain, Fable advisor; Hand models per Tiers.
 
 - It sees only the Brain's transcript: get the ledger, `Plan`, and gate output there first. Call after Shared prep, a contested `Plan`, a reject, and before Project done. Evidence beats advice: on conflict, one reconcile call; advice never replaces a gate or reviewer Hand.
 
@@ -76,7 +76,7 @@ Answer each `Plan` via `SendMessage`: `go`, a correction (<=5 lines), or `stop` 
 
 - **Wave:** ≥3 independent same-shape tranches → one `Workflow` of parallel Hands returning Ledgers (`/brain` is the opt-in), then Verify loop each.
 - **Slice:** one shippable PR on `<TICKET>-<slice>`, else `brain/<goal>-<slice>`, in its own `.claude/worktrees/` checkout; that branch is the Land target. Stack only on a true dependency: open after the parent's CI is green, target the parent, merge its changes.
-- **Ship:** reviewer Hand per slice before push; Readiness No blocks. Then `pull-request` `open`, watch CI in the background, continue other slices. Red CI: a Hand fixes it, two attempts; then stay draft with a residual. Narrow patch → merge per `pull-request`; else never wait for merge.
+- **Ship:** reviewer Hand per slice before push; Readiness No blocks. Then `pull-request` `open` or `AGENTS.md` direct-to-main, watch CI in the background, continue other slices. Red CI: a Hand fixes it, two attempts; then stay draft with a residual. Narrow patch → merge per `pull-request`; else never wait for merge.
 - **Lean:** after each PR rewrite the ledger, print `Ledger saved, safe to /compact`. On resume, re-poll `gh pr checks`; live state wins.
 - **Worktrees:** share package caches, never build output, unless `AGENTS.md` says otherwise; remove when CI is clean.
 - **Interrupt** and push-notify (also at Project done) only for destructive actions, product scope, a stable-surface break, or another writer. One status line per verdict: `T3 green · PR #42 draft · CI running · 2 left`.
