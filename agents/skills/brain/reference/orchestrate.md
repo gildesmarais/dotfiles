@@ -28,7 +28,7 @@ Read-only context: <paths or none> · Entry points: <file:symbol from earlier re
 Ruled out: <approaches/hypotheses already eliminated, or none>
 Prior attempt: <failure + cause from a rejected run, or none>
 Acceptance: <observable check; behavior change → test failing before, passing after>
-Gate: <repo-native fixer && check>
+Gate: <check> · Fix: <fixer or none>
 Timebox: <turns or minutes>
 Checkpoint: <none | plan | plan+done>
 ```
@@ -57,7 +57,7 @@ The Brain is the advisor: the Hand keeps its context, the Brain supplies judgmen
 
 ## Advisor
 
-Opt-in: cheaper Brain plus stronger advisor via `/advisor <model>`, `--advisor`, or `advisorModel`. With 3+ tranches or multiple repos, suggest once: Opus Brain, Fable advisor, Sonnet Hands.
+Opt-in via `/advisor <model>`, `--advisor`, or `advisorModel`. 3+ tranches or multiple repos → suggest once: Opus Brain, Fable advisor, Sonnet Hands; tiers smallest/mid/strongest = Haiku/Sonnet/Opus.
 
 - It sees only the Brain's transcript: get the ledger, `Plan`, and gate output there first.
 - Call after Shared prep, a contested `Plan`, a reject, and before Project done. Evidence beats advice: on conflict, one reconcile call; advice never replaces a gate or reviewer Hand.
@@ -67,7 +67,7 @@ Opt-in: cheaper Brain plus stronger advisor via `/advisor <model>`, `--advisor`,
 **Expected HEAD** per repo: last landed SHA, else Base. Re-check it (`git rev-parse`) before each land and wave (independent tranches in one message; brief the next during verify).
 
 1. **Bounds:** branch descends from Base, worktree clean, `git diff --name-only <base> <branch>` ⊆ whitelist; `git log <base>..<branch>` holds only the Hand's commits, messages matching diffs, no conflict markers.
-2. **Gate:** the Brain runs gate + acceptance on that branch; exit 0 observed.
+2. **Gate:** the Brain runs gate (never Fix) + acceptance; exit 0 observed.
 3. **Land:** target tree clean and HEAD == expected → `git merge --ff-only <branch>`; update expected. Else land nothing, never patch:
    - dirty tree or moved HEAD = another writer → stop, ask the user (wait, or use an integration branch); on resume, re-plan tranches whose whitelist overlaps `git diff --name-only <old> <new>`.
    - non-ff → Update variant to that Hand; re-verify from 1.

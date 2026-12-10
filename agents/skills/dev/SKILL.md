@@ -60,7 +60,7 @@ Single Build entry. Load packs by name. Repo `AGENTS.md` overrides these default
 
 Path: `$dev` ⇄ `architecture` → `review.gil` → `pull-request`; never reverse. Emit the **Delivery Ledger** ([`../CONTEXT.md`](../CONTEXT.md)) at delivery.
 
-- **Post-delivery Assure** (before the report): run for `design`, a stable-surface change, a security/perf/tests cue, or a land ask — prefer a subagent running `review.gil` `findings` with the Ledger, returning Findings + Readiness; else in-session. `surgical` with green gates and no cue skips it (state why). `quality` only on explicit merge-prep, boy-scout, or authorized P0/P1.
+- **Post-delivery Assure** (before the report): run for `design`, a stable-surface change, a security/perf/tests cue, or a land ask — prefer a subagent: `review.gil` `findings` on the Ledger → Findings + Readiness; else in-session. `surgical` with green gates and no cue skips it (state why); Hands skip it. `quality` only on explicit merge-prep, boy-scout, authorized P0/P1.
 - **Land by default:** green gate + Assure Yes/Conditional or stated skip → `pull-request` `open`. Skip on opt-out or as a Hand.
 - `harvest` when pain repeats, a fix was non-obvious, or asked.
 - Post-Assure Yes/Conditional: non-obvious maintenance → repo `AGENTS.md`.
