@@ -40,7 +40,7 @@ Load only the matched branch's reference (unblock: each step as it runs). **open
 
 Load [`../CONTEXT.md`](../CONTEXT.md).
 
-- Green gate + Assure readiness Yes/Conditional → **open** (don't ask "want a PR?").
+- Green gate + Assure Yes/Conditional → **open**; don't ask "want a PR?".
 - Dependabot PR assessment → `dependabot` **triage** (may call back **fix-ci**/**conflicts**).
 - Multi-repo attention → `ops-github`.
 - After landing, non-obvious review fixes, or systemic CI → `harvest` (`distill`; `debt` → `.agents/debt-ledger.md`).

@@ -32,7 +32,7 @@ Route instead: "review/findings" → `review.gil` (co-load survey only when tree
 
 1. Craft stays language-free; recipes live in `{lang}-dev`, overlays, or project `AGENTS.md` (via `$dev`).
 2. Structural signals → survey before or with craft; evidence labels Strong / Worth / Speculative ([`reference/structure-survey.md`](reference/structure-survey.md)).
-3. Phase → validate → commit: [`../dev/reference/plan.md`](../dev/reference/plan.md); `$dev` owns dirty-tree and default-branch commit prompts.
+3. Commits: **Phase commit** ([`../dev/reference/plan.md`](../dev/reference/plan.md)); `$dev` owns dirty-tree and default-branch prompts.
 4. **Blocking:** before designing/refactoring, read each matched branch reference in one parallel batch (+ [`reference/glossary.md`](reference/glossary.md) for terms).
 
 ## Branch reference

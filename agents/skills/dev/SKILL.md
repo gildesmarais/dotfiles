@@ -59,8 +59,8 @@ Single Build entry. Repo `AGENTS.md` overrides these defaults. Vocabulary: [`../
 
 Path: `$dev` ⇄ `architecture` → `review.gil` → `pull-request`; never reverse. Emit the **Delivery Ledger** ([`../CONTEXT.md`](../CONTEXT.md)) at delivery.
 
-- **Post-delivery Assure** (before the report): run on risk cues: `design`, a large diff, a stable-surface change, an auth/security, migration, concurrency, perf, or tests cue, or a land ask — prefer a subagent: `review.gil` `findings` on the Ledger → Findings + Readiness; else in-session. `surgical` with green gates and no cue skips it (state why); Hands skip it. `quality` only on explicit merge-prep, boy-scout, authorized P0/P1.
-- **Land by default:** green gate + Assure Yes/Conditional or stated skip → `pull-request` `open`. Skip on opt-out or as a Hand.
+- **Post-delivery Assure** (before the report): run on risk cues: `design`, a large diff, a stable-surface change, an auth/security, migration, concurrency, perf, or tests cue, or the user asks for a review — prefer a subagent: `review.gil` `findings` on the Ledger → Findings + Readiness; else in-session. `surgical` with green gates and no cue skips it (state why); Hands skip it. `quality` only on explicit merge-prep, boy-scout, authorized P0/P1.
+- **Land by default** (owner: global `CLAUDE.md`): green gate + Assure Yes/Conditional or stated skip → `pull-request` `open`. Skip on opt-out or as a Hand.
 - Repeated pain or non-obvious fix → `harvest`.
 - Post-Assure Yes/Conditional: non-obvious maintenance → repo `AGENTS.md`.
 

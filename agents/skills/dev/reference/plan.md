@@ -24,7 +24,7 @@ Embed these checklist lines where signaled (a plan is not a findings report; `re
 - Detect the default branch early (`AGENTS.md` / remote HEAD).
 - Off default: after each plan phase or surgical milestone, validate → ≥1 [Conventional Commit](https://www.conventionalcommits.org/) (v1.0.0) with a rationale body before the next. Store vocabulary: **Phase commit**.
 - On default: commit only when asked (once at plan time, or up front for a surgical change); otherwise defer and record the deferral in the Delivery Ledger. Never silently on main/master.
-- Carriers: `$dev` Shared prep (Build), `architecture` Shared prep (Solution). `release` `notes` only consumes merged history. Overlays never restate this.
+- Sole owner: `$dev`, `architecture`, `brain`, `pull-request` `open` link here; overlays do not restate it.
 
 ## Execution
 
