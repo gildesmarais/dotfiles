@@ -8,19 +8,19 @@ disable-model-invocation: true
 
 # TypeScript Dev
 
-**Stop:** apply `$dev` Shared prep first; skip if already read. Craft lives in `architecture`; compose sibling skills by name, never paste them. Framework overlays (e.g. React Native) stay in project skills / `AGENTS.md`.
+**Stop:** apply `$dev` Shared prep first; skip if already read. Framework overlays (e.g. React Native) stay in project skills / `AGENTS.md`.
 
 ## Also earn `design` when
 
-Generated client or wire types leaking past the adapter / parse-unwrap outside the transport edge / plain cache or form bags used as live domain objects / check-then-act uniqueness across awaits / verified client unused beside hand transport.
+Wire types leaking past the adapter / parse-unwrap outside the transport edge / cache or form bags as live domain objects / check-then-act uniqueness across awaits / verified client unused beside hand transport.
 
 ## Docsets
 
-Dash: **TypeScript** / **MDN** / **Node** as installed. Secondary: repo/`node_modules` types and package docs.
+Dash: **TypeScript** / **MDN** / **Node**; then `node_modules` types.
 
 ## Stable surfaces
 
-Exported package/public module types and published API contracts — unless the ask or `AGENTS.md` says otherwise.
+Exported package/module types and published API contracts, unless `AGENTS.md` says otherwise.
 
 ## Stance
 
@@ -30,17 +30,17 @@ Exported package/public module types and published API contracts — unless the 
 
 ## Surgical posture
 
-Load [`reference.md`](reference.md) for boundary typing, dual compilers, schema ownership, and Vitest/DOM testing.
+[`reference.md`](reference.md): boundary typing, dual compilers, schema ownership, Vitest/DOM testing.
 
 ## Compose routes
 
 - React / Next performance → `vercel-react-best-practices` when installed.
 
-Modern baseline: when the declared version supports it (dev: Modernize touched code), `satisfies`, `import type`, `using` (needs target/lib support), discriminated unions over flag bags, `unknown` over `any`.
+Modern baseline: `satisfies`, `import type`, `using` (needs target/lib support), discriminated unions over flag bags, `unknown` over `any`.
 
 ## Non-goals
 
-Type-level golf and default branded-type theater; inventing ESLint rules (cite `AGENTS.md`); framework list/scroll/UI recipes (overlays).
+Type-level golf, default branded types, inventing ESLint rules (cite `AGENTS.md`), framework UI recipes.
 
 ## Handoff deltas
 

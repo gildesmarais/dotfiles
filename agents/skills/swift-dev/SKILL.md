@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 # Swift Dev
 
-**Stop:** apply `$dev` Shared prep first; skip if already read. Craft lives in `architecture`; compose sibling skills by name, never paste them.
+**Stop:** apply `$dev` Shared prep first; skip if already read.
 
 ## Docsets
 
@@ -16,7 +16,7 @@ Dash: **Swift**, **Objective-C**, Apple API Reference as installed. Secondary: A
 
 ## Stable surfaces
 
-Apple public APIs and shipped module public interfaces — unless the ask or `AGENTS.md` says otherwise.
+Apple public APIs and shipped module interfaces, unless `AGENTS.md` says otherwise.
 
 ## Deltas
 
@@ -28,9 +28,9 @@ Apple public APIs and shipped module public interfaces — unless the ask or `AG
 
 ## Performance & allocation hygiene
 
-Hot path → `$dev` `design` → `architecture` `performance` first; recipes after its stop rules: [`reference.md`](reference.md).
+Hot path → `$dev` `design` → `architecture` `performance` first; then [`reference.md`](reference.md).
 
-Modern baseline: when the declared version supports it (dev: Modernize touched code), async/await over completion handlers, `if`/`switch` expressions, Swift Testing over XCTest for new tests, typed throws, `Sendable`/actors over locks.
+Modern baseline: async/await over completion handlers, `if`/`switch` expressions, Swift Testing over XCTest for new tests, typed throws, `Sendable`/actors over locks.
 
 ## Compose routes
 

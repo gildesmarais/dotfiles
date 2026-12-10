@@ -11,8 +11,7 @@ OPS_GITHUB_DRY=<0|1> ops-github --state-dir <dir> watch --brief-every <sec> 2>&1
 ```
 
 - Claude Code: `Monitor` with `timeout_ms` 1800000; re-arm on expiry.
-- No `nohup … &`. `<sec>` = `brief_every` from config;
-  `OPS_GITHUB_DRY` from `github.dry` (SKILL.md Shared prep).
+- No `nohup … &`. `<sec>` = config `brief_every`; dry per SKILL.md Shared prep.
 
 ## Wake
 
@@ -23,7 +22,7 @@ never the wake.
   within `budgets`; emit the ticket-clustered delta brief if not quiet. Skip
   Slack and Jira.
 - `"brief"`: full sweep, in parallel: `ops-github tick`, `$ticket` `intake`,
-  `$ops-slack` `digest`. Unchanged → one-line heartbeat; else the delta brief.
+  `$ops-slack` `digest`. Unchanged → one-line heartbeat; else delta brief.
 - `"env"`: `ops-github doctor | tail -n 5`; print one health warning; no tick.
 
 Output rules: `brief.md` Periodic wakes.
@@ -32,8 +31,8 @@ Output rules: `brief.md` Periodic wakes.
 
 `/ops wrap`:
 
-1. Kill `watcher_pid` from `ops-github doctor` if alive; confirm in one line.
+1. Kill `watcher_pid` from `ops-github doctor` if alive.
 2. Paste `ops-github ledger summary` plus the Brain Ledger tranche table
    (≤40 lines together).
 3. Leave both ledgers and `jira-ledger.json` on disk for tomorrow's carry-over.
-4. No further sweeps unless the operator re-opens.
+4. No more sweeps unless re-opened.

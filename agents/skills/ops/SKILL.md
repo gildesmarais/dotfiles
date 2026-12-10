@@ -9,14 +9,13 @@ disable-model-invocation: true
 
 # Ops
 
-Brain plus a periodic attention loop over `$ops-github`, `$ops-slack`, and
+Brain plus an attention loop over `$ops-github`, `$ops-slack`, and
 `$ticket` `intake`. `$brain` hard limits apply from turn 1. Load
-[`../brain/reference/orchestrate.md`](../brain/reference/orchestrate.md) only
-on **act** (Tier 2/3 brief, checkpoints, verify); briefs and wakes need none of it.
+[`../brain/reference/orchestrate.md`](../brain/reference/orchestrate.md) only on **act**.
 
-- Parent holds the macro picture only: config banner, ticket-clustered briefs,
-  Brain Ledger `~/.local/state/brain/ops-<profile>.md`.
-- Tier 1 Fast Hands run leaf sweeps: `ops-github tick`, `$ops-slack` `digest`,
+- Parent holds config banner, ticket-clustered briefs, Brain Ledger
+  `~/.local/state/brain/ops-<profile>.md`.
+- Tier 1 Fast Hands run: `ops-github tick`, `$ops-slack` `digest`,
   `$ticket` `intake`.
 - Tier 2/3 Hands run `$ops-github` `act` / `review`, `$pull-request`,
   `$ticket` `challenge` | `implement`.
@@ -26,7 +25,7 @@ on **act** (Tier 2/3 brief, checkpoints, verify); briefs and wakes need none of 
 | Signal | Branch |
 | ------ | ------ |
 | Bare `/ops`, no profile config; `/ops reconfigure` | **setup** |
-| Bare `/ops` with profile config; `/ops start` | **start**: brief (full board), then arm watch |
+| Bare `/ops` with profile config; `/ops start` | **start**: brief, then arm watch |
 | `/ops brief` | **brief** |
 | `OPS_GITHUB_WAKE` (`changes` \| `brief` \| `env`) | **wake** |
 | Handle (`1`, `2`, `all`) or an explicit task | **act** |
@@ -34,14 +33,14 @@ on **act** (Tier 2/3 brief, checkpoints, verify); briefs and wakes need none of 
 
 ## Shared prep
 
-1. `ops-github doctor` exit 0; escalate network for `gh`. Profile config
-   `~/.local/state/ops/<profile>/config.json` (see setup). The CLI reads only
+1. `ops-github doctor` exit 0 (escalate network for `gh`). Profile config
+   `~/.local/state/ops/<profile>/config.json`. The CLI reads only
    env: prefix every `ops-github` call (tick, watch, act) with
    `OPS_GITHUB_DRY=1` when `github.dry` is true, else `OPS_GITHUB_DRY=0`. Envelope
-   `dry` must match config; on mismatch, stop and re-arm.
-2. Print the Active Config Banner on start, after setup, and after `/compact`.
+   `dry` must match config, else stop and re-arm.
+2. Print the Active Config Banner on start, setup, and `/compact`.
 3. After `/compact`, re-read only the Brain Ledger and `ops-github ledger summary`.
-4. A leaf failure degrades one channel, never the others.
+4. A leaf failure degrades only its channel.
 
 ## Branch reference
 
@@ -50,13 +49,13 @@ on **act** (Tier 2/3 brief, checkpoints, verify); briefs and wakes need none of 
 - **wake**, **wrap** — [`reference/watch.md`](reference/watch.md)
 - **act** — handle → item `invoke`: `$ops-github` `act` | `review`; ticket →
   `$ticket` `challenge` | `implement`; delivery tranche → `$brain` `orchestrate`.
-  Mark in the Brain Ledger before and after.
+  Mark the Brain Ledger before and after.
 
 ## Handoff
 
 - Fix, conflicts, threads on your PR → Hand → `pull-request`.
 - Others' PR → Hand → `review.gil` `findings` via `$ops-github` `review`.
-- Live outage → `triage`; monitor retune → `trustworthy-alerts`.
+- Outage → `triage`; monitor retune → `trustworthy-alerts`.
 
 ## Completion criteria
 
