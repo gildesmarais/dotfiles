@@ -53,14 +53,13 @@ Per spawn `model` + `effort` + `Checkpoint` (choice rule: `plan.md` Token hygien
 
 ## Checkpoint
 
-The Brain is the advisor: the Hand keeps its context, the Brain supplies judgment. Answer each `Plan` via `SendMessage`: `go`, a correction (<=5 lines), or `stop` with re-scope. Judge against Acceptance, whitelist, Decisions, tranches in flight. Never read source; ask the Hand. Respawn only if it is gone.
+Answer each `Plan` via `SendMessage`: `go`, a correction (<=5 lines), or `stop` with re-scope. Judge against Acceptance, whitelist, Decisions, tranches in flight. Never read source; ask the Hand. Respawn only if it is gone.
 
 ## Advisor
 
-Opt-in via `/advisor <model>`, `--advisor`, or `advisorModel`. 3+ tranches or multiple repos → suggest once: Opus Brain, Fable advisor, Sonnet Hands; tiers smallest/mid/strongest = Haiku/Sonnet/Opus.
+`advisorModel` unset with 3+ tranches or multiple repos → suggest once: Opus Brain, Fable advisor, Sonnet Hands; tiers smallest/mid/strongest = Haiku/Sonnet/Opus.
 
-- It sees only the Brain's transcript: get the ledger, `Plan`, and gate output there first.
-- Call after Shared prep, a contested `Plan`, a reject, and before Project done. Evidence beats advice: on conflict, one reconcile call; advice never replaces a gate or reviewer Hand.
+- It sees only the Brain's transcript: get the ledger, `Plan`, and gate output there first. Call after Shared prep, a contested `Plan`, a reject, and before Project done. Evidence beats advice: on conflict, one reconcile call; advice never replaces a gate or reviewer Hand.
 
 ## Verify loop
 
@@ -75,6 +74,7 @@ Opt-in via `/advisor <model>`, `--advisor`, or `advisorModel`. 3+ tranches or mu
 
 ## Slices and PRs
 
+- **Wave:** ≥3 independent same-shape tranches → one `Workflow` of parallel Hands returning Ledgers (`/brain` is the opt-in), then Verify loop each.
 - **Slice:** one shippable PR on `<TICKET>-<slice>`, else `brain/<goal>-<slice>`, in its own `.claude/worktrees/` checkout; that branch is the Land target. Stack only on a true dependency: open after the parent's CI is green, target the parent, merge its changes.
 - **Ship:** reviewer Hand per slice before push; Readiness No blocks. Then `pull-request` `open`, watch CI in the background, continue other slices. Red CI: a Hand fixes it, two attempts; then stay draft with a residual. Never wait for merge; human review only on ask.
 - **Lean:** after each PR rewrite the ledger, print `Ledger saved, safe to /compact`. On resume, re-poll `gh pr checks`; live state wins.
