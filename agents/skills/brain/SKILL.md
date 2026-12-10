@@ -33,7 +33,7 @@ Hard limits (everything else is a default):
 
 Runs at the switch to `orchestrate`, not on load.
 
-1. **Repos:** per repo record root, default branch, baseline SHA, and a gate copied from `AGENTS.md` / Makefile / CI. No trustworthy gate → halt and name the missing contract.
+1. **Repos:** per repo record root, default branch, baseline SHA, and gate + fixer from `AGENTS.md` / Makefile / CI. No trustworthy gate → halt and name the missing contract.
 2. **Ledger:** open or resume the Brain Ledger; after `/compact` or a restart, re-read only it.
 3. **Backlog:** admit tranches (features via `product-owner` `gate`; non-trivial tranches via `$dev` `plan`).
 4. **Start:** announce repos, gate, and first tranches in one line; no confirmation.

@@ -7,7 +7,7 @@
 The planning session writes no code. Each todo names:
 
 - exact repo-relative files
-- one gate copied from repo evidence (`AGENTS.md`, `Makefile`, CI); none trustworthy → halt and name the missing contract, never invent
+- one gate from repo evidence (`AGENTS.md`, `Makefile`, CI), fixer first; none trustworthy → halt, name the missing contract
 - its Conventional Commit message
 
 Embed these checklist lines where signaled (a plan is not a findings report; `review.gil` `findings` runs after implement):
@@ -28,7 +28,7 @@ Embed these checklist lines where signaled (a plan is not a findings report; `re
 
 ## Execution
 
-Host owns todo tracking. Per todo: change only its files, run its gate (exit 0 observed), commit its message with only those files staged; a gate failing twice on one phase stops the run. After the last commit, one `review.gil` `findings` in chat; code-needing findings → follow-up plan. Resume by comparing todos to `git log`.
+Host owns todo tracking. Per todo: change only its files, run fixer then gate (exit 0 observed), commit its message with only those files staged; a gate failing twice on one phase stops the run. After the last commit, one `review.gil` `findings` in chat; code-needing findings → follow-up plan. Resume by comparing todos to `git log`.
 
 ## Token hygiene
 

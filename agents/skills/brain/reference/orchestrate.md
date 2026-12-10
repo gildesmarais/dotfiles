@@ -28,7 +28,7 @@ Read-only context: <paths or none> · Entry points: <file:symbol from earlier re
 Ruled out: <approaches/hypotheses already eliminated, or none>
 Prior attempt: <failure + cause from a rejected run, or none>
 Acceptance: <observable check; behavior change → test failing before, passing after>
-Gate: <repo-native command>
+Gate: <repo-native fixer && check>
 Timebox: <turns or minutes>
 Checkpoint: <none | plan | plan+done>
 ```
