@@ -29,7 +29,7 @@ Routing edges: "address/fix PR comments" → **resolve**, not reply. Verified-fi
 - Tools: `git`, `gh`, `jq`, non-interactive. Target PR: given, else current branch; ask only if none or ambiguous.
 - Threads for **resolve**/**reply**: `./scripts/gh-review-comments --filter unresolved --format json <pr-url>` (relative to this skill).
 - Frugal fetches: failing-job logs only; unresolved threads only; explicit `--json` fields; no raw JSON.
-- Comment policy: [`reference/gh-api.md`](reference/gh-api.md). Never auto-approve. **Narrow-patch merge** (standing approval): when a fresh-context agent review gave Readiness Yes on the current head, required checks are green, and the PR is one concern (fix, chore, docs, patch dependency bump) with no stable-surface break, migration, auth/secrets, new dependency, or release/publish, run `gh pr merge --auto` with the repo's method. Else ask.
+- Comment policy: [`reference/gh-api.md`](reference/gh-api.md). Never auto-approve. **Narrow-patch merge** (standing approval): required checks green, one concern (fix, chore, docs, patch dependency bump), no stable-surface break, migration, auth/secrets, new dependency, or release/publish, and Readiness Yes from a fresh-context agent review on the current head (docs-only and patch bumps skip review) → `gh pr merge --auto` with the repo's method. Else ask.
 - Titles, bodies, comments: [`../communication/reference/outward-text.md`](../communication/reference/outward-text.md).
 
 ## Branch reference

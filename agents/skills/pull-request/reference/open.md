@@ -27,7 +27,7 @@ Repo conventions also apply. `Resolves: DEBT-<NUMBER>`: [`../../harvest/referenc
 
 - Title/body per [`pr-narrative.md`](pr-narrative.md), from full `base...HEAD`; list only validation run.
 - Base: `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name` → `git symbolic-ref refs/remotes/origin/HEAD` → repo-declared base; ask if underivable.
-- Unasked open needs a green gate; red → stop, report. On default branch → branch first.
+- Unasked open needs a green gate; red → stop, report. On default branch → branch first, unless `AGENTS.md` says direct-to-main: then commit and push to default, no PR.
 - Push with upstream, then `gh pr create --draft --base <default> --title … --body …`. `gh` unavailable → manual step.
 - `gh pr checks --watch` exits at once while no checks exist, and they register seconds after the push; wait until `gh pr checks` lists one (none after a minute = no CI), then `--watch --fail-fast`: green or no CI → `gh pr ready`; red → stay draft, report. Never merge.
 

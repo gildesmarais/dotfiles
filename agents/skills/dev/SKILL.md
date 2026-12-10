@@ -47,10 +47,8 @@ Single Build entry. Repo `AGENTS.md` overrides these defaults. Vocabulary: [`../
 6. **Validation:** repo-native entrypoints, narrow → broad. Claim green only on an observed exit 0 per cited command. Check the diff against every `AGENTS.md` rule naming a touched surface; loading a rule does not apply it.
    - **Fix before check:** run the repo fixer (Makefile `lintfix`/`fix`/`format` → manifest script → `rubocop -a`, `eslint --fix`, `cargo clippy --fix`, `swiftlint --fix`) before each check and after each failure, output to `/dev/null`; keep touched-file hunks only; unsafe only per `AGENTS.md`; skip generated trees. Then check, one line per offense (`--format emacs`); hand-edit only leftovers.
 7. **Ordered identifiers** other branches also mint (migration versions, numbered files, sequence ids) come from the framework generator or the clock, never hand-picked; re-check duplicates after merging the base.
-8. **Modernize touched code:** rewrite only symbols/blocks the change touches, never whole or untouched files, to the current idiom of the version the repo declares (`.ruby-version`, Gemfile Rails, tsconfig, Cargo edition, Swift tools version), never newer.
-   - Behavior-preserving, own `refactor:` commit before the behavior commit, gate green between. Skip for a one-line hotfix or if it would outgrow review; note in Discoveries.
-   - Mechanically checkable idiom → propose a linter rule in Discoveries.
-9. **Worktree:** `implement` never edits the main checkout: `git fetch`, `git worktree add .claude/worktrees/<slug> -b <branch> origin/<default>`; `EnterWorktree` it. After the PR opens: `ExitWorktree` keep, `git worktree remove <path>`, `git branch -d <branch>`. Skip as a Hand, inside a worktree, or when committing on default.
+8. **Worktree** only when the checkout is dirty, another agent or writer may be active, or work runs in parallel: `git fetch`, `git worktree add .claude/worktrees/<slug> -b <branch> origin/<default>`; `EnterWorktree` it. After the PR opens: `ExitWorktree` keep, `git worktree remove <path>`, `git branch -d <branch>`. Otherwise work in the main checkout on a branch, or on default when `AGENTS.md` says direct-to-main. Skip as a Hand or inside a worktree.
+9. **No unrequested cleanup:** touch only what the change needs; record improvements in Ledger `Discoveries`.
 
 ## Branch reference
 
@@ -61,7 +59,7 @@ Single Build entry. Repo `AGENTS.md` overrides these defaults. Vocabulary: [`../
 
 Path: `$dev` ⇄ `architecture` → `review.gil` → `pull-request`; never reverse. Emit the **Delivery Ledger** ([`../CONTEXT.md`](../CONTEXT.md)) at delivery.
 
-- **Post-delivery Assure** (before the report): run for `design`, a stable-surface change, a security/perf/tests cue, or a land ask — prefer a subagent: `review.gil` `findings` on the Ledger → Findings + Readiness; else in-session. `surgical` with green gates and no cue skips it (state why); Hands skip it. `quality` only on explicit merge-prep, boy-scout, authorized P0/P1.
+- **Post-delivery Assure** (before the report): run on risk cues: `design`, a large diff, a stable-surface change, an auth/security, migration, concurrency, perf, or tests cue, or a land ask — prefer a subagent: `review.gil` `findings` on the Ledger → Findings + Readiness; else in-session. `surgical` with green gates and no cue skips it (state why); Hands skip it. `quality` only on explicit merge-prep, boy-scout, authorized P0/P1.
 - **Land by default:** green gate + Assure Yes/Conditional or stated skip → `pull-request` `open`. Skip on opt-out or as a Hand.
 - Repeated pain or non-obvious fix → `harvest`.
 - Post-Assure Yes/Conditional: non-obvious maintenance → repo `AGENTS.md`.
