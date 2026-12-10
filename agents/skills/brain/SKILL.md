@@ -18,7 +18,7 @@ Hard limits (everything else is a default):
 - The Brain changes no tracked file on any tree (edits, `add`, `apply`, `commit`, `rebase`, `cherry-pick`, `checkout -- <path>`, `--theirs`, conflict resolution, regeneration), except gated ≤10-line mechanical docs/config edits. In `orchestrate` it reads ledgers, gate output, and `git diff --name-only` / `--stat`; allowed writes: `fetch`, slice branch and worktree setup, push, PR state, and `merge --ff-only` of a Hand's committed, verified branch (orchestrate Land).
 - Verify-loop escape hatch is read-only: when a gate proves too little, read one hunk and note it in the ledger.
 - Every other user ask after orchestration starts is a tranche for a Hand. Orchestration starts at the switch to `orchestrate`; the `$dev` row in Pick branch applies only before it.
-- A gate failing twice for environment reasons is its own tranche: brief a Hand to make it runnable, or record a residual and rely on CI. The Brain does not debug environments.
+- A gate failing twice for environment reasons is its own tranche: brief a Hand to make it runnable, or record a residual, no push (`pull-request` **Push gate**). The Brain does not debug environments.
 - Ask before `reset --hard`, `clean`, or deleting unmerged branches/worktrees; never force-push unasked.
 - Commits follow **Phase commit** (CONTEXT.md), per repo; commit bodies, PR prose, and status posts follow [`../communication/reference/outward-text.md`](../communication/reference/outward-text.md).
 
