@@ -4,7 +4,7 @@ Run one envelope item by `id` (`auto` items carry `invoke: /ops-github act <id>`
 user-approved `ask` items too). Mark `in_flight` before;
 `done` / `blocked` after via `ops-github ledger decide <id> <status>`.
 
-Hand brief, Merge-main, Tiers, Verify:
+Brief, Update variant, Tiers, Verify:
 [`../../brain/reference/orchestrate.md`](../../brain/reference/orchestrate.md).
 Cap tool output; logs → `/tmp/ops-github/<id>.log`; Hand ≤12 lines.
 Report `<repo#n> — <url>` + human step; clusters list every URL.
@@ -15,7 +15,7 @@ Report `<repo#n> — <url>` + human step; clusters list every URL.
 | -------------- | ----- |
 | `red-ci-flaky` | Brain fast: `gh run rerun <run-id> --failed` (run id via capped `gh pr checks <url>`) |
 | `ready-ping` | Brain fast: `gh pr comment <url> --body "@<evidence.reviewer> ready for another look"` |
-| `red-ci-base` | Small/low Hand, Merge-main, ≤8 turns: merge `origin/<baseRefName>`; Brain verifies file set vs pre-merge, pushes |
+| `red-ci-base` | Small/low Hand, Update variant, ≤8 turns: merge `origin/<baseRefName>`; Brain verifies files vs pre-merge, pushes |
 | bot-thread / unresolved-review / conflicts / red-ci / approved-red | Mid Hand (`strongest` on retry/security), ≤15 turns, worktree: `pull-request` resolve \| conflicts \| fix-ci; Verify + push; `budgets.retry` per wake |
 | `issue-assigned` | challenge: read-only Hand → `ticket` `challenge` on `url`; Brain asks before posting. implement: worktree Hand → `ticket` `implement` on `url`. After either: `ledger decide <id> deferred` (`done` re-asks next day) |
 | `red-ci-shared` / `dependabot-triage` | Ask once with cluster; never auto |
