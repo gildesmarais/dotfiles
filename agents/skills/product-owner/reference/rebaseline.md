@@ -17,10 +17,10 @@ Cite paths; silent source → `unknown`. Emit these steps as the output:
 3. **Direction delta:** one delta (not a wishlist) — what the product became that written direction doesn't say. No direction section → name the gap; only edit `.agents/product.md`.
 4. **Re-derive anchors:** each kept anchor justified by Have or an explicit kept decision; drop anchors nothing kept serves.
 5. **Re-gate registry:** every remaining reject cites the new direction, else delete or flip to Have.
-6. **Re-gate Admitted-not-Have tranches** against the new direction; drop unsupported Build Nows.
+6. **Re-gate Admitted-not-Have slices** against the new direction; drop unsupported Build Nows.
 7. **Unexplained-by-direction list:** shipped/kept surfaces the new direction doesn't explain (seeds removal; not a backlog).
 8. **Removal shortlist:** ≥3 candidates, each with cited surface, evidence it doesn't serve the direction, and what would be lost.
-9. **Reset ledger** (if `.agents/product.md` exists): set last re-baseline date (or the repo's tranche id) and override count `0`. Section absent → stop at the `ledger absent` note.
+9. **Reset ledger** (if `.agents/product.md` exists): set last re-baseline date (or the repo's slice id) and override count `0`. Section absent → stop at the `ledger absent` note.
 
 ## Completion criteria
 

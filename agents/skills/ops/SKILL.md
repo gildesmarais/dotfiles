@@ -48,7 +48,7 @@ Brain plus an attention loop over `$ops-github`, `$ops-slack`, and
 - **brief**, **start** — [`reference/brief.md`](reference/brief.md); start also arms [`reference/watch.md`](reference/watch.md)
 - **wake**, **wrap** — [`reference/watch.md`](reference/watch.md)
 - **act** — handle → item `invoke`: `$ops-github` `act` | `review`; ticket →
-  `$ticket` `challenge` | `implement`; delivery tranche → `$brain` `orchestrate`.
+  `$ticket` `challenge` | `implement`; multi-PR delivery → `$brain` `orchestrate`.
   Mark the Brain Ledger before and after.
 
 ## Handoff

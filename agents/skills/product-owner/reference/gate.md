@@ -13,7 +13,7 @@ Doctrine conflict: cut, defer, or redesign the proposal; never debate doctrine a
 - **Concept budget:** >1 new concept needs explicit justification.
 - **Cost-to-value:** new surface must justify customer value against golden-path friction.
 - **Pragmatic subservience:** capabilities stay subservient to the primary surface.
-- **Health Capacity Budget:** ~20% capacity (or 1 debt tranche per 3–4 feature tranches) for high-friction items; read `<project>/.agents/debt-ledger.md` before admitting scope or debt tranches.
+- **Health Capacity Budget:** ~20% capacity (or 1 debt slice per 3–4 feature slices) for high-friction items; read `<project>/.agents/debt-ledger.md` before admitting scope or debt slices.
 
 ## Workflow
 
@@ -47,9 +47,9 @@ Run in order for gate and overlay.
 **Forced Challenge**: <one sentence: strongest "do not build" case, and why it fails or wins>
 **Evidence**: <bullets of doc paths read; gaps explicit>
 **Reason**: <one paragraph>
-**Doctrine delta**: none | <anchor/registry/direction edit in this tranche>
+**Doctrine delta**: none | <anchor/registry/direction edit in this slice>
 ```
 
 Confidence High requires cited constraints; unknowns cap at Medium.
 
-**Invalid output:** any admit labeled a founder override with Doctrine delta `none`. A founder override is allowed only when the same tranche edits doctrine so the decision is non-override next time.
+**Invalid output:** any admit labeled a founder override with Doctrine delta `none`. A founder override is allowed only when the same slice edits doctrine so the decision is non-override next time.

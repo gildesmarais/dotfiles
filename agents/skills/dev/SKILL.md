@@ -28,7 +28,7 @@ Single Build entry. Repo `AGENTS.md` overrides these defaults. Vocabulary: [`../
 1. **Classify:** `surgical` | `design`.
    - Axioms always-on; `architecture` only when `design` is earned.
    - Earn `design` on: dual ownership, shallow modules, boundary primitive obsession, structural cleanup, measured perf, type-driven refactor, named patterns; ambiguous → `design`. Packs may only append "also earn when…" signals.
-   - A prompt naming a plan path and phase id inherits its classification and decisions.
+   - A plan phase or Brain slice brief inherits its classification and decisions.
    - `design` earned without inheritance → invoke `architecture`, record seam decisions in the plan or milestone ledger **before** code.
 2. **Route by touched files** (not repo-wide presence); ask only when signals are absent or contradictory.
 

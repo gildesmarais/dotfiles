@@ -1,100 +1,93 @@
 # Orchestrate
 
-Optimize wall-clock to shippable at full Definition of Done.
+Optimize wall-clock to shippable at full Definition of Done; operator text follows SKILL.md **Operator surface**.
+
+## Align
+
+Via `AskUserQuestion`, before any Hand:
+
+1. **Round 1** (a tiny goal may skip to the contract): ≤4 self-contained, domain-grounded questions, the Brain's default first, marked Recommended.
+2. **Round 2** only when an answer opened a real fork. Never a third.
+3. **Contract**, ≤5 lines: Outcome · Done-when · Out-of-scope · Autonomy. One question: `go` or amend. `go` starts work.
 
 ## Hand brief
 
-Fixed part first, task fields last (cached). Parallel Hands get disjoint whitelists.
+One Hand per slice. Fixed part first, task fields last (cached); parallel Hands get disjoint whitelists.
 ```text
-Read ~/.agents/skills/dev/SKILL.md, follow branch `implement`. You are a Hand:
-one task, then return. Narrowest check per iteration, full gate once at the
-end; smallest correct change; improvements → Discoveries.
-At the timebox, a wrong assumption, or one check failing twice with no new hypothesis, return `blocked`
-or `partial` with evidence. Run Setup; edit only whitelisted paths; commit on your branch per the commit law;
-no push, merge, or rebase. Follow Token hygiene in ~/.agents/skills/dev/reference/plan.md. Return the
-Delivery Ledger (required fields <=25 lines) with branch + head SHA; `Discoveries` + `Ruled out` <=15 lines
-together, detail in a scratch log path named in the return; unevidenced claims count as undone.
-Checkpoint `plan`: after orientation reads, before the first edit, return only
-`Plan` (<=10 lines: approach, files, assumptions, risks) and wait to be
-continued. `plan+done` also returns `Plan` before the full gate.
+Read ~/.agents/skills/dev/SKILL.md, follow `implement` (research Hand: return findings with sources).
+You are a Hand: one slice, then return. Plan your own steps; narrowest check per iteration, full
+gate once at the end; smallest correct change; improvements → Discoveries. At the timebox, a wrong
+assumption, or a check failing twice with no new hypothesis, return `blocked` or `partial` with
+evidence. Run Setup; edit only whitelisted paths; commit per the commit law; no push, merge, or
+rebase. Token hygiene: ~/.agents/skills/dev/reference/plan.md. Return the Delivery Ledger (<=25
+lines) with branch + head SHA; `Discoveries` + `Ruled out` <=15 lines, detail in a named scratch log;
+unevidenced claims count as undone. Checkpoint `plan`: before the first edit, return only `Plan`
+(<=10 lines: approach, files, assumptions, risks) and wait.
 
-Task: <id> — <imperative intent>
-Why: <user/product outcome; pointer to repo product docs (golden paths, personas) if any>
-Repo: <root>
-Base: <target branch>@<sha> — Setup: `git switch -c brain/<id> <sha>`
-Whitelist: <paths>
-Read-only context: <paths or none> · Entry points: <file:symbol from earlier returns, or none>
-Ruled out: <approaches/hypotheses already eliminated, or none>
-Prior attempt: <failure + cause from a rejected run, or none>
+Task: <slice> — <imperative intent>
+Why: <contract outcome; product docs pointer if any>
+Domain: <expert lens; key sources>
+Repo: <root> · Base: <branch>@<sha> — Setup: `git switch -c <slice branch> <sha>`
+Whitelist: <paths> · Read-only context: <paths or none> · Entry points: <file:symbol or none>
+Ruled out: <eliminated approaches or none> · Prior attempt: <failure + cause or none>
 Acceptance: <observable check; behavior change → test failing before, passing after>
-Gate: <check> · Fix: <fixer or none>
-Timebox: <turns or minutes>
-Checkpoint: <none | plan | plan+done>
+Gate: <check> · Fix: <fixer or none> · Timebox: <turns> · Checkpoint: <none | plan>
 ```
+
+Research slice: repo fields `none`, no Setup or commits; Verify is Acceptance plus a reviewer check of sources.
 
 Update variant (mechanical tier; replaces task fields):
 ```text
-Task: <PR | brain/<id>> — bring onto <branch>@<sha>. PR: merge origin/main, no
-rebase/force; you MAY commit the merge. Unpushed Hand branch: rebase.
-Keep both sides; generated swagger → take main's copy, regenerate.
-Semantic conflict → abort, return blocked with hunks.
+Task: <PR | slice branch> — bring onto <branch>@<sha>. PR: merge origin/main, no rebase/force;
+you MAY commit the merge. Unpushed branch: rebase. Keep both sides; generated swagger → main's
+copy, regenerate. Semantic conflict → abort, return blocked with hunks.
 Return: new head SHA, conflicts + resolution, check exits.
 ```
 
 ## Tiers
 
-Per spawn `model` + `effort` + `Checkpoint`, by task risk (default `opus`):
+Per spawn `model` + `effort` (default `opus`):
 
-- mechanical (rename, lint, format, config) → `haiku`, low, `none`.
-- read-only sweep → `sonnet`, medium, `none`.
-- one-module change → `opus`, medium, `none`; `plan` if the brief names an unknown.
-- design, cross-boundary → `opus`, high, `plan`; `plan+done` for a stable surface or data migration.
+- mechanical (rename, lint, format, config) → `haiku`, low; read-only sweep → `sonnet`, medium.
+- slice or research needing judgment → `opus`, medium; design or cross-boundary → high.
 - reviewer, or the retry after a reject → `opus`, high.
+- `Checkpoint: plan` only for a data migration or stable public surface; answer via `SendMessage` (`go`, ≤5-line correction, or `stop`) against contract and Acceptance, never by reading source.
 
-## Checkpoint
+**Advisor:** unset with 3+ slices or multiple repos → suggest once. Call after Align, a reject, and before Project done, with ledger and gate output in the transcript; it never replaces a gate or reviewer.
 
-Answer each `Plan` via `SendMessage`: `go`, a correction (<=5 lines), or `stop` with re-scope. Judge against Acceptance, whitelist, Decisions, tranches in flight. Never read source; ask the Hand. Respawn only if it is gone.
+## Verify
 
-## Advisor
+Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check (`git rev-parse`) before each land.
 
-`advisorModel` unset with 3+ tranches or multiple repos → suggest once: Opus Brain, Fable advisor; Hand models per Tiers.
-
-- It sees only the Brain's transcript: get the ledger, `Plan`, and gate output there first. Call after Shared prep, a contested `Plan`, a reject, and before Project done. Evidence beats advice: on conflict, one reconcile call; advice never replaces a gate or reviewer Hand.
-
-## Verify loop
-
-**Expected HEAD** per repo: last landed SHA, else Base. Re-check it (`git rev-parse`) before each land and wave (independent tranches in one message; brief the next during verify).
-
-1. **Bounds:** branch descends from Base, worktree clean, `git diff --name-only <base> <branch>` ⊆ whitelist; `git log <base>..<branch>` holds only the Hand's commits, messages matching diffs, no conflict markers.
+1. **Bounds:** branch descends from Base, worktree clean, `git diff --name-only <base> <branch>` ⊆ whitelist; `git log <base>..<branch>` holds only the Hand's commits, no conflict markers.
 2. **Gate:** the Brain runs gate (never Fix) + acceptance; exit 0 observed.
-3. **Land:** target tree clean and HEAD == expected → `git merge --ff-only <branch>`; update expected. Else land nothing, never patch:
-   - dirty tree or moved HEAD = another writer → stop, ask the user (wait, or use an integration branch); on resume, re-plan tranches whose whitelist overlaps `git diff --name-only <old> <new>`.
-   - non-ff → Update variant to that Hand; re-verify from 1.
-4. **Reject:** wrong approach and the Hand is resumable → one `SendMessage` correction, re-verify from 1. Otherwise discard worktree; diagnose (failure, cause, brief change); retry once a tier higher, filling `Ruled out` and `Prior attempt` from the diagnosis.
+3. **Review:** reviewer Hand; Readiness No → Reject.
+4. **Land:** PR flow → push, `pull-request` `open`, CI in the background. Direct-to-main → tree clean and HEAD == expected → `git merge --ff-only`; else never patch: dirty tree or moved HEAD = another writer → interrupt, re-plan overlapping slices; non-ff → Update variant, re-verify.
+5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify. Else discard the worktree and retry once a tier higher, `Ruled out` and `Prior attempt` filled from the diagnosis.
 
 ## Slices and PRs
 
-- **Wave:** ≥3 independent same-shape tranches → one `Workflow` of parallel Hands returning Ledgers (`/brain` is the opt-in), then Verify loop each.
-- **Slice:** one shippable PR on `<TICKET>-<slice>`, else `brain/<goal>-<slice>`, in its own `.claude/worktrees/` checkout; that branch is the Land target. Stack only on a true dependency: open after the parent's CI is green, target the parent, merge its changes.
-- **Ship:** reviewer Hand per slice before push; Readiness No blocks. Then `pull-request` `open` or `AGENTS.md` direct-to-main, watch CI in the background, continue other slices. Red CI: a Hand fixes it, two attempts; then stay draft with a residual. Narrow patch → merge per `pull-request`; else never wait for merge.
-- **Lean:** after each PR rewrite the ledger, print `Ledger saved, safe to /compact`. On resume, re-poll `gh pr checks`; live state wins.
-- **Worktrees:** share package caches, never build output, unless `AGENTS.md` says otherwise; remove when CI is clean.
-- **Interrupt** and push-notify (also at Project done) only for destructive actions, product scope, a stable-surface break, or another writer. One status line per verdict: `T3 green · PR #42 draft · CI running · 2 left`.
+- **Wave:** ≥3 independent same-shape slices → one `Workflow` of parallel Hands, then Verify each.
+- **Branch:** `<TICKET>-<slice>`, else `brain/<goal>-<slice>`, in its own `.claude/worktrees/` checkout (share package caches, never build output; remove when CI is clean). Stack only on a true dependency, after the parent's CI is green; target the parent.
+- **CI:** red → a Hand fixes it, two attempts, else draft with a residual. Narrow patch → merge per `pull-request`; never wait for merge otherwise.
+- **Resume:** re-poll `gh pr checks`; live state beats the ledger.
 
 ## Re-plan
 
-After each verdict, fold `Discoveries` and `Ruled out` into Backlog; merge, split, reorder, drop, or add tranches, one-line reason each. Announce the order, never ask it. Unknowns first, cosmetic last; cut scope before stretching time (cuts become residuals). Product scope → `product-owner` `gate`.
-At each slice end, report the top 3 ranked Discoveries as proposals (one line each: what, why, cost). Accepted ones become tranches; never edit unasked.
+After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger only, one-line reason each). Unknowns first, cosmetic last; cut scope before stretching time (cuts become residuals). Choices inside the contract take the Brain's default into Pending; product scope → `product-owner` `gate` and interrupt.
+
+## Digest
+
+Once, at Project done (push-notify too): shipped PRs; ≤3 decisions from Pending or top Discoveries, each with the Brain's default (`accept` takes all; accepted ones become slices); residuals.
 
 ## Brain Ledger
 
-`~/.local/state/brain/<goal-slug>.md` (outside git), or `<repo>/.agents/brain-ledger.md` on request. Dated; rewrite per verdict.
+`~/.local/state/brain/<goal-slug>.md`, or `<repo>/.agents/brain-ledger.md` on request. Dated; rewrite per verdict.
 
 ```markdown
-Goal: <one line>
+Goal: <one line> · Contract: <outcome · done-when · out-of-scope · autonomy>
 Repos: <root> · <target branch> · <expected HEAD> · <gate>
-| Tranche | Repo | Status | SHA | Date | Residual |
-PRs: <slice · number · head SHA · CI>
-Backlog: <ordered ids; last re-plan reason>
-Decisions: <date: decision, why> · Pending: <defaulted choices, asked at slice end>
+| Slice | Repo | Status | PR | Head SHA | CI | Residual |
+Backlog: <ordered slices; last re-plan reason>
+Decisions: <date: decision, why> · Pending: <defaulted choices for the digest>
 ```

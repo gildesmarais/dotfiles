@@ -32,7 +32,7 @@ Output rules: `brief.md` Periodic wakes.
 `/ops wrap`:
 
 1. Kill `watcher_pid` from `ops-github doctor` if alive.
-2. Paste `ops-github ledger summary` plus the Brain Ledger tranche table
+2. Paste `ops-github ledger summary` plus the Brain Ledger slice table
    (≤40 lines together).
 3. Leave both ledgers and `jira-ledger.json` on disk for tomorrow's carry-over.
 4. No more sweeps unless re-opened.

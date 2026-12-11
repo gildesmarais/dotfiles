@@ -1,7 +1,7 @@
 ---
 name: product-owner
 description: >-
-  Admit, defer, or reject product scope; slice stories; admit debt tranches; re-
+  Admit, defer, or reject product scope; slice stories; admit debt slices; re-
   baseline doctrine. Use for feature proposals, scope debates, UI/API
   expansion, or "should we build X?".
 ---
@@ -14,7 +14,7 @@ Default **`gate`**.
 
 | Branch        | Signals                                                                                                                 |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `gate` | should we build, admit/defer, parity, UI/API surface, UAT expansion, debt tranche admission                             |
+| `gate` | should we build, admit/defer, parity, UI/API surface, UAT expansion, debt slice admission                               |
 | `story-slice` | user stories, GWT, UX budgets, AC — only after `gate` Build Now / founder override                                      |
 | `rebaseline` | doctrine feels stale, north star predates shipped product, many founder overrides; step 0 `re-baseline`                 |
 
