@@ -35,6 +35,7 @@ Single Build entry. Repo `AGENTS.md` overrides these defaults. Vocabulary: [`../
 | Rails-shaped| `ruby-dev` + `ruby-on-rails-dev`|
 | `.swift`, SwiftUI / WidgetKit / AppKit| `swift-dev`|
 | `.ts` / `.tsx` / `.js` / `.jsx`| `typescript-dev`|
+| `.rs`| `rust-dev`|
 
 3. **On signal:** tests, dual paths, acceptance → [`reference/surgical-laws.md`](reference/surgical-laws.md); material API claim: ladder repo docs + in-tree usage → Dash → Context7 → pack docset → say unknown; Dash recipe `search_documentation` → `load_documentation_page`; committing/executing a plan or delegating → [`reference/plan.md`](reference/plan.md). `AGENTS.md` load, security, observability cues: [`../CONTEXT.md`](../CONTEXT.md).
 4. **Compat:** internal vs stable public. Possibly-breaking stable-surface change without clear permission → ask first.

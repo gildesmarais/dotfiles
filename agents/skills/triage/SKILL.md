@@ -20,7 +20,7 @@ Skip: approved plan → `$dev` `implement`; Jira key/URL or GitHub issue URL/`#N
 
 ## Shared prep
 
-Observability cue: [`../CONTEXT.md`](../CONTEXT.md). Reproduce when cheap. No observability tool → say so and label the evidence Speculative. Max 2 clarifying questions, only when the route is blocked; never re-grill playbook locks.
+Observability cue: [`../CONTEXT.md`](../CONTEXT.md). Reproduce when cheap. No observability tool → say so and label the evidence Speculative. Max 2 clarifying questions, only when the route is blocked; never re-grill playbook locks. Project playbooks: `<repo>/.agents/playbooks/*.md`; load the one whose signals match, after `intake.md`.
 
 ## Branch reference
 

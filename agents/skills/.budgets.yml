@@ -25,7 +25,7 @@ words:
   communication/reference/project-update.md: 105
   communication/reference/slack-message.md: 277
   communication/reference/sprint-update.md: 430
-  dev/SKILL.md: 547
+  dev/SKILL.md: 550
   communication/reference/outward-text.md: 339
   dev/reference/plan.md: 264
   dev/reference/surgical-laws.md: 73
@@ -86,9 +86,11 @@ words:
   ruby-dev/SKILL.md: 260
   ruby-dev/reference.md: 233
   ruby-on-rails-dev/SKILL.md: 220
+  rust-dev/SKILL.md: 135
+  rust-dev/reference.md: 178
   swift-dev/SKILL.md: 205
   swift-dev/reference.md: 294
-  triage/SKILL.md: 251
+  triage/SKILL.md: 262
   triage/reference/intake.md: 259
   typescript-dev/SKILL.md: 285
   typescript-dev/reference.md: 271
@@ -96,6 +98,10 @@ words:
   pull-request/reference/dependabot.md: 88
   harvest/reference/trim.md: 170
 pinned_headers:
+  rust-dev:
+    - Docsets
+    - "Edition 2024 baseline"
+    - "Measured perf"
   ruby-dev:
     - "Also earn `design` when"
     - Docsets
