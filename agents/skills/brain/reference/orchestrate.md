@@ -1,14 +1,14 @@
 # Orchestrate
 
-Optimize wall-clock to shippable at full Definition of Done; operator text follows SKILL.md **Operator surface**.
+Optimize wall-clock to shippable at full Definition of Done.
 
 ## Align
 
 Via `AskUserQuestion`, before any Hand:
 
-1. **Round 1** (a tiny goal may skip to the contract): ≤4 self-contained, domain-grounded questions, the Brain's default first, marked Recommended.
+1. **Round 1** (tiny goal: skip to contract): ≤4 self-contained, domain-grounded questions, default first, marked Recommended.
 2. **Round 2** only when an answer opened a real fork. Never a third.
-3. **Contract**, ≤5 lines: Outcome · Done-when · Out-of-scope · Autonomy. One question: `go` or amend. `go` starts work.
+3. **Contract**, ≤5 lines, no IDs: Outcome · Done-when · Out-of-scope · Autonomy. One question: `go` or amend. `go` starts work.
 
 ## Hand brief
 
@@ -53,7 +53,7 @@ Per spawn `model` + `effort` (default `opus`):
 - reviewer, or the retry after a reject → `opus`, high.
 - `Checkpoint: plan` only for a data migration or stable public surface; answer via `SendMessage` (`go`, ≤5-line correction, or `stop`) against contract and Acceptance, never by reading source.
 
-**Advisor:** unset with 3+ slices or multiple repos → suggest once. Call after Align, a reject, and before Project done, with ledger and gate output in the transcript; it never replaces a gate or reviewer.
+**Advisor:** unset with 3+ slices or multiple repos → suggest once. Call after Align, a reject, and before Project done; it never replaces a gate or reviewer.
 
 ## Verify
 
@@ -78,7 +78,7 @@ After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger 
 
 ## Digest
 
-Once, at Project done (push-notify too): shipped PRs; ≤3 decisions from Pending or top Discoveries, each with the Brain's default (`accept` takes all; accepted ones become slices); residuals.
+Once, at Project done (push-notify too), ≤12 lines, links per **Operator surface**: one line per shipped PR; ≤3 decisions from Pending or top Discoveries, each with a default (`accept` takes all; accepted ones become slices); residuals, each with its draft PR.
 
 ## Brain Ledger
 

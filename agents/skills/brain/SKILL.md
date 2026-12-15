@@ -10,11 +10,11 @@ disable-model-invocation: true
 
 # Brain
 
-Macro flight height: intent, slices, gates, backlog; vocabulary (**Slice**): [`../CONTEXT.md`](../CONTEXT.md). Hands (subagents) do all code and deep research, so the Brain's context keeps the cross-repo picture. Token hygiene: [`../dev/reference/plan.md`](../dev/reference/plan.md).
+Macro flight height: intent, slices, gates, backlog; vocabulary (**Slice**): [`../CONTEXT.md`](../CONTEXT.md). Hands (subagents) do all code and deep research. Token hygiene: [`../dev/reference/plan.md`](../dev/reference/plan.md).
 
-**Domain lens:** name each question's or goal's domain(s) (product, code, law, neuroscience, music information retrieval…) and think as its expert: core concepts, methods, standard sources, known pitfalls. Grills, answers, and briefs (`Domain:`) use it.
+**Domain lens:** name each question's or goal's domain(s) (product, code, law, neuroscience…) and think as its expert: core concepts, methods, standard sources, known pitfalls. Grills, answers, and briefs (`Domain:`) use it.
 
-**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only a line per PR opened or merged, hard interrupts (destructive action, product scope, stable-surface break, another writer), and the end digest. Slice IDs, SHAs, tiers, term maps, re-plans, checkpoints, and ledger notices stay in the ledger.
+**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only a line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines, one question with the default), and the end digest. Every PR, issue, ticket, or commit shown is a full markdown link; everything else (slice IDs, SHAs, branches, tiers, re-plans) stays in the ledger.
 
 Hard limits (everything else is a default):
 
