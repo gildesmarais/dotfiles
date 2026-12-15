@@ -103,8 +103,16 @@ def decide(decision, reason):
     sys.exit(0)
 
 
-def post_tool_use(command, cwd):
-    if not re.search(CMD + MAKE_READY, command):
+def post_tool_use(command, cwd, background):
+    # Background calls "succeed" at launch; a pipe, `;`, `||`, or `&` after
+    # make hides its exit code. Only a foreground run whose status decides the
+    # command's status counts as green.
+    m = re.search(CMD + MAKE_READY + r"(?:[0-9]?>&[0-9]|[^;&|\n])*", command)
+    if background or not m:
+        return
+    rest = command[m.end() :].lstrip()
+    piped = re.match(r"\|(?!\|)", rest) and "pipefail" in command
+    if rest and not (rest.startswith("&&") or piped):
         return
     top = toplevel(target_dir(command, cwd, CMD + MAKE_READY) or cwd)
     tree = top and working_tree(top)
@@ -162,7 +170,8 @@ def main():
     cwd = data.get("cwd") or os.getcwd()
     event = data.get("hook_event_name")
     if event == "PostToolUse":
-        post_tool_use(command, cwd)
+        background = bool((data.get("tool_input") or {}).get("run_in_background"))
+        post_tool_use(command, cwd, background)
     elif event == "PreToolUse":
         pre_tool_use(command, cwd)
 
