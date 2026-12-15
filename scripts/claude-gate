@@ -103,16 +103,24 @@ def decide(decision, reason):
     sys.exit(0)
 
 
-def post_tool_use(command, cwd, background):
+def reported_green(rest, stdout):
+    """`make ready ...; echo "exit $?"`: the echoed status is the only record of make's exit."""
+    if not re.fullmatch(r";\s*echo\s+[\"']?\w+[:=]?\s*\$\?[\"']?\s*", rest):
+        return False
+    lines = stdout.strip().splitlines()
+    return bool(lines) and re.fullmatch(r"\w+[:=]?\s*0", lines[-1].strip()) is not None
+
+
+def post_tool_use(command, cwd, background, stdout=""):
     # Background calls "succeed" at launch; a pipe, `;`, `||`, or `&` after
     # make hides its exit code. Only a foreground run whose status decides the
-    # command's status counts as green.
+    # command's status counts as green, or whose `; echo "exit $?"` reports 0.
     m = re.search(CMD + MAKE_READY + r"(?:[0-9]?>&[0-9]|[^;&|\n])*", command)
     if background or not m:
         return
     rest = command[m.end() :].lstrip()
     piped = re.match(r"\|(?!\|)", rest) and "pipefail" in command
-    if rest and not (rest.startswith("&&") or piped):
+    if rest and not (rest.startswith("&&") or piped or reported_green(rest, stdout)):
         return
     top = toplevel(target_dir(command, cwd, CMD + MAKE_READY) or cwd)
     tree = top and working_tree(top)
@@ -171,7 +179,9 @@ def main():
     event = data.get("hook_event_name")
     if event == "PostToolUse":
         background = bool((data.get("tool_input") or {}).get("run_in_background"))
-        post_tool_use(command, cwd, background)
+        response = data.get("tool_response")
+        stdout = response.get("stdout", "") if isinstance(response, dict) else str(response or "")
+        post_tool_use(command, cwd, background, stdout if isinstance(stdout, str) else "")
     elif event == "PreToolUse":
         pre_tool_use(command, cwd)
 
