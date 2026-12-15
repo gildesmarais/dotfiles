@@ -30,7 +30,7 @@ Routing edges: "address/fix PR comments" → **resolve**, not reply. Verified-fi
 - Threads for **resolve**/**reply**: `./scripts/gh-review-comments --filter unresolved --format json <pr-url>` (relative to this skill).
 - **CI wait**: `./scripts/pr-ci-wait [--ready] <pr>` via `run_in_background`, once per push; output names the result. Never poll `gh pr checks` by hand.
 - Frugal fetches: failing-job logs only; unresolved threads only; explicit `--json` fields; no raw JSON.
-- **Push gate**: push only finished commits with an observed local green gate; CI confirms, never substitutes. No WIP or probe pushes, drafts included.
+- **Push gate**: push only finished commits with an observed local green gate; CI confirms, never substitutes. No WIP or probe pushes, drafts included. Every push runs paid CI: batch a round of fixes into one push; merge base only for conflicts or a required up-to-date check.
 - Comment policy: [`reference/gh-api.md`](reference/gh-api.md). Never auto-approve. **Narrow-patch merge** (standing approval): one concern (fix, chore, docs, patch dependency bump), no stable-surface break, migration, auth/secrets, new dependency, or release/publish, and Readiness Yes from a fresh-context agent review on the current head (docs-only and patch bumps skip review) → `gh pr merge --auto` with a method the repo allows. Else ask.
 - Titles, bodies, comments follow the global outward-text rules.
 

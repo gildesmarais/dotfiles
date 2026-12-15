@@ -68,7 +68,7 @@ Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check
 ## Slices and PRs
 
 - **Wave:** ≥3 independent same-shape slices → one `Workflow` of parallel Hands, then Verify each.
-- **Branch:** `<TICKET>-<slice>`, else `brain/<goal>-<slice>`, in its own `<repo>/.claude/worktrees/<name>` checkout via the repo's `make worktree` target, else an absolute path (`git -C <repo> worktree add` resolves a relative path against `<repo>`) (share package caches, never build output; remove when CI is clean). Stack only on a true dependency, after the parent's CI is green; target the parent.
+- **Branch:** `<TICKET>-<slice>`, else `brain/<goal>-<slice>`, in its own `<repo>/.claude/worktrees/<name>` checkout via the repo's `make worktree` target, else an absolute path (`git -C <repo> worktree add` resolves a relative path against `<repo>`) (share package caches, never build output; remove when CI is clean). No stacks (squash merge strands children): a dependent slice waits for its parent to merge, then branches from the new trunk; `gh stack` only where the repo enabled stacked PRs.
 - **CI:** red → a Hand fixes it, two attempts, else draft with a residual. Narrow patch → merge per `pull-request`; never wait for merge otherwise.
 - **Resume:** re-poll `gh pr checks`; live state beats the ledger.
 

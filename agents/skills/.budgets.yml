@@ -18,7 +18,7 @@ words:
   architecture/reference/structure-survey.md: 326
   brain/SKILL.md: 575
   brain/reference/consult.md: 329
-  brain/reference/orchestrate.md: 888
+  brain/reference/orchestrate.md: 903
   communication/SKILL.md: 230
   communication/reference/external-message.md: 107
   communication/reference/one-on-one.md: 253
@@ -67,7 +67,7 @@ words:
   product-owner/reference/gate.md: 442
   product-owner/reference/rebaseline.md: 309
   product-owner/reference/story-slice.md: 146
-  pull-request/SKILL.md: 414
+  pull-request/SKILL.md: 437
   pull-request/reference/comment.md: 240
   pull-request/reference/conflicts.md: 162
   pull-request/reference/fix-ci.md: 190
