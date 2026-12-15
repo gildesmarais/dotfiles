@@ -67,17 +67,17 @@ words:
   product-owner/reference/gate.md: 442
   product-owner/reference/rebaseline.md: 309
   product-owner/reference/story-slice.md: 146
-  pull-request/SKILL.md: 403
-  pull-request/reference/comment.md: 224
-  pull-request/reference/conflicts.md: 167
-  pull-request/reference/fix-ci.md: 192
+  pull-request/SKILL.md: 414
+  pull-request/reference/comment.md: 240
+  pull-request/reference/conflicts.md: 162
+  pull-request/reference/fix-ci.md: 190
   pull-request/reference/gh-api.md: 241
-  pull-request/reference/open.md: 382
+  pull-request/reference/open.md: 362
   pull-request/reference/pr-narrative.md: 222
-  pull-request/reference/reply.md: 93
-  pull-request/reference/resolve.md: 234
-  pull-request/reference/retitle.md: 116
-  pull-request/reference/slice.md: 375
+  pull-request/reference/reply.md: 106
+  pull-request/reference/resolve.md: 249
+  pull-request/reference/retitle.md: 128
+  pull-request/reference/slice.md: 391
   release/SKILL.md: 128
   release/reference/notes.md: 84
   review.gil/SKILL.md: 443

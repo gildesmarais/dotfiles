@@ -26,10 +26,10 @@ Repo conventions also apply. `Resolves: DEBT-<NUMBER>`: [`../../harvest/referenc
 ## PR
 
 - Title/body per [`pr-narrative.md`](pr-narrative.md), from full `base...HEAD`; list only validation run.
-- Base: `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name` → `git symbolic-ref refs/remotes/origin/HEAD` → repo-declared base; ask if underivable.
+- Base: the repo's default branch, unless the repo declares another.
 - Open needs the **Push gate** (SKILL.md); red → stop, report. On default branch → branch first, unless `AGENTS.md` says direct-to-main: then commit and push to default, no PR.
 - Push with upstream, then `gh pr create --draft --base <default> --title … --body …`. `gh` unavailable → manual step.
-- `gh pr checks --watch` exits at once while no checks exist, and they register seconds after the push; wait until `gh pr checks` lists one (none after a minute = no CI), then `--watch --fail-fast`: green or no CI → `gh pr ready`; red → stay draft, report. Never merge.
+- **CI wait** `--ready` (SKILL.md): green or no CI → ready; red → stays draft, report. Never merge.
 
 ## Ticket sync
 
@@ -37,5 +37,5 @@ PR resolves a ticket → `ticket` **Post-PR sync** without re-asking. Unavailabl
 
 ## Output
 
-Branch, ticket, commit hash + title, validation run, PR URL, CI result, ticket status or skip reason, files left out.
+**Done when** the PR URL is confirmed, CI's result is known, and the ticket is synced or its skip stated. Report: branch, ticket, commit hash + title, validation run, PR URL, CI result, ticket status or skip reason, files left out.
 

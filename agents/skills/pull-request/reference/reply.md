@@ -11,4 +11,4 @@ Respond on existing review threads only: no new findings (→ **comment**), no c
 
 ## Summary
 
-Threads replied; skipped + why; discussion URLs.
+**Done when** every fetched thread is replied or skipped with a reason. Report: Threads replied; skipped + why; discussion URLs.

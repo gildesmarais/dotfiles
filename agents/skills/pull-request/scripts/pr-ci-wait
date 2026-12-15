@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Wait for a PR's checks in one call; run it in the background, not in a poll loop.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: pr-ci-wait [--ready] [--timeout SECS] [--interval SECS] [<pr-url | pr-number>]
+
+Waits until the PR's checks register, then until none is pending.
+  --ready    mark the PR ready for review when green (or no CI)
+Exit: 0 green · 1 red (prints failing checks) · 2 no CI · 3 timeout · 4 usage/gh error
+EOF
+}
+
+ready=false
+timeout=3600
+interval=20
+pr=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --ready) ready=true; shift ;;
+    --timeout) timeout="${2-}"; shift 2 ;;
+    --interval) interval="${2-}"; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    -*) usage >&2; exit 4 ;;
+    *) pr="$1"; shift ;;
+  esac
+done
+command -v gh >/dev/null || { echo "Missing dependency: gh" >&2; exit 4; }
+
+# gh pr checks exits non-zero while pending or failing; the JSON is still printed.
+buckets() { gh pr checks ${pr:+"$pr"} --json bucket --jq '[.[].bucket] | join(" ")' 2>/dev/null || true; }
+
+mark_ready() {
+  if $ready; then gh pr ready ${pr:+"$pr"} >/dev/null 2>&1 || true; fi
+}
+
+start=$SECONDS
+registered=false
+while :; do
+  b=$(buckets)
+  if [[ -z "$b" ]]; then
+    # Checks register seconds after a push; none after 90s means the repo has no CI.
+    if ! $registered && (( SECONDS - start >= 90 )); then
+      mark_ready
+      echo "no CI"
+      exit 2
+    fi
+  else
+    registered=true
+    if [[ " $b " == *" fail "* || " $b " == *" cancel "* ]]; then
+      echo "red:"
+      gh pr checks ${pr:+"$pr"} --json name,bucket,link \
+        --jq '.[] | select(.bucket == "fail" or .bucket == "cancel") | "\(.name)\t\(.link)"' 2>/dev/null || true
+      exit 1
+    fi
+    if [[ " $b " != *" pending "* ]]; then
+      mark_ready
+      echo "green"
+      exit 0
+    fi
+  fi
+  if (( SECONDS - start >= timeout )); then
+    echo "timeout after ${timeout}s; still pending"
+    exit 3
+  fi
+  sleep "$interval"
+done

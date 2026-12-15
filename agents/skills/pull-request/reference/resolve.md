@@ -15,4 +15,4 @@ Own the loop: fetch unresolved threads → assess in code → plan → implement
 
 ## Summary
 
-Resolved threads; left open + why; accepted vs challenged; commit hash(es).
+**Done when** every unresolved thread is resolved, replied, or listed open with a reason. Report: Resolved threads; left open + why; accepted vs challenged; commit hash(es).

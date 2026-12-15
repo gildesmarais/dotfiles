@@ -16,4 +16,4 @@ Event policy + API: [`gh-api.md`](gh-api.md). Label grammar: [`../../review.gil/
 
 ## Output
 
-Findings by severity with validity; per finding: inline / reply / dropped; idea-thread stances; review ID + links; pending state if a draft was asked.
+**Done when** each finding is posted, replied, or dropped, with a verified ID or URL. Report: Findings by severity with validity; per finding: inline / reply / dropped; idea-thread stances; review ID + links; pending state if a draft was asked.

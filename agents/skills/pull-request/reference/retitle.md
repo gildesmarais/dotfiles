@@ -19,4 +19,4 @@ gh pr view <number-or-url> --json title,body
 
 ## Output
 
-PR URL, new title, size (lines + files), Review map form.
+**Done when** `gh pr view` shows the new title and body. Report: PR URL, new title, size (lines + files), Review map form.

@@ -23,4 +23,4 @@ Rebuild an oversized branch into focused PRs optimized for final reviewable inte
 
 ## Premature-completion shield
 
-No **open** or **resolve** for a slice until its ledger row has branch, commits, validation result; push is verified on remote; and (sequential plans) the prior slice is merged. Deferred/not-ready → report that state.
+**Done when** every planned PR is open or explicitly `deferred` and the ledger matches the remote. No **open** or **resolve** for a slice until its ledger row has branch, commits, validation result; push is verified on remote; and (sequential plans) the prior slice is merged. Deferred/not-ready → report that state.
