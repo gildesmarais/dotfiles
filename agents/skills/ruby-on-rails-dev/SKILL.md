@@ -21,15 +21,9 @@ Scope: Rails layers, migrations, config loaders, cache keys, encryption cutovers
 - Logging changes → verify redaction.
 - Migrations: `bin/rails g migration`; on a clash `git mv` to a fresh timestamp and set the `schema.rb` version to the newest.
 
-## Rails testing
-
-Service → service specs. Endpoint → request specs (+ policy coverage when authz changes). Serializer → serializer specs. Worker → worker specs asserting idempotency and retry.
-
 ## API docs (`rswag`)
 
 rswag keys `response` by status; a second same-code `response` overwrites (only `document: false` allowed). Put every variant in one block: uniquely named examples (duplicates overwrite), each with context, `let`s, `run_test!`. Declare the schema once, widened (`additionalProperties`/`oneOf`) so every example validates. Regenerate OpenAPI from request specs; never hand-edit. Enums: document format/defaults/examples at schema level.
-
-Modern baseline: `params.expect` (Rails 8.0+), `enum :status, {…}` syntax, `normalizes`, `Rails.event`/Solid* defaults per `config.load_defaults`.
 
 ## Handoff deltas
 

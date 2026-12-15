@@ -26,7 +26,7 @@ Multi-load when signals combine.
 
 `structure-survey` is discovery: load it, then multi-load craft branches from its findings. Surgical deepen of one named module → `deep-modules` (+ siblings), no survey.
 
-Route instead: "review/findings" → `review.gil` (co-load survey only when tree/snowflake also asked); surgical language-only → `$dev`; "should we build X?" → `product-owner`; "promote" (release) / "unify" (UX) → `release` / product skills. Bare "promote"/"unify" → ask one question.
+Route instead: "review/findings" → `review.gil` (co-load survey only when tree/snowflake also asked); surgical language-only → `$dev`; "should we build X?" → `product-owner`; "unify" (UX) → product skills; bare "unify" → ask one question.
 
 ## Shared prep
 
@@ -45,7 +45,7 @@ Return one ledger (required before `$dev` continues coding) in **Delivery Ledger
 
 - Code changed → `$dev` → `{lang}-dev` / overlay validation, then `review.gil` / `pull-request`; never reverse.
 - Survey → ranked ledger + craft-branch names; load them, or hand to `$dev` if craft is decided.
-- Product scope → `product-owner`; changelog from merged history → `release` `notes`.
+- Product scope → `product-owner`; changelog from merged history → `pull-request` **release-notes**.
 
 ## Completion criteria
 

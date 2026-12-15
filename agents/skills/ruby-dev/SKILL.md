@@ -24,7 +24,7 @@ Published gem APIs, public service/CLI entrypoints, versioned HTTP contracts —
 
 ## Ruby 4 baseline
 
-Read `.tool-versions` / `AGENTS.md`; default **Ruby 4.0+, no 3.x shims or dual-path APIs**. RuboCop present → `TargetRubyVersion: 4.0`.
+Read `.tool-versions` / `AGENTS.md`; default **Ruby 4.0+**. RuboCop present → `TargetRubyVersion: 4.0`.
 
 - `# frozen_string_literal: true` on every `.rb`; `it` for single-arg blocks; leading `&&` / `||` on wrapped conditions; `case … in` over structural `if/elsif`.
 - Core `Set` (no `require 'set'`); `Data.define` over OpenStruct.

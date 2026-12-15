@@ -3,7 +3,7 @@ name: triage
 description: >-
   Intent intake for incidents and fuzzy ops asks: gather evidence, classify
   product vs eng scope, emit a Triage Ledger. Use for Sentry/errors/timeouts,
-  scrape failures, fail-closed UX, /triage, /intake, or unclear admit-scope vs
+  /triage, /intake, or unclear admit-scope vs
   plan.
 disable-model-invocation: true
 ---
@@ -15,8 +15,6 @@ Incident/ops signals → evidence → Triage Ledger (evidence DTO, schema in `in
 ## Pick branch
 
 Only branch: **`intake`** → [`reference/intake.md`](reference/intake.md).
-
-Playbook (load after `intake.md` on signal; not a peer branch): Botasaurus, scrape-api, `challenge_block`, `timeout/work`, fail-closed scrape UX → [`reference/scrape-incident.md`](reference/scrape-incident.md).
 
 Skip: approved plan → `$dev` `implement`; Jira key/URL or GitHub issue URL/`#N` → `ticket`; stress-test → `grilling`; PR queue → `ops-github`; service review → `ops-chore`; Slack digest → `ops-slack`.
 

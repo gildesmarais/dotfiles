@@ -1,7 +1,7 @@
 ---
 name: swift-dev
 description: >-
-  Swift deltas: MainActor/@Observable, Apple docsets, Swift Testing, UI overlay.
+  Swift deltas: MainActor/@Observable, Swift Testing, SwiftUI/AppKit UI.
   Perf recipes in reference.md.
 disable-model-invocation: true
 ---
@@ -14,14 +14,9 @@ disable-model-invocation: true
 
 Dash: **Swift**, **Objective-C**, Apple API Reference as installed. Secondary: Apple docs.
 
-## Stable surfaces
-
-Apple public APIs and shipped module interfaces, unless `AGENTS.md` says otherwise.
-
 ## Deltas
 
 - `@Observable` over Combine; Swift 6 mode with strict concurrency unless the repo pins otherwise; honest MainActor/background boundaries.
-- UI-shaped (views, navigation, WidgetKit, AppKit bridges, Transferable, layout) → load `swiftui-dev` in the same change.
 - Never nest `#require` inside `#require`; unwrap on separate lines — nested expansion fails to compile.
 - Entrypoints: `xcodebuild`, `swift test`, project wrappers, Make targets.
 - Foreign-exception / TLS / text-storage hardening: [`reference.md`](reference.md).
@@ -30,10 +25,13 @@ Apple public APIs and shipped module interfaces, unless `AGENTS.md` says otherwi
 
 Hot path → `$dev` `design` → `architecture` `performance` first; then [`reference.md`](reference.md).
 
-Modern baseline: async/await over completion handlers, `if`/`switch` expressions, Swift Testing over XCTest for new tests, typed throws, `Sendable`/actors over locks.
+## UI
 
-## Compose routes
+SwiftUI, navigation, WidgetKit, AppKit bridges. Design or private-seam cases → `$dev` → `architecture`.
 
-- UI → `swiftui-dev` (with this pack).
-- On-device AI → `apple-on-device-ai` when present.
-- Repo product overlays (e.g. `prestage-*`) when present.
+- Stay in SwiftUI until AppKit/UIKit is earned by a concrete gap. Ask before adding third-party UI kits.
+- `NSViewRepresentable`/`UIViewRepresentable`: track focus via coordinator `lastFocusedField`; never spoof prior focus from native first-responder state.
+- Outbound data mirroring stays unidirectional: no `.onChange` on properties updated by outbound text flushes.
+- Persist via one non-reentrant trigger, not stacked `.onChange` modifiers.
+- `@Observable` over `ObservableObject`, `NavigationStack`, `#Preview`, two-arg `.onChange`.
+- Handoff adds: UI-layer impact, AppKit bridge touch, validation gaps.

@@ -19,9 +19,6 @@ Single Build entry. Repo `AGENTS.md` overrides these defaults. Vocabulary: [`../
 | implement, fix, feature (default)| `implement`|
 | "should we build X?"| stop → `product-owner`|
 | multi-repo or long-running orchestration| stop → `brain`|
-| review, findings, merge prep| stop → `review.gil`|
-| open / slice / comment a PR| stop → `pull-request`|
-| Jira key/URL or GitHub issue URL/`#N`| stop → `ticket`|
 
 ## Shared prep
 
@@ -30,25 +27,22 @@ Single Build entry. Repo `AGENTS.md` overrides these defaults. Vocabulary: [`../
    - Earn `design` on: dual ownership, shallow modules, boundary primitive obsession, structural cleanup, measured perf, type-driven refactor, named patterns; ambiguous → `design`. Packs may only append "also earn when…" signals.
    - A plan phase or Brain slice brief inherits its classification and decisions.
    - `design` earned without inheritance → invoke `architecture`, record seam decisions in the plan or milestone ledger **before** code.
-2. **Route by touched files** (not repo-wide presence); ask only when signals are absent or contradictory.
+2. **Route by touched files** (not repo-wide presence).
 
 | Touched| Load|
 |---|---|
 | `.rb` / gem / plain Ruby| `ruby-dev`|
 | Rails-shaped| `ruby-dev` + `ruby-on-rails-dev`|
-| `.rs`| `rust-dev`|
-| `.swift` (non-UI)| `swift-dev`|
-| SwiftUI / WidgetKit / AppKit UI| `swift-dev` + `swiftui-dev`|
+| `.swift`, SwiftUI / WidgetKit / AppKit| `swift-dev`|
 | `.ts` / `.tsx` / `.js` / `.jsx`| `typescript-dev`|
 
-3. **On signal:** tests, dual paths, acceptance → [`reference/surgical-laws.md`](reference/surgical-laws.md); material API claim → [`reference/api-truth.md`](reference/api-truth.md); committing/executing a plan or delegating → [`reference/plan.md`](reference/plan.md). `AGENTS.md` load, security, observability cues: [`../CONTEXT.md`](../CONTEXT.md).
+3. **On signal:** tests, dual paths, acceptance → [`reference/surgical-laws.md`](reference/surgical-laws.md); material API claim: ladder repo docs + in-tree usage → Dash → Context7 → pack docset → say unknown; Dash recipe `search_documentation` → `load_documentation_page`; committing/executing a plan or delegating → [`reference/plan.md`](reference/plan.md). `AGENTS.md` load, security, observability cues: [`../CONTEXT.md`](../CONTEXT.md).
 4. **Compat:** internal vs stable public. Possibly-breaking stable-surface change without clear permission → ask first.
-5. **No destructive git** unless explicitly asked.
-6. **Validation:** repo-native entrypoints, narrow → broad. Claim green only on an observed exit 0 per cited command. Check the diff against every `AGENTS.md` rule naming a touched surface; loading a rule does not apply it.
-   - **Fix before check:** run the repo fixer (Makefile `lintfix`/`fix`/`format` → manifest script → `rubocop -a`, `eslint --fix`, `cargo clippy --fix`, `swiftlint --fix`) before each check and after each failure, output to `/dev/null`; keep touched-file hunks only; unsafe only per `AGENTS.md`; skip generated trees. Then check, one line per offense (`--format emacs`); hand-edit only leftovers.
-7. **Ordered identifiers** other branches also mint (migration versions, numbered files, sequence ids) come from the framework generator or the clock, never hand-picked; re-check duplicates after merging the base.
-8. **Worktree** only when the checkout is dirty, another agent or writer may be active, or work runs in parallel: `git fetch`, `git worktree add .claude/worktrees/<slug> -b <branch> origin/<default>`; `EnterWorktree` it. After the PR opens: `ExitWorktree` keep, `git worktree remove <path>`, `git branch -d <branch>`. Otherwise work in the main checkout on a branch, or on default when `AGENTS.md` says direct-to-main. Skip as a Hand or inside a worktree.
-9. **No unrequested cleanup:** touch only what the change needs; record improvements in Ledger `Discoveries`.
+5. **Validation:** repo-native entrypoints, narrow → broad. Claim green only on an observed exit 0 per cited command. Check the diff against every `AGENTS.md` rule naming a touched surface; loading a rule does not apply it.
+   - **Fix before check:** run the repo fixer (Makefile `lintfix`/`fix`/`format` → manifest script → tool autofix) before each check and after each failure, output to `/dev/null`; keep touched-file hunks only; unsafe only per `AGENTS.md`; skip generated trees. Then check, one line per offense (`--format emacs`); hand-edit only leftovers.
+6. **Ordered identifiers** other branches also mint (migration versions, numbered files, sequence ids) come from the framework generator or the clock, never hand-picked; re-check duplicates after merging the base.
+7. **Worktree** only when the checkout is dirty, another writer may be active, or work runs in parallel; remove it after the PR opens. Skip as a Hand or inside a worktree.
+8. **Scope:** out-of-scope finds go to Ledger `Discoveries`.
 
 ## Branch reference
 
@@ -57,14 +51,12 @@ Single Build entry. Repo `AGENTS.md` overrides these defaults. Vocabulary: [`../
 
 ## Handoff
 
-Path: `$dev` ⇄ `architecture` → `review.gil` → `pull-request`; never reverse. Emit the **Delivery Ledger** ([`../CONTEXT.md`](../CONTEXT.md)) at delivery.
+Emit the **Delivery Ledger** ([`../CONTEXT.md`](../CONTEXT.md)) at delivery.
 
-- **Post-delivery Assure** (before the report): run on risk cues: `design`, a large diff, a stable-surface change, an auth/security, migration, concurrency, perf, or tests cue, or the user asks for a review — prefer a subagent: `review.gil` `findings` on the Ledger → Findings + Readiness; else in-session. `surgical` with green gates and no cue skips it (state why); Hands skip it. `quality` only on explicit merge-prep, boy-scout, authorized P0/P1.
-- **Land by default** (owner: global `CLAUDE.md`): green gate + Assure Yes/Conditional or stated skip → `pull-request` `open`. Skip on opt-out or as a Hand.
-- Repeated pain or non-obvious fix → `harvest`.
+- **Post-delivery Assure** (before the report): run on any risk cue (`design`, large diff, stable-surface change, security, migration, concurrency, perf, tests) or a review ask — prefer a subagent: `review.gil` `findings` on the Ledger → Findings + Readiness; else in-session. `surgical` with green gates and no cue skips it (state why); Hands skip it. `quality` only on explicit merge-prep, boy-scout, authorized P0/P1.
+- Landing: global `CLAUDE.md` Delivery owns it.
 - Post-Assure Yes/Conditional: non-obvious maintenance → repo `AGENTS.md`.
 
 ## Completion criteria
 
-- **`plan`**: every todo names files, one discovered gate, a Conventional Commit message; no code.
-- **`implement`**: Shared prep decided; exit-0 honesty; commits made/deferred; Assure done or skip stated; PR opened, worktree removed, or why not.
+Shared prep decided; exit-0 honesty; commits made/deferred; Assure done or skip stated; PR opened, worktree removed, or why not.

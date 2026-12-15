@@ -28,7 +28,7 @@ Label each claim **Strong** / **Worth** / **Speculative**.
 | **Class**          | `product` \| `eng` \| `both` \| `stop`                            |
 | **Evidence**       | Bullets + issue/URLs/paths; Strong/Worth/Speculative              |
 | **Hypothesis**     | One sentence                                                      |
-| **Playbook**       | `none` \| `scrape-incident` \| …                                  |
+| **Playbook**       | `none` \| project playbook                                  |
 | **Next**           | `product-owner gate` \| `$dev plan` \| `$dev implement` \| `stop` |
 | **Product stance** | `pending` \| `skip (why)` \| prior gate result                    |
 | **Residuals**      | Unknowns                                                          |

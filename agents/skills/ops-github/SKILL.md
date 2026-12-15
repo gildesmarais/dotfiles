@@ -48,7 +48,7 @@ never restates engine rules. One-shot only; watching and multi-channel briefs �
 - Others' PR → Hand → `review.gil` `findings` (after per-PR OK).
 - Ticket (Jira or GitHub issue) → Hand → `ticket` `challenge` | `implement`.
 - Jira sweep → `ticket` `intake`; watcher, wake, wrap → `$ops`.
-- Dependabot fallout → `dependabot` `triage`; multi-repo delivery → `brain` `orchestrate`.
+- Dependabot fallout → `pull-request` **dependabot**; multi-repo delivery → `brain` `orchestrate`.
 
 ## Completion criteria
 

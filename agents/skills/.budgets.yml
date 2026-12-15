@@ -4,8 +4,8 @@
 description_max_words: 45
 line_cap: 100
 words:
-  CONTEXT.md: 240
-  architecture/SKILL.md: 428
+  CONTEXT.md: 238
+  architecture/SKILL.md: 425
   architecture/reference/axioms.md: 236
   architecture/reference/deep-modules.md: 397
   architecture/reference/design-patterns.md: 202
@@ -25,21 +25,15 @@ words:
   communication/reference/project-update.md: 105
   communication/reference/slack-message.md: 277
   communication/reference/sprint-update.md: 430
-  dependabot/SKILL.md: 167
-  dependabot/reference/configure.md: 87
-  dependabot/reference/pr-commands.md: 146
-  dependabot/reference/triage.md: 142
-  dependabot/reference/yml-keys.md: 81
-  dev/SKILL.md: 692
-  dev/reference/api-truth.md: 99
-  communication/reference/outward-text.md: 341
-  dev/reference/plan.md: 404
-  dev/reference/surgical-laws.md: 96
+  dev/SKILL.md: 547
+  communication/reference/outward-text.md: 339
+  dev/reference/plan.md: 264
+  dev/reference/surgical-laws.md: 73
   docs/SKILL.md: 287
   docs/reference/architecture.md: 224
   docs/reference/editor.md: 212
   docs/reference/evidence.md: 248
-  harvest/SKILL.md: 212
+  harvest/SKILL.md: 232
   harvest/reference/debt.md: 278
   harvest/reference/distill.md: 280
   ticket/SKILL.md: 532
@@ -57,29 +51,27 @@ words:
   ops-github/reference/review.md: 120
   ops-github/reference/setup.md: 92
   ops-github/reference/tick.md: 319
-  ops/SKILL.md: 352
+  ops/SKILL.md: 348
   ops/reference/brief.md: 341
   ops/reference/setup.md: 215
-  ops/reference/watch.md: 187
-  ops-slack/SKILL.md: 233
+  ops/reference/watch.md: 185
+  ops-slack/SKILL.md: 227
   ops-slack/reference/digest.md: 320
   product-owner/SKILL.md: 352
   product-owner/reference/gate.md: 442
   product-owner/reference/rebaseline.md: 309
   product-owner/reference/story-slice.md: 146
-  pull-request/SKILL.md: 441
+  pull-request/SKILL.md: 444
   pull-request/reference/comment.md: 240
   pull-request/reference/conflicts.md: 162
-  pull-request/reference/fix-ci.md: 190
+  pull-request/reference/fix-ci.md: 189
   pull-request/reference/gh-api.md: 241
-  pull-request/reference/open.md: 362
+  pull-request/reference/open.md: 361
   pull-request/reference/pr-narrative.md: 222
   pull-request/reference/reply.md: 106
   pull-request/reference/resolve.md: 249
   pull-request/reference/retitle.md: 128
   pull-request/reference/slice.md: 391
-  release/SKILL.md: 128
-  release/reference/notes.md: 95
   review.gil/SKILL.md: 443
   review.gil/reference/conventional-comments.md: 157
   review.gil/reference/finish.md: 350
@@ -91,21 +83,18 @@ words:
   review.gil/reference/quality.md: 453
   review.gil/reference/security.md: 277
   review.gil/reference/tests.md: 367
-  skill-trim/SKILL.md: 131
-  skill-trim/reference/project.md: 156
-  ruby-dev/SKILL.md: 266
+  ruby-dev/SKILL.md: 260
   ruby-dev/reference.md: 233
-  ruby-on-rails-dev/SKILL.md: 267
-  rust-dev/SKILL.md: 107
-  rust-dev/reference.md: 178
-  swift-dev/SKILL.md: 200
+  ruby-on-rails-dev/SKILL.md: 220
+  swift-dev/SKILL.md: 205
   swift-dev/reference.md: 294
-  swiftui-dev/SKILL.md: 140
-  triage/SKILL.md: 274
-  triage/reference/intake.md: 260
-  triage/reference/scrape-incident.md: 186
-  typescript-dev/SKILL.md: 300
+  triage/SKILL.md: 251
+  triage/reference/intake.md: 259
+  typescript-dev/SKILL.md: 285
   typescript-dev/reference.md: 271
+  pull-request/reference/release-notes.md: 39
+  pull-request/reference/dependabot.md: 88
+  harvest/reference/trim.md: 170
 pinned_headers:
   ruby-dev:
     - "Also earn `design` when"
@@ -115,16 +104,11 @@ pinned_headers:
     - Deltas
     - "Compose routes"
     - "Handoff deltas"
-  rust-dev:
-    - Docsets
-    - "Stable surfaces"
-    - Deltas
   swift-dev:
     - Docsets
-    - "Stable surfaces"
     - Deltas
     - "Performance & allocation hygiene"
-    - "Compose routes"
+    - UI
   typescript-dev:
     - "Also earn `design` when"
     - Docsets
@@ -136,11 +120,7 @@ pinned_headers:
     - "Handoff deltas"
   ruby-on-rails-dev:
     - "Implementation deltas"
-    - "Rails testing"
     - "API docs (`rswag`)"
-    - "Handoff deltas"
-  swiftui-dev:
-    - "Implementation deltas"
     - "Handoff deltas"
 duplicate_owners:
   - owner: ruby-dev/SKILL.md

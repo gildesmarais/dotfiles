@@ -29,7 +29,7 @@ Skip: PR and issue queues → `ops-github`; service APM review → `ops-chore`; 
 
 ## Handoff
 
-Digest only. A named review → `review.gil` when asked. A monitor worth retuning → `trustworthy-alerts`. A live outage to work → `triage`.
+Digest only. A named review → `review.gil` when asked. A live outage to work → `triage`.
 
 ## Completion criteria
 

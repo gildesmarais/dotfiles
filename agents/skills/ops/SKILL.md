@@ -55,7 +55,7 @@ Brain plus an attention loop over `$ops-github`, `$ops-slack`, and
 
 - Fix, conflicts, threads on your PR → Hand → `pull-request`.
 - Others' PR → Hand → `review.gil` `findings` via `$ops-github` `review`.
-- Outage → `triage`; monitor retune → `trustworthy-alerts`.
+- Outage → `triage`.
 
 ## Completion criteria
 

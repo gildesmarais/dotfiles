@@ -19,6 +19,7 @@ Default **`distill`**.
 | --------- | ---------------------------------------------------------------------------------------- |
 | `distill` | learn, distill, checklist update, anti-pattern, user correction, failure lesson          |
 | `debt`    | debt, architectural friction, tech debt, cleanup candidate, debt ledger, refactor sprint |
+| `trim`    | trim, prune, compress, DRY project skills, context bloat in `.agents/skills` / `AGENTS.md` |
 
 Skip: zero corrections, no new failure class, no debt; trivial typo/rename/bump; product admission asks → `product-owner`.
 
@@ -30,6 +31,7 @@ No raw logs, incident writeups, or transcripts. Fresh-read the target before edi
 
 - `distill` → [`reference/distill.md`](reference/distill.md)
 - `debt` → [`reference/debt.md`](reference/debt.md)
+- `trim` → [`reference/trim.md`](reference/trim.md)
 
 ## Handoff
 

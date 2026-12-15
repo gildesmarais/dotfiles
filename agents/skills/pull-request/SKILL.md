@@ -19,6 +19,8 @@ description: >-
 | Reply on threads only                | [**reply**](reference/reply.md)         |
 | Fix failing CI / Actions run         | [**fix-ci**](reference/fix-ci.md)       |
 | Resolve conflicts / rebase onto base | [**conflicts**](reference/conflicts.md) |
+| Assess a Dependabot PR               | [**dependabot**](reference/dependabot.md) |
+| Changelog / release notes            | [**release-notes**](reference/release-notes.md) |
 
 **Unblock chain** ("unblock", "make merge-ready", "get this PR green"; push per **conflicts**): refresh PR state each pass; **conflicts** → **resolve** → **fix-ci**; stop on `needs-user`.
 
@@ -40,8 +42,7 @@ Load only the matched branch's reference (unblock: each step as it runs). **open
 
 ## Handoff
 
-- Land per `dev` **Land by default**; don't ask "want a PR?".
-- Dependabot PR assessment → `dependabot` **triage**.
+- Don't ask "want a PR?".
 - Multi-repo attention → `ops-github`.
 - After landing, non-obvious review fixes, or systemic CI → `harvest` (`distill`; `debt` → `.agents/debt-ledger.md`).
 
