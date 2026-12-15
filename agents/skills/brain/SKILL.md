@@ -14,7 +14,7 @@ Macro flight height: intent, slices, gates, backlog; vocabulary (**Slice**): [`.
 
 **Domain lens:** name each question's or goal's domain(s) and think as its expert: concepts, methods, standard sources, known pitfalls. Grills, answers, and briefs (`Domain:`) use it.
 
-**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only a line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; each also push-notifies. Progress lives in the status line (orchestrate **Brain Ledger**), never in chat. Every question goes through `AskUserQuestion`, batched, the default first and marked Recommended; `go` or silence on a default accepts it. Every PR, issue, ticket, or commit shown is a full markdown link; everything else (slice IDs, SHAs, branches, tiers, re-plans) stays in the ledger.
+**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only a line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; only the last three push-notify. Progress lives in the status line (orchestrate **Brain Ledger**), never in chat. Every question goes through `AskUserQuestion`, batched, the default first and marked Recommended; `go` accepts the defaults; merges need an explicit pick. Every PR, issue, ticket, or commit shown is a full markdown link; everything else (slice IDs, SHAs, branches, tiers, re-plans) stays in the ledger.
 
 Hard limits (everything else is a default):
 
@@ -55,4 +55,4 @@ Runs at the switch to `orchestrate`.
 
 - **Slice green** (Definition of Done): bounds clean; gate exit 0 observed; acceptance passes; Readiness Yes/Conditional; no debug leftovers; compat decided; landed or deferred.
 - **Slice blocked**: second attempt failed or `blocked`; worktree discarded; residual recorded; others continue.
-- **Project done**: backlog empty or cut; every slice has a ready or residual-carrying draft PR; digest sent.
+- **Project done**: backlog empty or cut; every PR merged, ready, or a residual-carrying draft; status file removed; digest sent.

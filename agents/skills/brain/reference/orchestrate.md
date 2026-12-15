@@ -12,10 +12,10 @@ Via `AskUserQuestion`, before any Hand:
 
 ## Hand brief
 
-One Hand per slice. `haiku` Hands get only the task fields with the exact change, files, and check; no skill loading. Fixed part first, task fields last (cached); parallel Hands get disjoint whitelists.
+One Hand per slice. `haiku` Hands skip the fixed part and skill loading; their brief is Task, Setup, Whitelist, Acceptance, Gate, plus: edit only whitelisted paths, commit, no push; return branch, head SHA, check exit. Fixed part first, task fields last (cached); parallel Hands get disjoint whitelists.
 ```text
 Read ~/.agents/skills/dev/SKILL.md, follow `implement` (research Hand: return findings with sources).
-You are a Hand: one slice, then return. Plan your own steps; narrowest check per iteration, full
+You are a Hand: one slice, then return. Narrowest check per iteration, full
 gate once at the end; smallest correct change; improvements → Discoveries. At the timebox, a wrong
 assumption, or a check failing twice with no new hypothesis, return `blocked` or `partial` with
 evidence. Run Setup; edit only whitelisted paths; commit per the commit law; no push, merge, or
@@ -38,9 +38,8 @@ Research slice: repo fields `none`, no Setup or commits; Verify is Acceptance pl
 
 Update variant (mechanical tier; replaces task fields):
 ```text
-Task: <PR | slice branch> — bring onto <branch>@<sha>. PR: merge origin/main, no rebase/force;
-you MAY commit the merge. Unpushed branch: rebase. Keep both sides; generated files → main's
-copy, regenerate. Semantic conflict → abort, return blocked with hunks.
+Task: <branch> — bring onto <trunk>@<sha> per ~/.agents/skills/pull-request/reference/conflicts.md;
+you MAY commit the merge. Semantic conflict → abort, return blocked with hunks.
 Return: new head SHA, conflicts + resolution, check exits.
 ```
 
@@ -54,23 +53,23 @@ Every Hand runs `opus`; effort is the cost lever. Mechanical (rename, lint, form
 
 ## Verify
 
-Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check (`git rev-parse`) before each land.
+Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check before each land.
 
 1. **Bounds:** branch descends from Base, worktree clean, `git diff --name-only <base> <branch>` ⊆ whitelist; `git log <base>..<branch>` holds only the Hand's commits, no conflict markers.
 2. **Gate:** the Brain runs gate (never Fix) + acceptance; exit 0 observed.
 3. **Review:** reviewer Hand; Readiness No → Reject.
-4. **Land:** PR flow → push once the PR's last slice verifies, `pull-request` `open`, CI wait in the background. Direct-to-main → tree clean and HEAD == expected → `git merge --ff-only`; else never patch: dirty tree or moved HEAD = another writer → interrupt, re-plan overlapping slices; non-ff → Update variant, re-verify.
-5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify. Else discard the worktree and retry once at high effort, `Ruled out` and `Prior attempt` filled from the diagnosis.
+4. **Land:** PR flow → fast-forward the PR branch to the slice (`git fetch . <slice>:<pr branch>`); after its last slice, push, `pull-request` `open`, CI wait in the background. Direct-to-main → tree clean and HEAD == expected → `git merge --ff-only`; else never patch: dirty tree or moved HEAD = another writer → interrupt, re-plan overlapping slices; non-ff → Update variant, re-verify.
+5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify. Else retry once at high effort from the PR branch's head, `Ruled out` and `Prior attempt` filled from the diagnosis.
 
 ## Slices and PRs
 
-- **PR shape:** one PR per outcome a reviewer judges in one sitting, no size cap; its slices run sequentially on its branch, each Hand's Base the previous head. Split only at a risk boundary (migration, public API, auth/secrets) or an unrelated outcome. A small fix to an open PR's outcome rides on that PR.
-- **Wave:** ≥3 independent same-shape slices → one `Workflow` of parallel Hands, then Verify each.
-- **Branch:** `<TICKET>-<slice>`, else `brain/<goal>-<slice>`, in its own `<repo>/.claude/worktrees/<name>` checkout (assume the main checkout busy) via the repo's `make worktree` target, else `git worktree add <absolute path>`; share package caches, never build output. No stacks (squash merge strands children): a dependent slice waits for its parent to merge, then branches from the new trunk; `gh stack` only where the repo enabled stacked PRs.
+- **PR shape:** one PR per outcome a reviewer judges in one sitting, no size cap; its slices run sequentially, each branched from the PR branch's head in the PR's worktree. Split only at a risk boundary (migration, public API, auth/secrets) or an unrelated outcome. A small fix to an open PR's outcome rides on that PR.
+- **Wave:** ≥3 independent same-shape slices in different PRs → one `Workflow` of parallel Hands, then Verify each.
+- **Branch:** PR branch `<TICKET>-<outcome>`, else `brain/<goal>-<outcome>`; slice branch `<pr branch>--<slice>`. One `<repo>/.claude/worktrees/<name>` checkout per PR (assume the main checkout busy) via the repo's `make worktree` target, else `git worktree add <absolute path>`; share package caches, never build output. No stacks: a dependent slice waits for its parent to merge, then branches from the new trunk; `gh stack` only where the repo enabled stacked PRs.
 - **CI:** red → a Hand fixes it, two attempts, else draft with a residual.
-- **Merge:** narrow patch → `pull-request` narrow-patch merge. Else green + Readiness Yes PRs collect into one batch question, `Merge which?` (multiSelect, linked, all Recommended); picked → `gh pr merge --squash`. Never wait on the batch.
-- **After merge** (also merges the operator made, seen at each re-plan): remove worktree, delete local and remote branch, fetch trunk, re-plan dependents.
-- **Resume:** `continue` resumes from the ledger without questions; re-poll `gh pr checks`; live state beats the ledger.
+- **Merge:** narrow patch → `pull-request` narrow-patch merge. Else each green + Readiness Yes PR joins the merge batch: one linked chat line plus push notification (`merge all` / `merge <n>`); the `Merge which?` multiSelect only when no Hand is running or startable. Only picked PRs merge (`gh pr merge --squash`).
+- **After merge** (also merges the operator made, seen at each re-plan): remove worktree, delete PR and slice branches, fetch trunk, re-plan dependents.
+- **Resume:** `continue` resumes from the ledger without questions; live PR state beats the ledger.
 
 ## Re-plan
 
@@ -82,7 +81,7 @@ Once, at Project done, ≤12 lines: one line per shipped PR; ≤3 decisions from
 
 ## Brain Ledger
 
-`~/.local/state/brain/<goal-slug>.md`, or `<repo>/.agents/brain-ledger.md` on request. Dated; rewrite per verdict, with `~/.local/state/brain/<goal-slug>.status` beside it: one line `<repo root>\t<n> PRs · CI <k> · you: <j>` for the status line.
+`~/.local/state/brain/<goal-slug>.md`, or `<repo>/.agents/brain-ledger.md` on request. Dated; rewrite per verdict, with `~/.local/state/brain/<goal-slug>.status` beside it for the status line: per repo one line `<repo root>\t<n> PRs · CI <k> · you: <j>`; delete it at Project done.
 
 ```markdown
 Goal: <one line> · Contract: <outcome · done-when · out-of-scope · autonomy>

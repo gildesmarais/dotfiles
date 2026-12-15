@@ -4,7 +4,7 @@
 description_max_words: 45
 line_cap: 100
 words:
-  CONTEXT.md: 230
+  CONTEXT.md: 240
   architecture/SKILL.md: 428
   architecture/reference/axioms.md: 236
   architecture/reference/deep-modules.md: 397
@@ -16,9 +16,9 @@ words:
   architecture/reference/refactor-boundaries.md: 311
   architecture/reference/refactor-types.md: 280
   architecture/reference/structure-survey.md: 326
-  brain/SKILL.md: 608
+  brain/SKILL.md: 613
   brain/reference/consult.md: 329
-  brain/reference/orchestrate.md: 1018
+  brain/reference/orchestrate.md: 1045
   communication/SKILL.md: 230
   communication/reference/external-message.md: 107
   communication/reference/one-on-one.md: 253

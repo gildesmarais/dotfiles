@@ -6,9 +6,10 @@ usage() {
   cat <<'EOF'
 Usage: pr-ci-wait [--ready] [--timeout SECS] [--interval SECS] [<pr-url | pr-number>]
 
-Waits until the PR's checks register, then until none is pending.
+Waits until the PR's checks register, then until none is pending. Judges
+required checks when the repo marks any, else all checks.
   --ready    mark the PR ready for review when green (or no CI)
-Exit: 0 green · 1 red (prints failing checks) · 2 no CI · 3 timeout · 4 usage/gh error
+Exit: 0 green · 1 red (prints failing checks) · 2 no CI · 3 timeout · 4 usage or gh error
 EOF
 }
 
@@ -28,36 +29,53 @@ while [[ $# -gt 0 ]]; do
 done
 command -v gh >/dev/null || { echo "Missing dependency: gh" >&2; exit 4; }
 
-# gh pr checks exits non-zero while pending or failing; the JSON is still printed.
-buckets() { gh pr checks ${pr:+"$pr"} --json bucket --jq '[.[].bucket] | join(" ")' 2>/dev/null || true; }
+errfile=$(mktemp)
+trap 'rm -f "$errfile"' EXIT
+
+# Prints check rows as "bucket<TAB>name<TAB>link"; empty when none registered.
+# Returns 1 on a gh error (auth, network, unknown PR).
+checks() {
+  local out
+  for scope in --required ""; do
+    # gh exits non-zero while checks pend or fail; trust the JSON when present.
+    out=$(gh pr checks ${pr:+"$pr"} $scope --json bucket,name,link \
+      --jq '.[] | "\(.bucket)\t\(.name)\t\(.link)"' 2>"$errfile") || true
+    if [[ -n "$out" ]]; then printf '%s\n' "$out"; return 0; fi
+    grep -qi "no .*checks reported" "$errfile" || return 1
+  done
+}
 
 mark_ready() {
   if $ready; then gh pr ready ${pr:+"$pr"} >/dev/null 2>&1 || true; fi
 }
 
 start=$SECONDS
-registered=false
+errors=0
 while :; do
-  b=$(buckets)
-  if [[ -z "$b" ]]; then
-    # Checks register seconds after a push; none after 90s means the repo has no CI.
-    if ! $registered && (( SECONDS - start >= 90 )); then
-      mark_ready
-      echo "no CI"
-      exit 2
-    fi
-  else
-    registered=true
-    if [[ " $b " == *" fail "* || " $b " == *" cancel "* ]]; then
+  if rows=$(checks); then
+    errors=0
+    if [[ -z "$rows" ]]; then
+      # Checks register seconds after a push; none after 90s means the repo has no CI.
+      if (( SECONDS - start >= 90 )); then
+        mark_ready
+        echo "no CI"
+        exit 2
+      fi
+    elif grep -qE '^(fail|cancel)'$'\t' <<<"$rows"; then
       echo "red:"
-      gh pr checks ${pr:+"$pr"} --json name,bucket,link \
-        --jq '.[] | select(.bucket == "fail" or .bucket == "cancel") | "\(.name)\t\(.link)"' 2>/dev/null || true
+      grep -E '^(fail|cancel)'$'\t' <<<"$rows" | cut -f2,3
       exit 1
-    fi
-    if [[ " $b " != *" pending "* ]]; then
+    elif ! grep -q '^pending'$'\t' <<<"$rows"; then
       mark_ready
       echo "green"
       exit 0
+    fi
+  else
+    # Tolerate brief network drops; a persistent error is reported, never read as "no CI".
+    errors=$((errors + 1))
+    if (( errors >= 3 )); then
+      echo "gh error: $(head -1 "$errfile")" >&2
+      exit 4
     fi
   fi
   if (( SECONDS - start >= timeout )); then

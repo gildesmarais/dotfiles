@@ -49,12 +49,13 @@ if [ -n "$branch" ]; then
 fi
 
 # brain progress for this repo: "<repo root><TAB><text>" files the brain skill
-# rewrites per verdict; ignore runs idle for 12h
+# rewrites per verdict, one line per repo; ignore runs idle for 3 days
 tab=$(printf '\t')
-brain=$(find "$HOME/.local/state/brain" -maxdepth 1 -name '*.status' -mmin -720 2>/dev/null |
+brain=$(find "$HOME/.local/state/brain" -maxdepth 1 -name '*.status' -mmin -4320 2>/dev/null |
   while IFS= read -r f; do
-    IFS="$tab" read -r root text <"$f" || continue
-    case "$dir/" in ("$root"/*) printf '%s' "$text"; break ;; esac
+    while IFS="$tab" read -r root text; do
+      case "$dir/" in ("$root"/*) printf '%s' "$text"; exit ;; esac
+    done <"$f"
   done)
 [ -n "$brain" ] && out="$out  ${esc}[38;2;255;136;0m◆ $brain$reset"
 
