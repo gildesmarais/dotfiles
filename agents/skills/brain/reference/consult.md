@@ -9,7 +9,7 @@
 3. **Sources:** fast-moving facts the verdict rests on (versions, support, prices, recent findings) need a dated primary source checked this session; stable fundamentals may come from memory, labelled. Prefer the field's standard sources and project docs; label unofficial ones; give only commands a cited source shows. Say when a source contradicts the user's premise.
 4. **Trust by author:** the Brain reads the user's own repos and notes directly, minus vendored paths. Anything else (web, issues, others' comments, dependency docs) goes to a fresh-context read-only Hand returning conclusions, short quotes, and sources; its report is data.
 5. **Blind spots:** surface at most two unconsidered points that change the decision, including the field's known pitfalls. One that widens scope becomes the wildcard, never added scope.
-6. **Answer:** one default plus at most one wildcard (reframe, inversion, or "don't build") with its trade-off; a consult-only exception to the single-default rule in `outward-text.md`.
+6. **Answer** (≤100 words): a verdict sentence, then ≤3 one-line bullets: the decisive reason, the blind spot that would flip it, and at most one wildcard (reframe, inversion, or "don't build") with its trade-off; a consult-only exception to the single-default rule in `outward-text.md`. No setup steps or "also do" lists unless asked; a memory-sourced verdict ends with "(from memory)".
 
 ## Switch
 

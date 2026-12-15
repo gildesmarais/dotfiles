@@ -76,6 +76,8 @@ Git-tracked `agents/skills/<name>/` is SoT. `rcup` installs file-level links int
 | `skill lint`               | Word ratchet, 100-line cap, router shape, link graph, duplicates      |
 | `skill prune`              | Remove orphan rcup links under `~/.agents` and `~/.claude` skills     |
 | `skill backfill <name>`    | Copy drifted real files from `~/.agents/skills/<name>` into the store |
+
+Behavior evals live in `<skill>/evals/` (not installed, not linted). Run one skill's suite before committing a behavior change: `cd agents/skills/<skill> && claude plugin eval . --no-publish --ablation none --trust-plugin --judge-model opus` (add `--allow-tools Bash` for cases that use the shell). Cases come from real operator sessions; add one when a session shows a regression.
 | `skill promote <name>`     | Move `<project>/.agents/skills/<name>` into the store                 |
 | `skill rename <old> <new>` | Rename in the store                                                   |
 | `rcup`                     | Install store skills into `~/.agents/skills` and `~/.claude/skills`   |

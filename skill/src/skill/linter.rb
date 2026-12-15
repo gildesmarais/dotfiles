@@ -128,7 +128,8 @@ module Skill
         next if rel.nil? || rel.empty?
 
         parts = rel.split("/")
-        Find.prune if parts.any? { |part| part.start_with?(".") }
+        # evals/ holds `claude plugin eval` cases: test data, not skill text
+        Find.prune if parts.any? { |part| part.start_with?(".") } || parts[1] == "evals"
         next unless File.file?(path)
         next unless rel.end_with?(".md")
         next if File.basename(rel) == "README.md"

@@ -220,6 +220,9 @@ class SkillCliTest < Minitest::Test
         "duplicate_owners" => []
       )
     )
+    # eval suites are test data for `claude plugin eval`, not installed skill text
+    FileUtils.mkdir_p(File.join(@skills_dir, "demo", "evals", "case", "graders"))
+    File.write(File.join(@skills_dir, "demo", "evals", "case", "prompt.md"), "unbudgeted eval prompt\n")
 
     result = run_skill("lint")
 

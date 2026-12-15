@@ -1,2 +1,5 @@
 skill/.cache/
 .agents/skills/
+
+# claude plugin eval run output
+agents/skills/*/evals/results/

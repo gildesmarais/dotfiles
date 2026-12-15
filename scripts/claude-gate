@@ -50,8 +50,17 @@ def toplevel(path):
     return git(path, "rev-parse", "--show-toplevel")
 
 
-def marker(top):
-    return os.path.join(STATE, top.replace("/", "_"))
+def marker(tree):
+    """Green record per tree id: content-addressed, so any worktree can push it."""
+    return os.path.join(STATE, "trees", tree)
+
+
+def pushed_tree(top, args):
+    """Tree of the pushed ref: the refspec's source when named, else HEAD."""
+    words = [w for w in args.split()[1:] if not w.startswith("-")]
+    words = words[words.index("push") + 1 :] if "push" in words else []
+    src = words[1].split(":")[0] if len(words) > 1 else "HEAD"
+    return git(top, "rev-parse", f"{src or 'HEAD'}^{{tree}}")
 
 
 def working_tree(top):
@@ -100,9 +109,9 @@ def post_tool_use(command, cwd):
     top = toplevel(target_dir(command, cwd, CMD + MAKE_READY) or cwd)
     tree = top and working_tree(top)
     if tree:
-        os.makedirs(STATE, exist_ok=True)
-        with open(marker(top), "w") as f:
-            f.write(tree + "\n")
+        os.makedirs(os.path.dirname(marker(tree)), exist_ok=True)
+        with open(marker(tree), "w") as f:
+            f.write(top + "\n")
 
 
 def pre_tool_use(command, cwd):
@@ -132,13 +141,8 @@ def pre_tool_use(command, cwd):
     top = toplevel(target_dir(command, cwd, CMD + r"git(?:\s+-C\s+\S+)?\s+push\b") or cwd)
     if not top or not has_ready_target(top):
         return
-    head_tree = git(top, "rev-parse", "HEAD^{tree}")
-    try:
-        with open(marker(top)) as f:
-            green = f.read().strip()
-    except OSError:
-        green = None
-    if head_tree and green == head_tree:
+    tree = pushed_tree(top, args)
+    if tree and os.path.exists(marker(tree)):
         return
     decide(
         "deny",

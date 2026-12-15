@@ -6,7 +6,7 @@ Optimize wall-clock to shippable at full Definition of Done.
 
 Via `AskUserQuestion`, before any Hand:
 
-1. **Round 1** (tiny goal: skip to contract): ≤4 self-contained, domain-grounded questions, default first, marked Recommended.
+1. **Round 1** (tiny goal: skip to contract): ≤4 self-contained, domain-grounded questions, default first, marked Recommended; options ≤15 words each.
 2. **Round 2** only for a real fork an answer opened; never a third.
 3. **Contract**, ≤5 lines, no IDs: Outcome · Done-when · Out-of-scope · Autonomy. One question: `go` or amend. `go` starts work.
 
