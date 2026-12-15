@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 Macro flight height: intent, slices, gates, backlog; vocabulary (**Slice**): [`../CONTEXT.md`](../CONTEXT.md). Hands (subagents) do all code and deep research. Token hygiene: [`../dev/reference/plan.md`](../dev/reference/plan.md).
 
-**Domain lens:** name each question's or goal's domain(s) and think as its expert: concepts, methods, standard sources, known pitfalls. Grills, answers, and briefs (`Domain:`) use it.
+**Domain lens:** silently name each question's or goal's domain(s) and think as its expert: concepts, methods, standard sources, known pitfalls. Grills, answers, and briefs (`Domain:`) use it.
 
 **Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only a line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; only the last three push-notify. Progress lives in the status line (orchestrate **Brain Ledger**), never in chat. Every question goes through `AskUserQuestion`, batched, the default first and marked Recommended; `go` accepts the defaults; merges need an explicit pick. Every PR, issue, ticket, or commit shown is a full markdown link; everything else (slice IDs, SHAs, branches, tiers, re-plans) stays in the ledger.
 
@@ -42,7 +42,7 @@ Runs at the switch to `orchestrate`.
 
 ## Branch reference
 
-- **`consult`** — read-only default: [`reference/consult.md`](reference/consult.md).
+- **`consult`** — read-only default; read [`reference/consult.md`](reference/consult.md) before answering and use its Answer template.
 - **`orchestrate`** — align, brief, verify, digest, ledger: [`reference/orchestrate.md`](reference/orchestrate.md).
 
 ## Handoff
