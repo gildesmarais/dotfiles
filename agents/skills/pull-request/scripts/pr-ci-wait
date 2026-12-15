@@ -7,7 +7,7 @@ usage() {
 Usage: pr-ci-wait [--ready] [--timeout SECS] [--interval SECS] [<pr-url | pr-number>]
 
 Waits until the PR's checks register, then until none is pending. Judges
-required checks when the repo marks any, else all checks.
+every check, required or not: any failure is red.
   --ready    mark the PR ready for review when green (or no CI)
 Exit: 0 green · 1 red (prints failing checks) · 2 no CI · 3 timeout · 4 usage or gh error
 EOF
@@ -36,13 +36,11 @@ trap 'rm -f "$errfile"' EXIT
 # Returns 1 on a gh error (auth, network, unknown PR).
 checks() {
   local out
-  for scope in --required ""; do
-    # gh exits non-zero while checks pend or fail; trust the JSON when present.
-    out=$(gh pr checks ${pr:+"$pr"} $scope --json bucket,name,link \
-      --jq '.[] | "\(.bucket)\t\(.name)\t\(.link)"' 2>"$errfile") || true
-    if [[ -n "$out" ]]; then printf '%s\n' "$out"; return 0; fi
-    grep -qi "no .*checks reported" "$errfile" || return 1
-  done
+  # gh exits non-zero while checks pend or fail; trust the JSON when present.
+  out=$(gh pr checks ${pr:+"$pr"} --json bucket,name,link \
+    --jq '.[] | "\(.bucket)\t\(.name)\t\(.link)"' 2>"$errfile") || true
+  if [[ -n "$out" ]]; then printf '%s\n' "$out"; return 0; fi
+  grep -qi "no .*checks reported" "$errfile"
 }
 
 mark_ready() {
