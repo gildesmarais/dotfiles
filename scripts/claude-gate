@@ -19,8 +19,9 @@ import sys
 import tempfile
 
 STATE = os.path.expanduser("~/.local/state/claude-gates")
-# a verb in command position: line start, after a shell separator, or after do/then
-CMD = r"(?:^|[;&|(]\s*|\n\s*|\b(?:do|then)\s+)"
+# a verb in command position: line start, after a shell separator, or after do/then;
+# the rtk hook rewrites `make`/`git` to `rtk make`/`rtk git`, and PostToolUse sees the rewrite
+CMD = r"(?:^|[;&|(]\s*|\n\s*|\b(?:do|then)\s+)(?:rtk\s+)?"
 MAKE_READY = r"make(?:\s+-C\s+\S+)?\s+ready\b"
 
 
