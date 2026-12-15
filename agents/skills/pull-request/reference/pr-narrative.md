@@ -21,6 +21,12 @@ What + why, scannable; `type(scope): summary` when the repo uses it; branch tick
 
 - <failure modes, rollout, compat, or "low — …">
 
+## Review focus
+
+- [<file:line>](<blob link at head>) — <the judgment only a human can make here>
+
+Agent review: <Readiness>; <what it verified>.
+
 ## Review map
 
 <see size gates>
@@ -30,7 +36,7 @@ What + why, scannable; `type(scope): summary` when the repo uses it; branch tick
 - <commands already run, or "not run: …">
 ```
 
-Fast-scan bullets first, detail below. Add `## Ticket` when known.
+Fast-scan bullets first, detail below. Review focus: ≤3 riskiest hunks, or "nothing needs human judgment"; the reader skims it instead of the diff. Add `## Ticket` when known.
 
 ## Review map — size gates
 

@@ -16,16 +16,16 @@ words:
   architecture/reference/refactor-boundaries.md: 311
   architecture/reference/refactor-types.md: 280
   architecture/reference/structure-survey.md: 326
-  brain/SKILL.md: 613
-  brain/reference/consult.md: 329
-  brain/reference/orchestrate.md: 1045
+  brain/SKILL.md: 617
+  brain/reference/consult.md: 337
+  brain/reference/orchestrate.md: 1088
   communication/SKILL.md: 230
   communication/reference/external-message.md: 107
   communication/reference/one-on-one.md: 253
   communication/reference/project-update.md: 105
   communication/reference/slack-message.md: 277
   communication/reference/sprint-update.md: 430
-  dev/SKILL.md: 550
+  dev/SKILL.md: 569
   communication/reference/outward-text.md: 339
   dev/reference/plan.md: 264
   dev/reference/surgical-laws.md: 73
@@ -61,13 +61,13 @@ words:
   product-owner/reference/gate.md: 442
   product-owner/reference/rebaseline.md: 309
   product-owner/reference/story-slice.md: 146
-  pull-request/SKILL.md: 444
+  pull-request/SKILL.md: 449
   pull-request/reference/comment.md: 240
   pull-request/reference/conflicts.md: 162
   pull-request/reference/fix-ci.md: 189
   pull-request/reference/gh-api.md: 241
   pull-request/reference/open.md: 361
-  pull-request/reference/pr-narrative.md: 222
+  pull-request/reference/pr-narrative.md: 263
   pull-request/reference/reply.md: 106
   pull-request/reference/resolve.md: 249
   pull-request/reference/retitle.md: 128

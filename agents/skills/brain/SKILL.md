@@ -35,7 +35,7 @@ Hard limits (everything else is a default):
 
 Runs at the switch to `orchestrate`.
 
-1. **Repos:** per repo: root, default branch, baseline SHA, gate + fixer from `AGENTS.md` / Makefile / CI; none trustworthy → raise it in Align. Research-only goals skip this.
+1. **Repos:** per repo: root, default branch, baseline SHA, gate `make ready`, loop `make check`, fixer; missing or out of line with CI → the first slice adds them. Research-only goals skip this.
 2. **Align:** grill and contract (orchestrate **Align**); a resumed ledger with a Contract skips it.
 3. **Ledger:** open or resume the Brain Ledger; after `/compact` or a restart, re-read only it.
 4. **Backlog:** cut the contract into slices (features via `product-owner` `gate`); start silently.

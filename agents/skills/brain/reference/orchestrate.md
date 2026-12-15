@@ -67,9 +67,11 @@ Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check
 - **Wave:** ≥3 independent same-shape slices in different PRs → one `Workflow` of parallel Hands, then Verify each.
 - **Branch:** PR branch `<TICKET>-<outcome>`, else `brain/<goal>-<outcome>`; slice branch `<pr branch>--<slice>`. One `<repo>/.claude/worktrees/<name>` checkout per PR (assume the main checkout busy) via the repo's `make worktree` target, else `git worktree add <absolute path>`; share package caches, never build output. No stacks: a dependent slice waits for its parent to merge, then branches from the new trunk; `gh stack` only where the repo enabled stacked PRs.
 - **CI:** red → a Hand fixes it, two attempts, else draft with a residual.
+- **Merge line:** `[repo#N](url): <outcome> · risk <low|med|high>`.
 - **Merge:** narrow patch → `pull-request` narrow-patch merge. Else each green + Readiness Yes PR joins the merge batch: one linked chat line plus push notification (`merge all` / `merge <n>`); the `Merge which?` multiSelect only when no Hand is running or startable. Only picked PRs merge (`gh pr merge --squash`).
 - **After merge** (also merges the operator made, seen at each re-plan): remove worktree, delete PR and slice branches, fetch trunk, re-plan dependents.
 - **Resume:** `continue` resumes from the ledger without questions; live PR state beats the ledger.
+- **Handoff:** at each re-plan read `~/.local/state/brain/ctx/<cwd, / → _>` (context %, written by the status line); ≥60 → rewrite the ledger with `Handoff: yes`, push-notify, and ask the operator to run `/clear`, then `/brain`.
 
 ## Re-plan
 
