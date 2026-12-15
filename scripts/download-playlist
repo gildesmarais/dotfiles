@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+#
+# download-playlist
+#
+# Downloads YouTube / YouTube Music playlists as best-quality audio with
+# embedded thumbnail and metadata, one folder per playlist, numbered tracks.
+# Uses the browser's login cookies and a shared archive so reruns only fetch
+# new tracks.
+
+set -euo pipefail
+
+DEST="${DOWNLOAD_PLAYLIST_DIR:-$HOME/Downloads/_jdownloader/_mucke}"
+BROWSER="${DOWNLOAD_PLAYLIST_BROWSER:-brave}"
+PROFILE_DIR="$HOME/Library/Application Support/BraveSoftware/Brave-Browser"
+
+usage() {
+  cat <<HELP
+Usage: download-playlist PLAYLIST [PLAYLIST ...]
+
+  PLAYLIST  playlist URL or bare list ID (e.g. PLxxxxxxxx)
+
+Environment:
+  DOWNLOAD_PLAYLIST_DIR      target folder   (default: $DEST)
+  DOWNLOAD_PLAYLIST_BROWSER  cookies source  (default: $BROWSER)
+
+Needs Full Disk Access for the terminal to read the browser's cookies.
+HELP
+}
+
+if [[ $# -eq 0 || "$1" == "-h" || "$1" == "--help" ]]; then
+  usage
+  [[ $# -eq 0 ]] && exit 1 || exit 0
+fi
+
+for tool in yt-dlp ffmpeg; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "Error: $tool not installed (brew install $tool)." >&2; exit 1; }
+done
+
+# macOS hides other apps' data unless the terminal has Full Disk Access;
+# yt-dlp then misreports it as "could not find cookies database".
+if [[ "$BROWSER" == "brave" && ! -d "$PROFILE_DIR" ]]; then
+  echo "Error: no Brave profile at $PROFILE_DIR." >&2
+  exit 1
+fi
+if [[ "$BROWSER" == "brave" ]] && ! ls "$PROFILE_DIR" >/dev/null 2>&1; then
+  cat >&2 <<MSG
+Error: ${TERM_PROGRAM:-this terminal} cannot read Brave's cookies (no Full Disk Access).
+
+  1. System Settings → Privacy & Security → Full Disk Access (opening now)
+  2. Turn on ${TERM_PROGRAM:-your terminal app}
+  3. Quit and reopen the terminal, then rerun this command
+  4. On the Keychain prompt for "Brave Safe Storage", click Always Allow
+
+Afterwards you can switch Full Disk Access off again; this script
+checks every run and tells you when it is needed.
+MSG
+  open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles" 2>/dev/null || true
+  exit 1
+fi
+
+urls=()
+for arg in "$@"; do
+  if [[ "$arg" == *://* ]]; then
+    urls+=("$arg")
+  else
+    urls+=("https://music.youtube.com/playlist?list=$arg")
+  fi
+done
+
+mkdir -p "$DEST"
+
+yt-dlp \
+  --cookies-from-browser "$BROWSER" \
+  -f bestaudio -x --audio-format best \
+  --embed-thumbnail --embed-metadata \
+  --download-archive "$DEST/archive.txt" \
+  -o "$DEST/%(playlist_title)s/%(playlist_index)02d - %(title)s.%(ext)s" \
+  "${urls[@]}"
+
+echo
+echo "Done. If Full Disk Access was granted only for this, you can revoke it now:"
+echo "  System Settings → Privacy & Security → Full Disk Access → ${TERM_PROGRAM:-terminal} off"
