@@ -8,7 +8,9 @@
   "permissions": {
     "allow": [
       "Bash(git -C * worktree *)",
-      "Bash(git worktree *)"
+      "Bash(git worktree *)",
+      "Bash(gh run watch *)",
+      "Bash(gh search prs *)"
     ],
     "deny": [
       "Read(//**/.env)",
@@ -64,7 +66,8 @@
           {
             "type": "command",
             "command": "rtk hook claude"
-          }
+          },
+          { "type": "command", "command": "~/.scripts/claude-gate" }
         ]
       }
     ],
@@ -78,6 +81,7 @@
       { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
     ],
     "PostToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "~/.scripts/claude-gate" }] },
       { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
     ]
   },
@@ -85,7 +89,8 @@
     "ruby-lsp@claude-plugins-official": false,
     "swift-lsp@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": false,
-    "sentry@claude-plugins-official": false
+    "sentry@claude-plugins-official": false,
+    "cc-plugin-you-should-know@builtin": true
   },
   "modelSettings": {
     "claude-sonnet-5-5": {
@@ -98,6 +103,7 @@
       "autoCompactWindow": 400000
     }
   },
+  "advisorModel": "fable",
   "statusLine": {
     "type": "command",
     "command": "~/.scripts/claude-statusline"
@@ -110,12 +116,13 @@
       "Recursive or forced `rm` of literal paths that are disposable: files or directories Claude created in this session, the session scratchpad, paths under /tmp or /private/tmp, and regenerable output inside the working directory (node_modules, dist, build, target, coverage, .next, .cache, tmp, __pycache__).",
       "Plain fast-forward `git push` (including `-u`) of the current non-protected branch to the repository's existing `origin`.",
       "`gh pr create` (draft or ready) from the current non-protected branch into the same repository as `origin`.",
-      "`git branch -D` of a local non-protected branch that is merged (including squash-merged) or whose commits are all on `origin`."
+      "`git branch -D` of a local non-protected branch that is merged (including squash-merged) or whose commits are all on `origin`.",
+      "Post-merge cleanup: `git push origin --delete <branch>` of a non-protected branch whose PR `gh pr view` reports MERGED, and `git merge --ff-only origin/<default>` on a clean default-branch checkout."
     ],
     "soft_deny": [
       "$defaults",
       "Recursive or forced `rm` of anything not clearly disposable: /, $HOME or its top-level directories, a repository root, any .git directory, paths outside the working directory other than temp paths, credentials or dotfile config, untracked or modified work Claude did not create, and targets built from unset-able variables, command substitution, or broad globs.",
-      "Any `git push` that targets main, master, or another protected branch, rewrites or deletes remote refs (`+refspec`, `--mirror`, `--delete`, `:branch`), pushes `--all` or `--tags`, or targets a remote other than the repository's existing `origin`.",
+      "Any `git push` that targets main, master, or another protected branch, rewrites or deletes remote refs (`+refspec`, `--mirror`, `--delete`, `:branch`; except the post-merge branch deletion allowed above), pushes `--all` or `--tags`, or targets a remote other than the repository's existing `origin`.",
       "`gh pr create` that targets a repository other than `origin`, including an upstream of a fork or any `--repo` value naming another repository, or that opens a PR from a protected branch.",
       "`git branch -D` of a protected branch, a branch with commits not on `origin`, or a branch whose merged state has not been established."
     ],
@@ -132,5 +139,7 @@
       "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment"
     ]
-  }
+  },
+  "skipWorkflowUsageWarning": true,
+  "includeCoAuthoredBy": false
 }
