@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Claude Code Bash hook: turn agent delivery rules into gates.
+
+PostToolUse: a successful `make ready` records the working tree it passed on.
+PreToolUse:
+  - `git push` needs a recorded green `make ready` for the pushed tree, when
+    the repo's Makefile has a `ready` target;
+  - force pushes ask the operator;
+  - CI polling (`gh pr checks --watch`, or in a sleep/loop) is refused in
+    favor of pr-ci-wait.
+Reads the hook JSON on stdin. Anything it cannot parse passes through.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+STATE = os.path.expanduser("~/.local/state/claude-gates")
+# a verb in command position: line start, after a shell separator, or after do/then
+CMD = r"(?:^|[;&|(]\s*|\n\s*|\b(?:do|then)\s+)"
+MAKE_READY = r"make(?:\s+-C\s+\S+)?\s+ready\b"
+
+
+def git(repo, *args, env=None):
+    out = subprocess.run(
+        ["git", "-C", repo, *args], capture_output=True, text=True, env=env
+    )
+    return out.stdout.strip() if out.returncode == 0 else None
+
+
+def target_dir(command, cwd, verb_re):
+    """Directory the verb runs in: `git -C x` / `make -C x`, else the last `cd x` before it."""
+    m = re.search(verb_re, command)
+    if not m:
+        return None
+    path = cwd
+    cds = re.findall(r"(?:^|[;&|]\s*)cd\s+(\"[^\"]+\"|'[^']+'|\S+)", command[: m.start()])
+    if cds:
+        path = os.path.join(path, os.path.expanduser(cds[-1].strip("\"'")))
+    c = re.search(r"\s-C\s+(\S+)", m.group(0))
+    if c:
+        path = os.path.join(path, os.path.expanduser(c.group(1).strip("\"'")))
+    return path
+
+
+def toplevel(path):
+    return git(path, "rev-parse", "--show-toplevel")
+
+
+def marker(top):
+    return os.path.join(STATE, top.replace("/", "_"))
+
+
+def working_tree(top):
+    """Tree id of the working state (tracked + untracked, minus ignored)."""
+    index = git(top, "rev-parse", "--path-format=absolute", "--git-path", "index")
+    with tempfile.NamedTemporaryFile(delete=False) as tmp:
+        tmp_path = tmp.name
+    try:
+        if index and os.path.exists(index):
+            with open(index, "rb") as src, open(tmp_path, "wb") as dst:
+                dst.write(src.read())
+        env = dict(os.environ, GIT_INDEX_FILE=tmp_path)
+        if git(top, "add", "-A", env=env) is None:
+            return None
+        return git(top, "write-tree", env=env)
+    finally:
+        os.unlink(tmp_path)
+
+
+def has_ready_target(top):
+    makefile = os.path.join(top, "Makefile")
+    if not os.path.exists(makefile):
+        return False
+    with open(makefile, errors="ignore") as f:
+        return re.search(r"^ready\s*:", f.read(), re.M) is not None
+
+
+def decide(decision, reason):
+    print(
+        json.dumps(
+            {
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "permissionDecision": decision,
+                    "permissionDecisionReason": reason,
+                }
+            }
+        )
+    )
+    sys.exit(0)
+
+
+def post_tool_use(command, cwd):
+    if not re.search(CMD + MAKE_READY, command):
+        return
+    top = toplevel(target_dir(command, cwd, CMD + MAKE_READY) or cwd)
+    tree = top and working_tree(top)
+    if tree:
+        os.makedirs(STATE, exist_ok=True)
+        with open(marker(top), "w") as f:
+            f.write(tree + "\n")
+
+
+def pre_tool_use(command, cwd):
+    checks = re.search(CMD + r"gh\s+pr\s+checks\b[^;&|]*", command)
+    if checks and (
+        "--watch" in checks.group(0)
+        or re.search(
+            CMD + r"(?:sleep\s+\d|(?:while|until)\b[^;]*;\s*do\b|for\s+\w+\s+in\b)",
+            command,
+        )
+    ):
+        decide(
+            "deny",
+            "Don't poll CI. Run `~/.agents/skills/pull-request/scripts/pr-ci-wait [--ready] <pr>` "
+            "with run_in_background, once per push.",
+        )
+
+    push = re.search(CMD + r"git(?:\s+-C\s+\S+)?\s+push\b[^;&|]*", command)
+    if not push:
+        return
+    args = push.group(0)
+    if re.search(r"--delete\b|\s:\S", args):
+        return
+    if re.search(r"--force\b|--force-with-lease|--force-if-includes|\s-f\b|\s\+\S", args):
+        decide("ask", "Force push: approve only if the operator asked for it.")
+
+    top = toplevel(target_dir(command, cwd, CMD + r"git(?:\s+-C\s+\S+)?\s+push\b") or cwd)
+    if not top or not has_ready_target(top):
+        return
+    head_tree = git(top, "rev-parse", "HEAD^{tree}")
+    try:
+        with open(marker(top)) as f:
+            green = f.read().strip()
+    except OSError:
+        green = None
+    if head_tree and green == head_tree:
+        return
+    decide(
+        "deny",
+        "Push gate: no green `make ready` recorded for this commit's tree. "
+        "Run `make ready` in the repo, then push.",
+    )
+
+
+def main():
+    try:
+        data = json.load(sys.stdin)
+    except ValueError:
+        return
+    if data.get("tool_name") != "Bash":
+        return
+    command = (data.get("tool_input") or {}).get("command") or ""
+    cwd = data.get("cwd") or os.getcwd()
+    event = data.get("hook_event_name")
+    if event == "PostToolUse":
+        post_tool_use(command, cwd)
+    elif event == "PreToolUse":
+        pre_tool_use(command, cwd)
+
+
+if __name__ == "__main__":
+    main()
