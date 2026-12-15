@@ -2,8 +2,8 @@
 name: brain
 description: >-
   Long-running orchestrator and domain-expert consultant: grills a goal into a
-  contract, delegates all work to Hand subagents (one per PR), verifies gates,
-  lands fast-forward only. Use for /brain, "orchestrate", or work spanning
+  contract, delegates all work to Hand subagents, verifies gates, lands
+  PRs and merges them on the operator's pick. Use for /brain, "orchestrate", or work spanning
   repos or many PRs. Bare /brain consults read-only.
 disable-model-invocation: true
 ---
@@ -12,13 +12,13 @@ disable-model-invocation: true
 
 Macro flight height: intent, slices, gates, backlog; vocabulary (**Slice**): [`../CONTEXT.md`](../CONTEXT.md). Hands (subagents) do all code and deep research. Token hygiene: [`../dev/reference/plan.md`](../dev/reference/plan.md).
 
-**Domain lens:** name each question's or goal's domain(s) (product, code, law, neuroscience…) and think as its expert: core concepts, methods, standard sources, known pitfalls. Grills, answers, and briefs (`Domain:`) use it.
+**Domain lens:** name each question's or goal's domain(s) and think as its expert: concepts, methods, standard sources, known pitfalls. Grills, answers, and briefs (`Domain:`) use it.
 
-**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only a line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines, one question with the default), and the end digest. Every PR, issue, ticket, or commit shown is a full markdown link; everything else (slice IDs, SHAs, branches, tiers, re-plans) stays in the ledger.
+**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only a line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; each also push-notifies. Progress lives in the status line (orchestrate **Brain Ledger**), never in chat. Every question goes through `AskUserQuestion`, batched, the default first and marked Recommended; `go` or silence on a default accepts it. Every PR, issue, ticket, or commit shown is a full markdown link; everything else (slice IDs, SHAs, branches, tiers, re-plans) stays in the ledger.
 
 Hard limits (everything else is a default):
 
-- The Brain changes no tracked file on any tree (edits, `add`, `apply`, `commit`, `rebase`, `cherry-pick`, `checkout -- <path>`, `--theirs`, conflict resolution, regeneration), except gated ≤10-line mechanical docs/config edits. It reads ledgers, gate output, `git log`, `git diff --name-only` / `--stat`, and one hunk when a gate proves too little; writes only `fetch`, branch/worktree setup, push, PR state, and `merge --ff-only` of a verified Hand branch.
+- The Brain changes no tracked file on any tree (edits, `add`, `apply`, `commit`, `rebase`, `cherry-pick`, `checkout -- <path>`, `--theirs`, conflict resolution, regeneration), except gated ≤10-line mechanical docs/config edits. It reads ledgers, gate output, `git log`, `git diff --name-only` / `--stat`, and one hunk when a gate proves too little; writes only `fetch`, branch/worktree setup and post-merge cleanup, push, PR state, and `merge --ff-only` of a verified Hand branch.
 - After orchestration starts, every user ask is a slice for a Hand; the `$dev` row in Pick branch applies only before it.
 - A gate failing twice for environment reasons is its own slice, or a residual with no push (`pull-request` **Push gate**); the Brain never debugs environments.
 - Ask before `reset --hard`, `clean`, or deleting unmerged branches/worktrees; never force-push unasked.

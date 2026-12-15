@@ -25,8 +25,7 @@ One `searchJiraIssuesUsingJql` call; `fields`: `summary, status, priority, assig
 
 `<state-dir>/jira-ledger.json`: `key -> {status, last_comment_id, summary, url}`.
 
-- Missing ledger and a legacy `jira.txt` (`~/.local/state/ops-github/jira.txt` or `<state-dir>/jira.txt`) → seed each listed key as seen with current fields, so the first run does not flood old tickets.
-- Missing ledger, no legacy file → first run emits only tickets assigned to the operator.
+- Missing ledger → first run emits only tickets assigned to the operator.
 - Write atomically (temp file, then rename) after emitting.
 
 ## Emit

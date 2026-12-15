@@ -48,6 +48,16 @@ if [ -n "$branch" ]; then
   out="$out  $branch"
 fi
 
+# brain progress for this repo: "<repo root><TAB><text>" files the brain skill
+# rewrites per verdict; ignore runs idle for 12h
+tab=$(printf '\t')
+brain=$(find "$HOME/.local/state/brain" -maxdepth 1 -name '*.status' -mmin -720 2>/dev/null |
+  while IFS= read -r f; do
+    IFS="$tab" read -r root text <"$f" || continue
+    case "$dir/" in ("$root"/*) printf '%s' "$text"; break ;; esac
+  done)
+[ -n "$brain" ] && out="$out  ${esc}[38;2;255;136;0m◆ $brain$reset"
+
 [ -n "$ctx" ] && out="$out  $(level "$ctx")ctx $ctx%$reset"
 out="$out  $dim$model$reset"
 [ "$added$removed" != 00 ] && out="$out  $dim+$added/−$removed$reset"

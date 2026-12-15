@@ -16,9 +16,9 @@ words:
   architecture/reference/refactor-boundaries.md: 311
   architecture/reference/refactor-types.md: 280
   architecture/reference/structure-survey.md: 326
-  brain/SKILL.md: 575
+  brain/SKILL.md: 608
   brain/reference/consult.md: 329
-  brain/reference/orchestrate.md: 903
+  brain/reference/orchestrate.md: 1018
   communication/SKILL.md: 230
   communication/reference/external-message.md: 107
   communication/reference/one-on-one.md: 253
@@ -46,7 +46,7 @@ words:
   ticket/reference/challenge.md: 194
   ticket/reference/github.md: 315
   ticket/reference/groom.md: 482
-  ticket/reference/intake.md: 300
+  ticket/reference/intake.md: 268
   ticket/reference/jira.md: 186
   ops-chore/SKILL.md: 288
   ops-chore/reference/hard-stops.md: 125
@@ -67,7 +67,7 @@ words:
   product-owner/reference/gate.md: 442
   product-owner/reference/rebaseline.md: 309
   product-owner/reference/story-slice.md: 146
-  pull-request/SKILL.md: 437
+  pull-request/SKILL.md: 441
   pull-request/reference/comment.md: 240
   pull-request/reference/conflicts.md: 162
   pull-request/reference/fix-ci.md: 190
@@ -79,7 +79,7 @@ words:
   pull-request/reference/retitle.md: 128
   pull-request/reference/slice.md: 391
   release/SKILL.md: 128
-  release/reference/notes.md: 84
+  release/reference/notes.md: 95
   review.gil/SKILL.md: 443
   review.gil/reference/conventional-comments.md: 157
   review.gil/reference/finish.md: 350
