@@ -39,7 +39,7 @@ aws-vault = "latest"
 
 | Script                           | What it does                                                                                                                                | Prerequisites                                                         |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `./scripts/macos-defaults-apply` | Guided wizard that applies my preferred macOS defaults and prompts for the manual tweaks listed below. | macOS, `sudo` access for protected settings. |
+| `./scripts/macos-defaults-apply` | Lists macOS defaults that differ from my preferred values (`--apply` writes them) and prints the manual tweaks. | macOS. |
 | `./scripts/download-audio`       | Fetches audio from a URL with yt-dlp.                                                                    | `yt-dlp`, `ffmpeg`; both in the Brewfile.    |
 | `./scripts/skill`                | Store hygiene for `agents/skills` (`list`, `promote`, `rename`). Agent install on this machine is `rcup`; any machine can use `npx skills`. | Ruby 2.6+, optional `git` for auto-detecting the project root.        |
 | `./scripts/playground`           | Picks or creates playground projects for `pg`; interactive mode supports `Ctrl-O` to open the highlighted folder in Finder.                 | `fzf`, `rg`; macOS `open` for Finder shortcut.                        |
@@ -85,24 +85,14 @@ List the published set: `skill list` (this machine) or `npx skills add gildesmar
 
 ## macOS System Configuration
 
-Run the following script to apply system-wide defaults:
+Preview the defaults that differ, then write them:
 
 ```sh
 ./scripts/macos-defaults-apply
+./scripts/macos-defaults-apply --apply
 ```
 
-For settings that cannot be scripted, follow these manual steps:
-
-- **Apple Watch Unlock:** Enable via `System Settings` > `Touch ID & Password`.
-- **Three Finger Swipe:** Verify in `System Settings` > `Trackpad` > `More Gestures`.
-- **Pointer Outline Color:** Configure in `System Settings` > `Accessibility`.
-- **Screenshot Location:** Open the Screenshot App, navigate to `Options`, and set your preferred save location.
-- **Sudo with Touch ID:**
-  1.  Open the sudoers file for editing: `sudo vim /etc/pam.d/sudo`
-  2.  Add the following line at the top of the file:
-      ```ini
-      auth       sufficient     pam_tid.so
-      ```
+The script names the apps to restart and prints the settings that cannot be scripted (Apple Watch Unlock, three-finger swipe, pointer outline color, screenshot location, Touch ID for sudo).
 
 ## macOS homebrew
 
