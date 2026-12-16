@@ -105,11 +105,19 @@ def decide(decision, reason):
 
 
 def reported_green(rest, stdout):
-    """`make ready ...; echo "exit $?"`: the echoed status is the only record of make's exit."""
-    if not re.fullmatch(r";\s*echo\s+[\"']?\w+[:=]?\s*\$\?[\"']?\s*", rest):
+    """`make ready ...; echo "exit $?"`, or `make ready | tail; echo "exit ${pipestatus[1]}"`
+    (zsh): the echoed status is the only record of make's exit; later commands may follow."""
+    m = re.match(
+        r"(\|(?!\|)[^;&\n]*)?;\s*echo\s+[\"']?([\w-]+[:=]?\s*)"
+        r"(\$\?|\$\{?pipestatus\[1\]\}?)[\"']?",
+        rest,
+    )
+    # after a pipe, `$?` is the filter's status; only pipestatus reports make's
+    if not m or bool(m.group(1)) != ("pipestatus" in m.group(3)):
         return False
-    lines = stdout.strip().splitlines()
-    return bool(lines) and re.fullmatch(r"\w+[:=]?\s*0", lines[-1].strip()) is not None
+    label = re.escape(m.group(2).strip())
+    codes = re.findall(rf"^\s*{label}\s*[:=]?\s*(\d+)\s*$", stdout, re.M)
+    return bool(codes) and codes[-1] == "0"
 
 
 def post_tool_use(command, cwd, background, stdout=""):
@@ -120,7 +128,7 @@ def post_tool_use(command, cwd, background, stdout=""):
     if background or not m:
         return
     rest = command[m.end() :].lstrip()
-    piped = re.match(r"\|(?!\|)", rest) and "pipefail" in command
+    piped = re.match(r"\|(?!\|)", rest) and re.search(r"set\s+-o\s+pipefail", command[: m.start()])
     if rest and not (rest.startswith("&&") or piped or reported_green(rest, stdout)):
         return
     top = toplevel(target_dir(command, cwd, CMD + MAKE_READY) or cwd)
@@ -163,8 +171,13 @@ def pre_tool_use(command, cwd):
         return
     decide(
         "deny",
-        "Push gate: no green `make ready` recorded for this commit's tree. "
-        "Run `make ready` in the repo, then push.",
+        f"Push gate: no green `make ready` recorded for the pushed tree in {top}. "
+        "A run counts only in the foreground, on exactly the tree you push (no uncommitted "
+        "or untracked leftovers), with make's status visible:`make ready`, "
+        "`make ready > LOG 2>&1 && tail LOG`, or `make ready > LOG 2>&1; echo exit=$?; tail LOG`. "
+        "Not counted: run_in_background, a pipe without `set -o pipefail` first, "
+        "`${PIPESTATUS[0]}` (bash; this shell is zsh: `${pipestatus[1]}`). "
+        "Rerun it that way, then push.",
     )
 
 
