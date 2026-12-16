@@ -226,7 +226,8 @@ else
   # Biggest remaining cache/app-data dirs, for manual review.
   printf "%sLargest remaining%s\n" "$C_INFO" "$C_RESET"
   for d in ~/Library/Caches "$AS"; do
-    du -sk "$d"/* 2>/dev/null | sort -rn | head -5 | while IFS=$'\t' read -r _ p; do
+    # du exits 1 on TCC-protected entries; under pipefail that would become the script's status.
+    { du -sk "$d"/* 2>/dev/null || true; } | sort -rn | head -5 | while IFS=$'\t' read -r _ p; do
       printf "  %6s  %s\n" "$(size_of "$p")" "${p/#$HOME/~}"
     done
   done
