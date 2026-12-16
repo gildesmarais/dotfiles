@@ -33,6 +33,7 @@ words:
   docs/reference/architecture.md: 224
   docs/reference/editor.md: 212
   docs/reference/evidence.md: 248
+  grilling/SKILL.md: 619
   harvest/SKILL.md: 232
   harvest/reference/debt.md: 278
   harvest/reference/distill.md: 280
@@ -98,6 +99,11 @@ words:
   pull-request/reference/dependabot.md: 88
   harvest/reference/trim.md: 170
 pinned_headers:
+  grilling:
+    - Rounds
+    - Questions
+    - Facts
+    - Done
   rust-dev:
     - Docsets
     - "Edition 2024 baseline"
