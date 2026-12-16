@@ -39,7 +39,7 @@ aws-vault = "latest"
 
 | Script                           | What it does                                                                                                                                | Prerequisites                                                         |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `./scripts/macos-defaults-apply` | Lists macOS defaults that differ from my preferred values (`--apply` writes them) and prints the manual tweaks. | macOS. |
+| `./scripts/macos-defaults` | Lists macOS defaults that differ from my preferred values (`--apply` writes them) and prints the manual tweaks. | macOS. |
 | `./scripts/download-audio`       | Fetches audio from a URL with yt-dlp.                                                                    | `yt-dlp`, `ffmpeg`; both in the Brewfile.    |
 | `./scripts/skill`                | Store hygiene for `agents/skills` (`list`, `promote`, `rename`). Agent install on this machine is `rcup`; any machine can use `npx skills`. | Ruby 2.6+, optional `git` for auto-detecting the project root.        |
 | `./scripts/playground`           | Picks or creates playground projects for `pg`; interactive mode supports `Ctrl-O` to open the highlighted folder in Finder.                 | `fzf`, `rg`; macOS `open` for Finder shortcut.                        |
@@ -88,8 +88,8 @@ List the published set: `skill list` (this machine) or `npx skills add gildesmar
 Preview the defaults that differ, then write them:
 
 ```sh
-./scripts/macos-defaults-apply
-./scripts/macos-defaults-apply --apply
+./scripts/macos-defaults
+./scripts/macos-defaults --apply
 ```
 
 The script names the apps to restart and prints the settings that cannot be scripted (Apple Watch Unlock, three-finger swipe, pointer outline color, screenshot location, Touch ID for sudo).
@@ -115,7 +115,7 @@ This step pulls down the command-line helpers the shell expects to find:
 
 ## VSCode
 
-Key repeat on hold is enabled via `macos-defaults-apply`.
+Key repeat on hold is enabled via `macos-defaults`.
 
 ## macOS: use another default text editor
 

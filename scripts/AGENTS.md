@@ -15,10 +15,10 @@ After the shebang: a `#` line, the script name, then a short description of what
 `set -euo pipefail` (majority). A script that must keep going after a failed step uses `set -uo pipefail` (`macos-cache-clean`). Ruby scripts start with `# frozen_string_literal: true`.
 
 ## Flags and usage
-Parse with `while [[ $# -gt 0 ]]; do case "$1" in ... esac; shift; done`. Define `usage()` that prints to stderr; unknown flags call it and exit 1. `-h`/`--help` prints usage and exits 0 (`audio-to-alac`). Reference: `macos-defaults-apply`.
+Parse with `while [[ $# -gt 0 ]]; do case "$1" in ... esac; shift; done`. Define `usage()` that prints to stderr; unknown flags call it and exit 1. `-h`/`--help` prints usage and exits 0 (`audio-to-alac`). Reference: `macos-defaults`.
 
 ## State changes
-A script that writes, deletes, or installs previews by default and acts only with `--apply`. It never prompts: no `read`, no confirmation loops. Reference: `macos-cache-clean`, `macos-defaults-apply`. Older converters (`audio-to-alac`) overwrite only with an explicit flag instead.
+A script that writes, deletes, or installs previews by default and acts only with `--apply`. It never prompts: no `read`, no confirmation loops. Reference: `macos-cache-clean`, `macos-defaults`. Older converters (`audio-to-alac`) overwrite only with an explicit flag instead.
 
 ## Output
 Define `C_RESET C_INFO C_SUCCESS C_WARN` with `$'\033[...]'` as in `macos-cache-clean`; plain text, no banner. Errors go to stderr with `Error:` and exit 1.
@@ -27,7 +27,7 @@ Define `C_RESET C_INFO C_SUCCESS C_WARN` with `$'\033[...]'` as in `macos-cache-
 Check each external tool up front with `command -v` and print an install hint: `Error: yt-dlp not installed (brew install yt-dlp).` (`download-playlist`). Skip an optional tool quietly (`has()` in `macos-cache-clean`).
 
 ## README
-Only user-facing workflow scripts have a row in the README script table (`macos-defaults-apply`, `playground`). Add one when the script needs setup or prerequisites; most `audio-*` and `video-*` scripts have none.
+Only user-facing workflow scripts have a row in the README script table (`macos-defaults`, `playground`). Add one when the script needs setup or prerequisites; most `audio-*` and `video-*` scripts have none.
 
 ## Before commit
 Run `make check` (`bash -n` and `shellcheck` over every shell script), and `ruby -c` on Ruby ones. Run the script with no arguments and with a bad flag and confirm usage and exit 1.

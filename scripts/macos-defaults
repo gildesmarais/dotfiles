@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# macos-defaults-apply
+# macos-defaults
 #
 # Sets my preferred macOS user defaults (inspired by Mathias Bynens's .macos).
 # Lists each setting that differs from its current value and exits without
@@ -8,7 +8,7 @@
 # Apps whose settings changed are named at the end; restart them yourself.
 # Settings that cannot be scripted are printed as a checklist. Never prompts.
 #
-# Usage: macos-defaults-apply [--apply]
+# Usage: macos-defaults [--apply]
 
 set -uo pipefail
 
