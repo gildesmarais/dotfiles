@@ -30,4 +30,6 @@ Check each external tool up front with `command -v` and print an install hint: `
 Only user-facing workflow scripts have a row in the README script table (`macos-defaults-apply`, `playground`). Add one when the script needs setup or prerequisites; most `audio-*` and `video-*` scripts have none.
 
 ## Before commit
-Run `bash -n` and `shellcheck` on each shell script you touched, and `ruby -c` on Ruby ones. The repo has no gate; run the script with no arguments and with a bad flag and confirm usage and exit 1.
+Run `make check` (`bash -n` and `shellcheck` over every shell script), and `ruby -c` on Ruby ones. Run the script with no arguments and with a bad flag and confirm usage and exit 1.
+
+Align on touch: when you change a script, fix its deviations from these rules in the same commit; no sweeps.
