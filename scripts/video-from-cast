@@ -4,7 +4,8 @@
 #
 # Renders an asciinema recording (.cast) into web video: agg draws the frames
 # in the recording's own terminal palette, then `video-for-web --screen`
-# encodes them (AV1 WebM plus H.264 MP4) with the final frame as poster.
+# encodes them (AV1 WebM plus H.264 MP4) with the first frame as poster,
+# so the page opens on the start of the run, not its ending.
 # Terminal recordings ship as video, never as animated GIF or WebP. Writes
 # only into the output directory; never touches the cast.
 #
@@ -67,4 +68,4 @@ FONT_ARGS=(--font-family "$FONT_FAMILY" --font-size "$FONT_SIZE")
 [[ -z "$FONT_DIR" ]] || FONT_ARGS+=(--font-dir "$FONT_DIR")
 agg --quiet "${FONT_ARGS[@]}" --idle-time-limit 2 --last-frame-duration 4 "$CAST" "$work/frames.gif"
 
-video-for-web --screen --av1 --h264 --poster last --name "$NAME" ${PASS[@]+"${PASS[@]}"} "$work/frames.gif"
+video-for-web --screen --av1 --h264 --poster first --name "$NAME" ${PASS[@]+"${PASS[@]}"} "$work/frames.gif"
