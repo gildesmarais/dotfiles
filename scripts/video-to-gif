@@ -1,23 +1,33 @@
 #!/usr/bin/env bash
 #
-# video2gif
+# video-to-gif
 #
-# Converts a video file into an optimized animated GIF. It pipes frames from
-# `ffmpeg` to ImageMagick's `convert` command, allowing for more control and
-# better optimization than a single-tool solution.
+# Converts a video into an animated GIF (10 fps, 320 px wide) next to the
+# working directory as <name>.gif. Never touches the source. For the web, ship
+# the video itself (video-for-web); a GIF is for places that only take images.
+#
+# Usage: video-to-gif <source>
 
 set -euo pipefail
 
-filename=$(basename -- "$1")
-extension="${filename##*.}"
-gifname="$(basename -s ".$extension" "$filename").gif"
+usage() {
+  echo "Usage: video-to-gif <source>" >&2
+}
 
-ffmpeg -i "$1" \
+case "${1:-}" in
+  -h | --help) usage; exit 0 ;;
+  "" | -*) usage; exit 1 ;;
+esac
+[[ $# -eq 1 ]] || { usage; exit 1; }
+[[ -f "$1" ]] || { echo "Error: $1 not found" >&2; exit 1; }
+command -v ffmpeg > /dev/null || { echo "Error: ffmpeg not installed (brew install ffmpeg)." >&2; exit 1; }
+command -v magick > /dev/null || { echo "Error: magick not installed (brew install imagemagick)." >&2; exit 1; }
+
+filename=$(basename -- "$1")
+gifname="${filename%.*}.gif"
+
+ffmpeg -loglevel error -i "$1" \
   -vf "fps=10,scale=320:-1:flags=lanczos" \
   -c:v pam \
-  -f image2pipe - | \
-    convert -delay 10 \
-      - \
-      -loop 0 \
-      -layers optimize \
-      "$gifname"
+  -f image2pipe - |
+  magick -delay 10 - -loop 0 -layers optimize "$gifname"

@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+#
+# video-from-cast
+#
+# Renders an asciinema recording (.cast) into web video: agg draws the frames
+# in the recording's own terminal palette, then `video-for-web --screen`
+# encodes them (AV1 WebM plus H.264 MP4) with the final frame as poster.
+# Terminal recordings ship as video, never as animated GIF or WebP. Writes
+# only into the output directory; never touches the cast.
+#
+# Usage: video-from-cast [--out DIR] [--name NAME] [--font-dir DIR]
+#          [--font-family NAME] [--font-size PX] [--html URL_PREFIX]
+#          [--label TEXT] [--force] <file.cast>
+
+set -euo pipefail
+
+usage() {
+  cat >&2 <<'EOF'
+Usage: video-from-cast [OPTIONS] <file.cast>
+  --out DIR            output directory (default: .)
+  --name NAME          output base name (default: cast name)
+  --font-dir DIR       extra font directory, e.g. a pinned TTF in a project
+  --font-family NAME   monospace font (default: IBM Plex Mono)
+  --font-size PX       font size in pixels (default: 28, sharp at 2x)
+  --html URL_PREFIX    print <video> markup with sources under URL_PREFIX
+  --label TEXT         aria-label for the markup
+  --force              overwrite existing outputs
+  -h, --help           show this help
+EOF
+}
+
+CAST=""
+FONT_DIR=""
+FONT_FAMILY="IBM Plex Mono"
+FONT_SIZE=28
+NAME=""
+PASS=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --font-dir) FONT_DIR="${2:-}"; shift ;;
+    --font-family) FONT_FAMILY="${2:-}"; shift ;;
+    --font-size) FONT_SIZE="${2:-}"; shift ;;
+    --name) NAME="${2:-}"; shift ;;
+    --out | --html | --label) PASS+=("$1" "${2:-}"); shift ;;
+    --force) PASS+=("$1") ;;
+    -h | --help) usage; exit 0 ;;
+    -*) echo "Error: unknown option $1" >&2; usage; exit 1 ;;
+    *)
+      if [[ -n "$CAST" ]]; then echo "Error: unexpected argument $1" >&2; usage; exit 1; fi
+      CAST="$1"
+      ;;
+  esac
+  shift
+done
+
+[[ -n "$CAST" ]] || { usage; exit 1; }
+[[ -f "$CAST" ]] || { echo "Error: $CAST not found" >&2; exit 1; }
+command -v agg > /dev/null || { echo "Error: agg not installed (brew install agg)." >&2; exit 1; }
+command -v video-for-web > /dev/null || { echo "Error: video-for-web not on PATH (rcup)." >&2; exit 1; }
+[[ -n "$NAME" ]] || NAME=$(basename "${CAST%.*}")
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+FONT_ARGS=(--font-family "$FONT_FAMILY" --font-size "$FONT_SIZE")
+[[ -z "$FONT_DIR" ]] || FONT_ARGS+=(--font-dir "$FONT_DIR")
+agg --quiet "${FONT_ARGS[@]}" --idle-time-limit 2 --last-frame-duration 4 "$CAST" "$work/frames.gif"
+
+video-for-web --screen --av1 --h264 --poster last --name "$NAME" ${PASS[@]+"${PASS[@]}"} "$work/frames.gif"

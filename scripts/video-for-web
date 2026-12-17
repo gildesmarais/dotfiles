@@ -1,124 +1,186 @@
 #!/usr/bin/env bash
 #
-# video_for_web
+# video-for-web
 #
-# Encodes a source video into formats optimized for web delivery.
-# Default: H.264 (MP4), H.265 (MP4), and VP9 (WebM).
+# Encodes a video (or an animated GIF) for <video> on the web. Writes
+# <name>.<codec>.<ext> into the output directory and never touches the source.
+# Existing outputs are kept unless --force is given.
 #
-# Usage:
-#   video-for-web [--h264] [--x265] [--vp9] <source_file>
+# Codecs: av1 (WebM, smallest, every current browser) and h264 (MP4, the
+# fallback that plays everywhere) are the default pair; h265 (MP4, tagged hvc1
+# so Safari plays it) and vp9 (WebM) on request. Sources are listed in flag order.
 #
-# If no codec flags are provided, all three outputs are generated.
+# --screen tunes for screen and terminal recordings: flat colour and text,
+# frames that change rarely (variable frame rate, long GOP, animation tuning).
+# Such a recording is a fraction of the size of the same animated GIF or WebP,
+# and a <video> gets player controls.
+#
+# The printed markup starts paused (controls, preload none) with the poster as
+# the still: only the poster loads with the page, and nothing moves for readers
+# who reduce motion.
+#
+# Usage: video-for-web [--av1] [--h264] [--h265] [--vp9] [--screen]
+#          [--poster first|last] [--out DIR] [--name NAME]
+#          [--html URL_PREFIX] [--label TEXT] [--force] <source>
 
 set -euo pipefail
 
-SOURCE_FILE=""
-WANT_H264=0
-WANT_X265=0
-WANT_VP9=0
+C_RESET=$'\033[0m'
+C_INFO=$'\033[36m'
+C_SUCCESS=$'\033[32m'
 
 usage() {
-  echo "Usage: video-for-web [--h264] [--x265] [--vp9] <source_file>" 1>&2
-  echo "  --h264  Generate H.264 (x264) MP4 output" 1>&2
-  echo "  --x265  Generate H.265 (x265) MP4 output" 1>&2
-  echo "  --vp9   Generate VP9 (WebM) output" 1>&2
+  cat >&2 <<'EOF'
+Usage: video-for-web [OPTIONS] <source>
+  --av1                AV1 WebM (SVT-AV1)
+  --h264               H.264 MP4 (alias: --x264)
+  --h265               H.265 MP4, tagged hvc1 (alias: --x265)
+  --vp9                VP9 WebM (alias: --webm)
+                       No codec flag: --av1 --h264.
+  --screen             tune for screen and terminal recordings
+  --poster first|last  also write <name>.poster.webp from that frame
+  --out DIR            output directory (default: .)
+  --name NAME          output base name (default: source name)
+  --html URL_PREFIX    print <video> markup with sources under URL_PREFIX
+  --label TEXT         aria-label for the markup (default: NAME)
+  --force              overwrite existing outputs
+  -h, --help           show this help
+EOF
 }
+
+SOURCE=""
+OUT="."
+NAME=""
+POSTER=""
+HTML_PREFIX=""
+LABEL=""
+SCREEN=false
+FORCE=false
+CODECS=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --h264|--x264)
-      WANT_H264=1
-      shift
-      ;;
-    --x265)
-      WANT_X265=1
-      shift
-      ;;
-    --vp9|--webm)
-      WANT_VP9=1
-      shift
-      ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    --)
-      shift
-      break
-      ;;
-    -*)
-      echo "Unknown option: $1" 1>&2
-      usage
-      exit 1
-      ;;
+    --av1) CODECS+=(av1) ;;
+    --h264 | --x264) CODECS+=(h264) ;;
+    --h265 | --x265) CODECS+=(h265) ;;
+    --vp9 | --webm) CODECS+=(vp9) ;;
+    --screen) SCREEN=true ;;
+    --poster) POSTER="${2:-}"; shift ;;
+    --out) OUT="${2:-}"; shift ;;
+    --name) NAME="${2:-}"; shift ;;
+    --html) HTML_PREFIX="${2:-}"; shift ;;
+    --label) LABEL="${2:-}"; shift ;;
+    --force) FORCE=true ;;
+    -h | --help) usage; exit 0 ;;
+    -*) echo "Error: unknown option $1" >&2; usage; exit 1 ;;
     *)
-      if [[ -z "$SOURCE_FILE" ]]; then
-        SOURCE_FILE="$1"
-        shift
-      else
-        echo "Unexpected argument: $1" 1>&2
-        usage
-        exit 1
-      fi
+      if [[ -n "$SOURCE" ]]; then echo "Error: unexpected argument $1" >&2; usage; exit 1; fi
+      SOURCE="$1"
       ;;
   esac
+  shift
 done
 
-if [[ -z "$SOURCE_FILE" ]]; then
-  usage
+[[ -n "$SOURCE" ]] || { usage; exit 1; }
+[[ -f "$SOURCE" ]] || { echo "Error: $SOURCE not found" >&2; exit 1; }
+[[ -z "$POSTER" || "$POSTER" == first || "$POSTER" == last ]] ||
+  { echo "Error: --poster takes first or last" >&2; exit 1; }
+command -v ffmpeg > /dev/null || { echo "Error: ffmpeg not installed (brew install ffmpeg)." >&2; exit 1; }
+if [[ -n "$POSTER" ]] && ! command -v cwebp > /dev/null; then
+  echo "Error: cwebp not installed (brew install webp)." >&2
   exit 1
 fi
 
-if [[ $WANT_H264 -eq 0 && $WANT_X265 -eq 0 && $WANT_VP9 -eq 0 ]]; then
-  WANT_H264=1
-  WANT_X265=1
-  WANT_VP9=1
+[[ ${#CODECS[@]} -gt 0 ]] || CODECS=(av1 h264)
+[[ -n "$NAME" ]] || NAME=$(basename "${SOURCE%.*}")
+[[ -n "$LABEL" ]] || LABEL="$NAME"
+mkdir -p "$OUT"
+
+# Even dimensions: 4:2:0 chroma needs them, and GIF and terminal frames rarely have them.
+EVEN="scale=trunc(iw/2)*2:trunc(ih/2)*2"
+TIMING=()
+$SCREEN && TIMING=(-fps_mode vfr -g 600)
+
+output() {
+  case "$1" in
+    av1 | vp9) echo "$OUT/$NAME.$1.webm" ;;
+    *) echo "$OUT/$NAME.$1.mp4" ;;
+  esac
+}
+
+encode() {
+  local codec=$1 dest args=()
+  dest=$(output "$codec")
+  if [[ -e "$dest" ]] && ! $FORCE; then
+    echo "${C_INFO}kept${C_RESET} $dest (exists; --force overwrites)"
+    return
+  fi
+  case "$codec" in
+    av1)
+      if $SCREEN; then args=(-crf 40); else args=(-crf 35 -preset 6); fi
+      args=(-c:v libsvtav1 "${args[@]}" -c:a libopus -b:a 96k)
+      ;;
+    h264)
+      if $SCREEN; then args=(-crf 32 -preset veryslow -tune animation); else args=(-crf 23 -preset slow); fi
+      args=(-c:v libx264 "${args[@]}" -c:a aac -b:a 128k -movflags +faststart)
+      ;;
+    h265)
+      if $SCREEN; then args=(-crf 32 -preset slow -tune animation); else args=(-crf 28 -preset slow); fi
+      args=(-c:v libx265 "${args[@]}" -tag:v hvc1 -c:a aac -b:a 128k -movflags +faststart)
+      ;;
+    vp9)
+      if $SCREEN; then args=(-crf 40); else args=(-crf 33); fi
+      args=(-c:v libvpx-vp9 "${args[@]}" -b:v 0 -row-mt 1 -c:a libopus -b:a 96k)
+      ;;
+  esac
+  # SVT-AV1 prints its config banner even at -loglevel error.
+  ffmpeg -y -loglevel error -i "$SOURCE" ${TIMING[@]+"${TIMING[@]}"} -vf "$EVEN" -pix_fmt yuv420p \
+    "${args[@]}" "$dest" 2> >(grep -v '^Svt\[info\]' >&2)
+  echo "${C_SUCCESS}wrote${C_RESET} $dest ($(du -h "$dest" | cut -f1 | tr -d ' '))"
+}
+
+for codec in "${CODECS[@]}"; do encode "$codec"; done
+
+if [[ -n "$POSTER" ]]; then
+  poster_file="$OUT/$NAME.poster.webp"
+  if [[ -e "$poster_file" ]] && ! $FORCE; then
+    echo "${C_INFO}kept${C_RESET} $poster_file (exists; --force overwrites)"
+  else
+    frame="$(mktemp -d)/frame.png"
+    if [[ "$POSTER" == first ]]; then
+      ffmpeg -y -loglevel error -i "$SOURCE" -vf "$EVEN" -frames:v 1 "$frame"
+    else
+      ffmpeg -y -loglevel error -i "$SOURCE" -vf "$EVEN" -update 1 -frames:v 999999 "$frame"
+    fi
+    cwebp -quiet -q 80 "$frame" -o "$poster_file"
+    rm -rf "$(dirname "$frame")"
+    echo "${C_SUCCESS}wrote${C_RESET} $poster_file ($(du -h "$poster_file" | cut -f1 | tr -d ' '))"
+  fi
 fi
 
-BASE_NAME=$(basename "${SOURCE_FILE%.*}")
-
-# assuming macosx here:
-THREADS=$(sysctl -n hw.logicalcpu)
-THREADS="${THREADS:-2}"
-
-if [[ $WANT_H264 -eq 1 ]]; then
-ffmpeg -i "$SOURCE_FILE" \
-  -threads "$THREADS" \
-  -vcodec h264 \
-  -acodec aac \
-  -strict \
-  -2 \
-  -crf 24 \
-  -profile:v baseline \
-  -movflags +faststart \
-  -pix_fmt yuv420p \
-  "$BASE_NAME.x264.mp4"
-fi
-
-if [[ $WANT_X265 -eq 1 ]]; then
-ffmpeg -i "$SOURCE_FILE" \
-  -threads "$THREADS" \
-  -c:v libx265 \
-  -preset medium \
-  -x265-params crf=28 \
-  -c:a aac \
-  -strict experimental \
-  -b:a 128k \
-  -movflags +faststart \
-  -profile:v main \
-  -crf 30 \
-  "$BASE_NAME.x265.mp4"
-fi
-
-if [[ $WANT_VP9 -eq 1 ]]; then
-# webm vp9
-# https://developers.google.com/media/vp9/the-basics/
-ffmpeg -i "$SOURCE_FILE" \
-  -threads "$THREADS" \
-  -vcodec libvpx-vp9 \
-  -b:v 1M \
-  -quality good \
-  -acodec libvorbis \
-  -movflags +faststart \
-  "$BASE_NAME.vp9.webm"
+if [[ -n "$HTML_PREFIX" ]]; then
+  IFS=x read -r width height < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height \
+    -of csv=s=x:p=0 "$(output "${CODECS[0]}")")
+  prefix="${HTML_PREFIX%/}"
+  poster_attr=""
+  [[ -z "$POSTER" ]] || poster_attr=" poster=\"$prefix/$NAME.poster.webp\""
+  fallback=""
+  echo
+  echo "<video controls preload=\"none\" playsinline width=\"$width\" height=\"$height\"$poster_attr aria-label=\"${LABEL//\"/&quot;}\">"
+  for codec in "${CODECS[@]}"; do
+    file=$(basename "$(output "$codec")")
+    case "$codec" in
+      av1)
+        # av01.<profile>.<level><tier>.<bit depth>: lets a browser without AV1 decode skip to the next source.
+        level=$(ffprobe -v error -select_streams v:0 -show_entries stream=level -of csv=p=0 "$(output av1)")
+        type="video/webm; codecs=av01.0.$(printf '%02d' "$level")M.08"
+        ;;
+      vp9) type='video/webm; codecs=vp9' ;;
+      h265) type='video/mp4; codecs=hvc1' ;;
+      h264) type='video/mp4'; fallback=$file ;;
+    esac
+    echo "  <source src=\"$prefix/$file\" type=\"$type\" />"
+  done
+  [[ -z "$fallback" ]] || echo "  <a href=\"$prefix/$fallback\">Download the video (MP4)</a>"
+  echo "</video>"
 fi

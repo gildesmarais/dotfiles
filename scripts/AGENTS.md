@@ -3,7 +3,7 @@
 Each executable here lands on PATH through `rcup` (symlinked to `~/.scripts`, added in `profile`). Make it `chmod +x`, no extension. Copy a peer instead of inventing a shape.
 
 ## Language
-Bash for glue around CLI tools (21 of 38; `audio-to-alac`, `video-for-web`). Ruby for parsing or text logic (`normalize-text`, `cue-from-tracklist`). Python only for the Claude hook `claude-gate`. Use `#!/usr/bin/env bash`; `#!/bin/sh` only for tiny hook helpers (`claude-attention`).
+Bash for glue around CLI tools (`audio-to-alac`, `video-for-web`). Ruby for parsing or text logic (`normalize-text`, `cue-from-tracklist`). Python only for the Claude hook `claude-gate`. Use `#!/usr/bin/env bash`; `#!/bin/sh` only for tiny hook helpers (`claude-attention`).
 
 ## Naming
 Lowercase, hyphenated, `<domain>-<verb or object>`. Families: `audio-`, `video-`, `macos-`, `backup-`, `claude-`, `download-`, `cue-`. Join an existing family before starting a new one.
