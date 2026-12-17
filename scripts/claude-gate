@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Claude Code Bash hook: turn agent delivery rules into gates.
+"""Claude Code Bash PreToolUse hook: turn agent delivery rules into gates.
 
-PostToolUse: a successful `make ready` records the working tree it passed on.
-PreToolUse:
+  - `claude-gate UPSTREAM...` runs the upstream hook (`rtk hook claude`) first and
+    builds on its rewrite, so one hook owns the command's final form;
+  - wraps each `make ready` so the shell records its tree when make exits 0:
+    the record happens where make ran, so background runs and pipes count;
   - `git push` needs a recorded green `make ready` for the pushed tree, when
     the repo's Makefile has a `ready` target;
   - force pushes ask the operator;
   - CI polling (`gh pr checks --watch`, or in a sleep/loop) is refused in
     favor of pr-ci-wait.
 Reads the hook JSON on stdin. Anything it cannot parse passes through.
+`claude-gate --tree DIR [SUB]` prints DIR/SUB's working tree id;
+`claude-gate --record TREE DIR [SUB]` records TREE green (the tree make started on).
 """
 
 import json
@@ -20,9 +24,12 @@ import tempfile
 
 STATE = os.path.expanduser("~/.local/state/claude-gates")
 # a verb in command position: line start, after a shell separator, or after do/then;
-# the rtk hook rewrites `make`/`git` to `rtk make`/`rtk git`, and PostToolUse sees the rewrite
+# the rtk hook may already have rewritten `make`/`git` to `rtk make`/`rtk git`
 CMD = r"(?:^|[;&|(]\s*|\n\s*|\b(?:do|then)\s+)(?:rtk\s+)?"
-MAKE_READY = r"make(?:\s+-C\s+\S+)?\s+ready\b"
+MAKE_READY = r"make(?:\s+-C\s+(\S+))?\s+ready\b"
+# a `make ready` call with its arguments and redirections, up to the next separator
+MAKE_READY_CALL = r"((?:^|[;&|(]\s*|\n\s*|\b(?:do|then)\s+))((?:rtk\s+)?" + MAKE_READY + r"(?:[0-9]?>&[0-9]|[^;&|\n])*)"
+SELF = "~/.scripts/claude-gate"
 
 
 def git(repo, *args, env=None):
@@ -104,39 +111,45 @@ def decide(decision, reason):
     sys.exit(0)
 
 
-def reported_green(rest, stdout):
-    """`make ready ...; echo "exit $?"`, or `make ready | tail; echo "exit ${pipestatus[1]}"`
-    (zsh): the echoed status is the only record of make's exit; later commands may follow."""
-    m = re.match(
-        r"(\|(?!\|)[^;&\n]*)?;\s*echo\s+[\"']?([\w-]+[:=]?\s*)"
-        r"(\$\?|\$\{?pipestatus\[1\]\}?)[\"']?",
-        rest,
-    )
-    # after a pipe, `$?` is the filter's status; only pipestatus reports make's
-    if not m or bool(m.group(1)) != ("pipestatus" in m.group(3)):
-        return False
-    label = re.escape(m.group(2).strip())
-    codes = re.findall(rf"^\s*{label}\s*[:=]?\s*(\d+)\s*$", stdout, re.M)
-    return bool(codes) and codes[-1] == "0"
+def record_ready(command):
+    """Wrap each `make ready` so a green exit records the tree it started on."""
+
+    def wrap(m):
+        sub = m.group(3) or "."
+        call = m.group(2).rstrip()
+        trail = m.group(2)[len(call) :]
+        where = f'"$PWD" {sub}'
+        return (
+            f"{m.group(1)}{{ __gate_tree=$({SELF} --tree {where}); "
+            f'{call} && {SELF} --record "$__gate_tree" {where}; }}{trail}'
+        )
+
+    return re.sub(MAKE_READY_CALL, wrap, command)
 
 
-def post_tool_use(command, cwd, background, stdout=""):
-    # Background calls "succeed" at launch; a pipe, `;`, `||`, or `&` after
-    # make hides its exit code. Only a foreground run whose status decides the
-    # command's status counts as green, or whose `; echo "exit $?"` reports 0.
-    m = re.search(CMD + MAKE_READY + r"(?:[0-9]?>&[0-9]|[^;&|\n])*", command)
-    if background or not m:
-        return
-    rest = command[m.end() :].lstrip()
-    piped = re.match(r"\|(?!\|)", rest) and re.search(r"set\s+-o\s+pipefail", command[: m.start()])
-    if rest and not (rest.startswith("&&") or piped or reported_green(rest, stdout)):
-        return
-    top = toplevel(target_dir(command, cwd, CMD + MAKE_READY) or cwd)
-    tree = top and working_tree(top)
-    if tree:
-        os.makedirs(os.path.dirname(marker(tree)), exist_ok=True)
-        with open(marker(tree), "w") as f:
-            f.write(top + "\n")
+def upstream_rewrite(upstream, data):
+    """The upstream hook's output for this call, or None."""
+    if not upstream:
+        return None
+    try:
+        out = subprocess.run(
+            upstream, input=json.dumps(data), capture_output=True, text=True, timeout=10
+        ).stdout
+        return json.loads(out) if out.strip() else None
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+
+
+def record_cli(args):
+    if args[0] == "--tree" and len(args) >= 2:
+        top = toplevel(os.path.join(*args[1:3]))
+        print((top and working_tree(top)) or "")
+    elif args[0] == "--record" and len(args) >= 3 and args[1]:
+        # the start tree: the log make writes into the repo must not void the run
+        top = toplevel(os.path.join(*args[2:4]))
+        os.makedirs(os.path.dirname(marker(args[1])), exist_ok=True)
+        with open(marker(args[1]), "w") as f:
+            f.write((top or args[2]) + "\n")
 
 
 def pre_tool_use(command, cwd):
@@ -172,32 +185,35 @@ def pre_tool_use(command, cwd):
     decide(
         "deny",
         f"Push gate: no green `make ready` recorded for the pushed tree in {top}. "
-        "A run counts only in the foreground, on exactly the tree you push (no uncommitted "
-        "or untracked leftovers), with make's status visible:`make ready`, "
-        "`make ready > LOG 2>&1 && tail LOG`, or `make ready > LOG 2>&1; echo exit=$?; tail LOG`. "
-        "Not counted: run_in_background, a pipe without `set -o pipefail` first, "
-        "`${PIPESTATUS[0]}` (bash; this shell is zsh: `${pipestatus[1]}`). "
-        "Rerun it that way, then push.",
+        "A run counts when make exits 0 on exactly the tree you push (no uncommitted or "
+        "untracked leftovers) and no file changed while it ran; background runs and pipes "
+        "are fine. Commit, rerun `make ready > LOG 2>&1 && tail LOG`, then push.",
     )
 
 
 def main():
+    if sys.argv[1:2] in (["--tree"], ["--record"]):
+        record_cli(sys.argv[1:])
+        return
     try:
         data = json.load(sys.stdin)
     except ValueError:
         return
-    if data.get("tool_name") != "Bash":
+    if data.get("tool_name") != "Bash" or data.get("hook_event_name") != "PreToolUse":
         return
-    command = (data.get("tool_input") or {}).get("command") or ""
-    cwd = data.get("cwd") or os.getcwd()
-    event = data.get("hook_event_name")
-    if event == "PostToolUse":
-        background = bool((data.get("tool_input") or {}).get("run_in_background"))
-        response = data.get("tool_response")
-        stdout = response.get("stdout", "") if isinstance(response, dict) else str(response or "")
-        post_tool_use(command, cwd, background, stdout if isinstance(stdout, str) else "")
-    elif event == "PreToolUse":
-        pre_tool_use(command, cwd)
+    tool_input = data.get("tool_input") or {}
+    command = tool_input.get("command") or ""
+    pre_tool_use(command, data.get("cwd") or os.getcwd())
+    out = upstream_rewrite(sys.argv[1:], data) or {}
+    spec = out.get("hookSpecificOutput") or {}
+    updated = dict(tool_input, **(spec.get("updatedInput") or {}))
+    wrapped = record_ready(updated.get("command") or "")
+    if wrapped != command:
+        updated["command"] = wrapped
+        spec = dict(spec, hookEventName="PreToolUse", updatedInput=updated)
+        out = dict(out, hookSpecificOutput=spec)
+    if out:
+        print(json.dumps(out))
 
 
 if __name__ == "__main__":

@@ -63,11 +63,7 @@
       {
         "matcher": "Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "rtk hook claude"
-          },
-          { "type": "command", "command": "~/.scripts/claude-gate" }
+          { "type": "command", "command": "~/.scripts/claude-gate rtk hook claude" }
         ]
       }
     ],
@@ -81,7 +77,6 @@
       { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
     ],
     "PostToolUse": [
-      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "~/.scripts/claude-gate" }] },
       { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
     ]
   },
