@@ -103,6 +103,7 @@
     "type": "command",
     "command": "~/.scripts/claude-statusline"
   },
+  "terminalProgressBarEnabled": false,
   "theme": "dark",
   "autoMode": {
     "allow": [
