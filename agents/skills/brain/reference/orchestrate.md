@@ -81,6 +81,13 @@ After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger 
 
 Once, at Project done, ≤12 lines: one line per shipped PR; ≤3 decisions from Pending or top Discoveries, each with a default (`accept` takes all; accepted ones become slices); residuals, each with its draft PR.
 
+## Report up
+
+At Project done, before the Digest, unasked, following the repo's tracker file (`.agents/tracker.md`, else the `ticket` skill):
+- **Close-out:** in the repo that holds the shipped PRs (cross-repo work: on its parent issue), post one value record. Outcome in the title; body: every PR linked; measured gains (before → after, only numbers from gates or Hands); defects found along the way; accepted gaps and drops. Put it on the board and close it as completed. If a goal issue exists, comment there and close it instead of filing a new one.
+- **Follow-ups:** one open issue per residual or known debt with a dated trigger (for example a prerelease pin), labelled per admission rules and put on the board.
+- The Digest links both. Outward prose follows `communication/reference/outward-text.md`.
+
 ## Brain Ledger
 
 `~/.local/state/brain/<goal-slug>.md`, or `<repo>/.agents/brain-ledger.md` on request. Dated; rewrite per verdict, with `~/.local/state/brain/<goal-slug>.status` beside it for the status line: per repo one line `<repo root>\t<n> PRs · CI <k> · you: <j>`; delete it at Project done.
