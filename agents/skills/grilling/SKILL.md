@@ -35,7 +35,7 @@ Every question that asks the user for a fact only they hold (what happened, what
 
 Finding _facts_ is your job, never the user's. When a frontier question needs an environment fact (filesystem, tools), dispatch a fresh-context sub-agent to find it; never ask the user for what you can look up. Don't block: a running exploration is an unsettled prerequisite, so only downstream questions wait; ask the rest now. The _decisions_ are the user's: put each to them and wait.
 
-Every fact a question body states was verified this session (code read, command run, page rendered) and names its source; a grep hit is a lead, not a fact. Verify each option is possible on the platform too (hook, API, tool); drop one that cannot work or that you cannot verify, never offering it caveated.
+Every fact a question body states was verified this session (code read, command run, page rendered) and names its source; a grep hit is a lead, not a fact. Verify each option is feasible on the platform (hook, API, tool); drop one that cannot work or whose feasibility you cannot verify, never offering it caveated.
 
 ## Done
 
