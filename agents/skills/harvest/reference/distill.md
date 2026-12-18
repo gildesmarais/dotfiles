@@ -14,7 +14,7 @@ Line bar: [`trim.md`](trim.md). Preventive Mantra form (`SKILL.md`), 1–2 sente
 
 ## Inbox
 
-`~/.local/state/harvest/inbox.md`: one line per operator correction (reject, redo, amendment, off-default interrupt answer): `<date> · <repo> · <target skill or AGENTS.md> · <class> · <correction, one line, no quotes>`. Written when the task is reported done; the Brain's at Project done. At 3+ lines that reply or the Digest offers one decision: distill now. A run groups by class; accepted lines are deleted, rejected ones move to `inbox-archive.md` with a reason. An accepted behaviour change gets one eval case in `<skill>/evals/`; run only that suite.
+`~/.local/state/harvest/inbox.md`: one line per operator correction (reject, redo, amendment, off-default interrupt answer): `<date> · <repo> · <target skill or AGENTS.md> · <class> · <correction, one line, no quotes>`. Written when the task is reported done; the Brain's at Project done. At 3+ lines that reply or the Digest offers one decision: distill now. A run groups by class; writers only append; a run deletes only the lines it processed (accepted), rejected ones move to `inbox-archive.md` with a reason. An accepted behaviour change gets one eval case in `<skill>/evals/`; run only that suite.
 
 ## Procedure
 

@@ -84,7 +84,7 @@ Once, at Project done, ≤12 lines: a line per shipped PR; ≤3 decisions (Pendi
 
 ## Report up
 
-At Project done, before the Digest, unasked: one Hand runs `ticket` `close-out` on every slice's Delivery Ledger; then confirm each touched repo has a clean `git status` and only its main checkout in `git worktree list` (owners: `pull-request` After merge, `$dev`). The Digest links the close-out and follow-ups.
+At Project done, before the Digest, unasked: one Hand runs `ticket` `close-out` on every slice's Delivery Ledger; then `claude-tidy --apply` in each touched repo exits 0 (owners: `pull-request` After merge, `$dev`), else its needs-you list goes in the Digest. The Digest links the close-out and follow-ups.
 
 ## Brain Ledger
 
