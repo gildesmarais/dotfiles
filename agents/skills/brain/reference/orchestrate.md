@@ -13,7 +13,7 @@ Via `AskUserQuestion`, before any Hand:
 
 ## Hand brief
 
-One Hand per slice; fixed part first, task fields last (cached); parallel Hands get disjoint whitelists. `haiku` Hands get only Task, Setup, Whitelist, Acceptance, Gate, plus: edit whitelisted paths, commit, no push, return branch, head SHA, check exit. Research slice: repo fields `none`, no Setup or commits; Verify = Acceptance plus a reviewer's source check.
+One Hand per slice; fixed part first, task fields last (cached); parallel Hands get disjoint whitelists. `haiku` Hands get only Task, Setup, Whitelist, Acceptance, Gate, plus: edit whitelisted paths only, commit, no push, return branch, head SHA, check exit. Research slice: repo fields `none`, no Setup or commits; Verify = Acceptance plus a reviewer's source check.
 ```text
 Read ~/.agents/skills/dev/SKILL.md, follow `implement` (research Hand: return findings with sources).
 You are a Hand: one slice, then return. Narrowest check per iteration, full
@@ -45,7 +45,7 @@ Return: new head SHA, conflicts + resolution, check exits.
 
 ## Tiers
 
-Every Hand runs `opus`; effort is the cost lever: mechanical (rename, lint, format, config) → `haiku`, low; slice or research → medium; design, cross-boundary, reviewer, reject retry → high.
+Hands run `opus`; effort is the cost lever: mechanical (rename, lint, format, config) → `haiku`, low; slice or research → medium; design, cross-boundary, reviewer, reject retry → high.
 
 `Checkpoint: plan` only for a data migration or stable public surface; answer via `SendMessage` (`go`, ≤5-line correction, `stop`) from contract and Acceptance, never source.
 
@@ -59,26 +59,26 @@ Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check
 2. **Gate:** the Brain runs gate (never Fix) + acceptance; exit 0 observed.
 3. **Review:** per SKILL.md Handoff, before push at the latest. Readiness No → Reject (PR review: a fix slice from the Findings).
 4. **Land:** PR flow → `git fetch . <slice>:<pr branch>`; after its last slice, push, `pull-request` `open`, CI in background. Direct-to-main → clean tree and HEAD == expected → `git merge --ff-only`; dirty tree or moved HEAD = another writer → interrupt, re-plan overlapping slices, never patch. Non-ff → Update variant, re-verify.
-5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify; else retry once at high effort from the PR branch's head, with `Ruled out` and `Prior attempt` from the diagnosis.
+5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify; else retry once at high effort from the PR branch's head, `Ruled out` and `Prior attempt` from the diagnosis.
 
 ## Slices and PRs
 
 - **PR shape:** one PR per outcome a reviewer judges in one sitting, no size cap; slices run sequentially, each branched from the PR branch's head. Split only at a risk boundary (migration, public API, auth/secrets) or unrelated outcome; a small fix to an open PR rides on it.
-- **Wave:** ≥3 independent same-shape slices in different PRs → one `Workflow` of parallel Hands, then Verify each.
+- **Wave:** ≥3 independent same-shape slices in different PRs → one `Workflow` of parallel Hands, Verify each.
 - **Branch:** PR `<TICKET>-<outcome>`, else `brain/<goal>-<outcome>`; slice `<pr branch>--<slice>`. One `<repo>/.claude/worktrees/<name>` per PR (main checkout assumed busy) via `make worktree`, else `git worktree add <absolute path>`; share package caches, never build output. No stacks: a dependent slice waits for its parent's merge, then branches from the new trunk (`gh stack` only where the repo enabled it).
 - **CI:** red → a Hand fixes it, two attempts, else draft with a residual.
 - **Merge:** narrow patch → `pull-request` narrow-patch merge. Else each green + Readiness Yes PR joins the merge batch (`[repo#N](url): <outcome> · risk <low|med|high>`, push-notified; `merge all` / `merge <n>`); `Merge which?` multiSelect only when no Hand is running or startable. Only picked PRs merge (`gh pr merge --squash`).
-- **After merge** (operator merges too, seen at each re-plan): `pull-request` After merge, plus delete slice branches; re-plan dependents.
+- **After merge** (operator merges too, seen at re-plan): `pull-request` After merge, plus delete slice branches; re-plan dependents.
 - **Resume:** `continue` resumes from the ledger, no questions; live PR state wins.
 - **Handoff:** at each re-plan read `~/.local/state/brain/ctx/<cwd, / → _>` (context %); ≥60 → ledger `Handoff: yes`, push-notify, ask the operator to `/clear`, then `/brain`.
 
 ## Re-plan
 
-After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger only, one-line reason each): unknowns first, cosmetic last; cut scope before stretching time (cuts become residuals). In-contract choices take the Brain's default into Pending; a Discovery moving an owner or seam → architect hat, re-cut dependents; product scope → PO hat `gate`, interrupt.
+After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger only, one-line reasons): unknowns first, cosmetic last; cut scope before stretching time (cuts become residuals). In-contract choices take the Brain's default into Pending; a Discovery moving an owner or seam → architect hat, re-cut dependents; product scope → PO hat `gate`, interrupt.
 
 ## Digest
 
-Once, at Project done, ≤12 lines. Open with 2–4 plain sentences, said to a colleague, on what is better for the operator now: before and after, no skill names, IDs, or bold. Then a line per shipped PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all; accepted ones become slices); residuals with their draft PR; `Decisions` corrections → harvest inbox; `Cost` line and advisor changed/confirmed tally.
+Once, at Project done, ≤12 lines. Open with 2–4 plain sentences to a colleague on what is better now: before and after, no skill names, IDs, or bold. Then a line per shipped PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all; accepted ones become slices); residuals with their draft PR; operator corrections from `Decisions` appended to the harvest inbox (distill offered at 3+); `Cost` line and advisor changed/confirmed tally.
 
 **Team growth:** a slice needing a recurring procedure no skill owns → `Decisions` line `Role gap: <job>`. A job on a third distinct `Goal:` in `~/.local/state/brain/` or `archive/` → one Digest decision proposing the role (default a branch of an existing skill; a new skill only if it can't be one); accepted → a slice drafts it (`harvest` `distill`). Never unasked.
 

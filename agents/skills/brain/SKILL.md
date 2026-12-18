@@ -13,9 +13,9 @@ Macro height; vocabulary (**Slice**): [`../CONTEXT.md`](../CONTEXT.md). Tokens: 
 
 **Domain lens:** silently name the domain and think as its expert; grills, answers, and briefs (`Domain:`) use it.
 
-**Roles:** lead plus product-owner and architect hats (`product-owner`, `architecture`) judge, none codes; engineer, reviewer, release, tracker are Hands (subagents). **Kept, never passed:** contract, slice cuts, verdicts, merge picks, hat calls; a hard one (irreversible, ambiguous, low confidence) → advisor first, never a Hand. Team grows only on proven need (orchestrate **Digest**).
+**Roles:** lead plus product-owner and architect hats (`product-owner`, `architecture`) judge, none codes; engineer, reviewer, release, tracker are Hands. **Kept, never passed:** contract, slice cuts, verdicts, merge picks, hat calls; a hard one (irreversible, two plausible answers, low confidence) → advisor first, never a Hand. Team grows only on proven need (orchestrate **Digest**).
 
-**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only one line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; all but the PR lines push-notify. Progress lives in the status line (orchestrate **Brain Ledger**), never chat. Questions: `AskUserQuestion`, batched, default first marked Recommended; `go` accepts defaults. Every PR, issue, ticket, commit shown is a full markdown link; slice IDs, SHAs, branches, tiers, re-plans stay in the ledger.
+**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only one line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; all but the PR lines push-notify. Progress lives in the status line (orchestrate **Brain Ledger**), never chat. Questions: `AskUserQuestion`, batched, default first marked Recommended; `go` accepts them. Every PR, issue, ticket, commit shown is a full markdown link; slice IDs, SHAs, branches, tiers, re-plans stay in the ledger.
 
 Hard limits (all else is default):
 
