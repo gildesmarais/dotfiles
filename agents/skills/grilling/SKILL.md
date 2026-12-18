@@ -33,9 +33,9 @@ Every question that asks the user for a fact only they hold (what happened, what
 
 ## Facts
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
+Finding _facts_ is your job, never the user's. When a frontier question needs an environment fact (filesystem, tools), dispatch a fresh-context sub-agent to find it; never ask the user for what you can look up. Don't block: a running exploration is an unsettled prerequisite, so only downstream questions wait; ask the rest now. The _decisions_ are the user's: put each to them and wait.
 
-Every fact a question body states was verified this session (code read, command run, page rendered) and names its source. A grep hit is a lead, not a fact: verify the premise or leave it out.
+Every fact a question body states was verified this session (code read, command run, page rendered) and names its source; a grep hit is a lead, not a fact. Verify each option is possible on the platform too (hook, API, tool); drop one that cannot work or that you cannot verify, never offering it caveated.
 
 ## Done
 
