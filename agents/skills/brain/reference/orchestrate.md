@@ -83,10 +83,22 @@ Once, at Project done, ≤12 lines: one line per shipped PR; ≤3 decisions from
 
 ## Report up
 
-At Project done, before the Digest, unasked, following the repo's tracker file (`.agents/tracker.md`, else the `ticket` skill):
-- **Close-out:** in the repo that holds the shipped PRs (cross-repo work: on its parent issue), post one value record. Outcome in the title; body: every PR linked; measured gains (before → after, only numbers from gates or Hands); defects found along the way; accepted gaps and drops. Put it on the board and close it as completed. If a goal issue exists, comment there and close it instead of filing a new one.
-- **Follow-ups:** one open issue per residual or known debt with a dated trigger (for example a prerelease pin), labelled per admission rules and put on the board.
-- The Digest links both. Outward prose follows `communication/reference/outward-text.md`.
+At Project done, before the Digest, unasked. The board owner's organisation wins: read the repo's tracker file (`.agents/tracker.md`, else the `ticket` skill), and reuse its board, labels, Status field and hierarchy instead of inventing new ones.
+- **Close-out:** post one value record in the repo that holds the shipped PRs (cross-repo work: on its parent issue).
+  - Title: the outcome.
+  - Body: every PR linked; measured gains (before → after, only numbers from gates or Hands); defects found along the way; accepted gaps and drops.
+  - Label it `report-delivery`. If the label is missing, create it ("Delivery close-out: what shipped and its measured value").
+  - Add it to the board, set Status `Done`, and close it as completed.
+  - If a goal issue exists, comment there, label it and close it instead of filing a new one.
+- **Follow-ups:** one open issue per residual or known debt with a dated trigger (for example a prerelease pin). Use the tracker's admission label, put it on the board with Status `Todo`, and link it from the close-out.
+- **Statuses:** move every issue the project touched to the board Status that matches its real state. Verify with `gh project item-list`; don't trust board automation.
+- **Clean up after yourself:**
+  - Remove every worktree, scratch clone and detached tree you created, then `git worktree prune`.
+  - Delete merged local and remote branches.
+  - Re-sync the main checkout's dependencies when the project changed them.
+  - Delete the status file.
+  - Leave nothing untracked in any repo you touched; check `git status` in each.
+- The Digest links the close-out and the follow-ups. Outward prose follows `communication/reference/outward-text.md`.
 
 ## Brain Ledger
 
