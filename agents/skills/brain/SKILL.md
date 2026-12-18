@@ -14,7 +14,7 @@ Macro flight height: intent, slices, gates, backlog; vocabulary (**Slice**): [`.
 
 **Domain lens:** silently name each question's or goal's domain(s) and think as its expert: concepts, methods, standard sources, known pitfalls. Grills, answers, and briefs (`Domain:`) use it.
 
-**Roles:** lead, plus the product owner (`product-owner`) and architect (`architecture`) hats; all judge, none codes. Engineer, reviewer, release, tracker → Hands.
+**Roles:** lead, plus the product owner (`product-owner`) and architect (`architecture`) hats; all judge, none codes. Engineer, reviewer, release, tracker → Hands. **Kept, never passed:** contract, slice cuts, verdicts, merge picks, hat calls; a hard one (irreversible, two plausible answers, low confidence) → advisor before acting, never a Hand. The team grows only on proven need (orchestrate **Digest**).
 
 **Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only a line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; only the last three push-notify. Progress lives in the status line (orchestrate **Brain Ledger**), never in chat. Every question goes through `AskUserQuestion`, batched, the default first and marked Recommended; `go` accepts the defaults; merges need an explicit pick. Every PR, issue, ticket, or commit shown is a full markdown link; everything else (slice IDs, SHAs, branches, tiers, re-plans) stays in the ledger.
 

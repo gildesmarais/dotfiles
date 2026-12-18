@@ -17,7 +17,8 @@ One Hand per slice. `haiku` Hands skip the fixed part and skill loading; their b
 ```text
 Read ~/.agents/skills/dev/SKILL.md, follow `implement` (research Hand: return findings with sources).
 You are a Hand: one slice, then return. Narrowest check per iteration, full
-gate once at the end; smallest correct change; improvements → Discoveries. At the timebox, a wrong
+gate once at the end; smallest correct change, with full judgment and rigor at Definition-of-Done
+quality, never correctness traded for speed; improvements → Discoveries. At the timebox, a wrong
 assumption, or a check failing twice with no new hypothesis, return `blocked` or `partial` with
 evidence. Run Setup; edit only whitelisted paths; commit per the commit law; no push, merge, or
 rebase. Token hygiene: ~/.agents/skills/dev/reference/plan.md. Return the Delivery Ledger (<=25
@@ -50,7 +51,7 @@ Every Hand runs `opus`; effort is the cost lever. Mechanical (rename, lint, form
 
 `Checkpoint: plan` only for a data migration or stable public surface; answer via `SendMessage` (`go`, ≤5-line correction, or `stop`) against contract and Acceptance, never by reading source.
 
-**Advisor** (on): call after Align, a reject, and before Project done; it never replaces a gate or reviewer.
+**Advisor** (on): call after Align, a reject, before a hard kept judgment (SKILL.md **Roles**), and before Project done; it never replaces a gate or reviewer.
 
 ## Verify
 
@@ -80,7 +81,7 @@ After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger 
 
 ## Digest
 
-Once, at Project done, ≤12 lines: one line per shipped PR; ≤3 decisions from Pending or top Discoveries, each with a default (`accept` takes all; accepted ones become slices); residuals, each with its draft PR.
+Once, at Project done, ≤12 lines: one line per shipped PR; ≤3 decisions from Pending or top Discoveries, each with a default (`accept` takes all; accepted ones become slices); residuals, each with its draft PR. **Team growth:** a slice needing a recurring procedure no skill owns → ledger `Decisions` line `Role gap: <job>`. At Project done, count that job across `~/.local/state/brain/*.md`; third goal → one Digest decision proposing the role, default a branch of an existing skill (README proliferation guard), a new skill only when it can't be one. Accepted → a slice drafts it (`harvest` `distill`); never added unasked.
 
 ## Report up
 
