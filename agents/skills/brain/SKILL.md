@@ -50,11 +50,11 @@ Runs at the switch to `orchestrate`.
 ## Handoff
 
 - Hands return the **Delivery Ledger** (incl. `Discoveries`): code Hands via `$dev` `implement`, research Hands with sources.
-- Per slice, a fresh-context reviewer Hand runs `review.gil` `findings` and returns Findings + Readiness; the Brain judges from that, never the self-report.
+- Per PR head (per slice on a risk cue: migration, stable surface, security, concurrency), a fresh-context reviewer Hand runs `review.gil` `findings` and returns Findings + Readiness; the Brain judges from that, never the self-report.
 - Land per `$dev` Handoff (`pull-request` `open`, or `AGENTS.md` direct-to-main). Repeated pain → `harvest`.
 
 ## Completion criteria
 
-- **Slice green** (Definition of Done): bounds clean; gate exit 0 observed; acceptance passes; Readiness Yes/Conditional; no debug leftovers; compat decided; landed or deferred.
+- **Slice green** (Definition of Done): bounds clean; gate exit 0 observed; acceptance passes; Readiness Yes/Conditional (risk-cue slice now, else on the PR head); no debug leftovers; compat decided; landed or deferred.
 - **Slice blocked**: second attempt failed or `blocked`; worktree discarded; residual recorded; others continue.
 - **Project done**: backlog empty or cut; every PR merged, ready, or a residual-carrying draft; reported up, trees clean (orchestrate **Report up**); digest sent.

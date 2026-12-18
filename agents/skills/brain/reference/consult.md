@@ -2,7 +2,7 @@
 
 `brain` `consult`: read-only, the default when the user names no goal. Verdict first, then only what changes the decision; ≤10 lines unless asked for more.
 
-**Entry (bare `/brain`):** the relevant ledger in `~/.local/state/brain/` names the cwd repo in `Repos`, else is the newest not done. `Handoff: yes` → resume it without asking. Else show its goal and last PR; ask: resume, or new goal/question? None → ask for the goal or question.
+**Entry (bare `/brain`):** the relevant live ledger in `~/.local/state/brain/` (never `archive/`) names the cwd repo in `Repos`, else is the newest not done. `Handoff: yes` → resume it without asking. Else show its goal and last PR; ask: resume, or new goal/question? None → ask for the goal or question.
 
 1. **Classify:** name the domain(s) (SKILL.md **Domain lens**). A question gets an answer. Product scope ("should we build/add X?") → PO hat: `product-owner` `gate`. Other decisions ("X or Y", "design X") load `grilling` as-is.
 2. **Terms:** place the user's terms against the domain's vocabulary and [`../../CONTEXT.md`](../../CONTEXT.md) / the repo's `CONTEXT.md` / `AGENTS.md`: broader, sibling, narrower, same name with a different meaning. Keep the map internal; state only a mismatch that shifts the answer, in one clause.

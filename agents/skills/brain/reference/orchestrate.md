@@ -13,7 +13,7 @@ Via `AskUserQuestion`, before any Hand:
 
 ## Hand brief
 
-One Hand per slice. `haiku` Hands skip the fixed part and skill loading; their brief is Task, Setup, Whitelist, Acceptance, Gate, plus: edit only whitelisted paths, commit, no push; return branch, head SHA, check exit. Fixed part first, task fields last (cached); parallel Hands get disjoint whitelists.
+One Hand per slice. `haiku` Hands skip the fixed part and skill loading; their brief is Task, Setup, Whitelist, Acceptance, Gate, plus: edit only whitelisted paths, commit, no push; return branch, head SHA, check exit. Fixed part first, task fields last (cached); parallel Hands get disjoint whitelists. Research slice: repo fields `none`, no Setup or commits; Verify is Acceptance plus a reviewer check of sources.
 ```text
 Read ~/.agents/skills/dev/SKILL.md, follow `implement` (research Hand: return findings with sources).
 You are a Hand: one slice, then return. Narrowest check per iteration, full
@@ -36,8 +36,6 @@ Acceptance: <observable check; behavior change → test failing before, passing 
 Gate: <check> · Fix: <fixer or none> · Timebox: <turns> · Checkpoint: <none | plan>
 ```
 
-Research slice: repo fields `none`, no Setup or commits; Verify is Acceptance plus a reviewer check of sources.
-
 Update variant (mechanical tier; replaces task fields):
 ```text
 Task: <branch> — bring onto <trunk>@<sha> per ~/.agents/skills/pull-request/reference/conflicts.md;
@@ -59,7 +57,7 @@ Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check
 
 1. **Bounds:** branch descends from Base, worktree clean, `git diff --name-only <base> <branch>` ⊆ whitelist; `git log <base>..<branch>` holds only the Hand's commits, no conflict markers.
 2. **Gate:** the Brain runs gate (never Fix) + acceptance; exit 0 observed.
-3. **Review:** reviewer Hand; Readiness No → Reject.
+3. **Review:** risk-cue slice → reviewer Hand now; else once on the PR diff after its last slice, before push. Readiness No → Reject (PR review: a fix slice from the Findings).
 4. **Land:** PR flow → fast-forward the PR branch to the slice (`git fetch . <slice>:<pr branch>`); after its last slice, push, `pull-request` `open`, CI wait in the background. Direct-to-main → tree clean and HEAD == expected → `git merge --ff-only`; else never patch: dirty tree or moved HEAD = another writer → interrupt, re-plan overlapping slices; non-ff → Update variant, re-verify.
 5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify. Else retry once at high effort from the PR branch's head, `Ruled out` and `Prior attempt` filled from the diagnosis.
 
@@ -73,7 +71,7 @@ Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check
 - **Merge:** narrow patch → `pull-request` narrow-patch merge. Else each green + Readiness Yes PR joins the merge batch: one linked chat line plus push notification (`merge all` / `merge <n>`); the `Merge which?` multiSelect only when no Hand is running or startable. Only picked PRs merge (`gh pr merge --squash`).
 - **After merge** (also merges the operator made, seen at each re-plan): `pull-request` After merge, plus delete slice branches; re-plan dependents.
 - **Resume:** `continue` resumes from the ledger without questions; live PR state beats the ledger.
-- **Handoff:** at each re-plan read `~/.local/state/brain/ctx/<cwd, / → _>` (context %, written by the status line); ≥60 → rewrite the ledger with `Handoff: yes`, push-notify, and ask the operator to run `/clear`, then `/brain`.
+- **Handoff:** at each re-plan read `~/.local/state/brain/ctx/<cwd, / → _>` (context %, written by the status line); ≥60 → rewrite the same ledger with `Handoff: yes` (never a new file per chunk), push-notify, and ask the operator to run `/clear`, then `/brain`.
 
 ## Re-plan
 
@@ -81,7 +79,7 @@ After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger 
 
 ## Digest
 
-Once, at Project done, ≤12 lines: one line per shipped PR; ≤3 decisions from Pending or top Discoveries, each with a default (`accept` takes all; accepted ones become slices); residuals, each with its draft PR. **Team growth:** a slice needing a recurring procedure no skill owns → ledger `Decisions` line `Role gap: <job>`. At Project done, count that job across `~/.local/state/brain/*.md`; third goal → one Digest decision proposing the role, default a branch of an existing skill (README proliferation guard), a new skill only when it can't be one. Accepted → a slice drafts it (`harvest` `distill`); never added unasked.
+Once, at Project done, ≤12 lines: one line per shipped PR; ≤3 decisions from Pending or top Discoveries, each with a default (`accept` takes all; accepted ones become slices); residuals, each with its draft PR; the ledger's `Cost` line and advisor changed/confirmed tally. **Team growth:** a slice needing a recurring procedure no skill owns → ledger `Decisions` line `Role gap: <job>`. At Project done, count distinct `Goal:` lines with that job across `~/.local/state/brain/` and its `archive/`; third goal → one Digest decision proposing the role, default a branch of an existing skill (README proliferation guard), a new skill only when it can't be one. Accepted → a slice drafts it (`harvest` `distill`); never added unasked.
 
 ## Report up
 
@@ -89,7 +87,7 @@ At Project done, before the Digest, unasked: brief one Hand to run `ticket` `clo
 
 ## Brain Ledger
 
-`~/.local/state/brain/<goal-slug>.md`, or `<repo>/.agents/brain-ledger.md` on request. Dated; rewrite per verdict, with `~/.local/state/brain/<goal-slug>.status` beside it for the status line: per repo one line `<repo root>\t<n> PRs · CI <k> · you: <j>`; delete it at Project done.
+`~/.local/state/brain/<goal-slug>.md`, or `<repo>/.agents/brain-ledger.md` on request. Dated; rewrite per verdict, with `~/.local/state/brain/<goal-slug>.status` beside it for the status line: per repo one line `<repo root>\t<n> PRs · CI <k> · you: <j>`; delete it at Project done, then move the ledger to `archive/`. One ledger per goal.
 
 ```markdown
 Goal: <one line> · Contract: <outcome · done-when · out-of-scope · autonomy>
@@ -97,4 +95,5 @@ Repos: <root> · <target branch> · <expected HEAD> · <gate>
 | Slice | Repo | Status | PR | Head SHA | CI | Residual |
 Backlog: <ordered slices; last re-plan reason>
 Decisions: <date: decision, why> · Pending: <defaulted choices for the digest>
+Cost: Hands <n per tier/effort> · reviews <n> · rejects <n> · retries <n> · Advisor: <date: topic, changed | confirmed>
 ```
