@@ -2,9 +2,9 @@
 name: ticket
 description: >-
   Investigate, challenge, implement, or create a ticket (Jira or GitHub issue),
-  groom a backlog/board, and sync status after a PR. Use for ticket URLs/keys,
+  groom a backlog/board, sync status after a PR, and close out delivered work. Use for ticket URLs/keys,
   incoming-ticket challenge, follow-ups under an epic, backlog cleanup, post-PR
-  handoff.
+  handoff, delivery close-out.
 ---
 
 # Ticket
@@ -19,6 +19,7 @@ description: >-
 | create              | "file a ticket", follow-up under an epic                   |
 | groom               | backlog/epic cleanup, reparent orphans, board sync         |
 | Post-PR sync        | ticket has a new PR URL; "open PR + move to review"        |
+| close-out           | work merged or cut: report value up                        |
 
 ## Shared prep
 
@@ -29,7 +30,7 @@ description: >-
 
 ## Branch reference
 
-Load only the matched: [`challenge`](reference/challenge.md), [`intake`](reference/intake.md), [`groom`](reference/groom.md).
+Load only the matched: [`challenge`](reference/challenge.md), [`intake`](reference/intake.md), [`groom`](reference/groom.md), [`close-out`](reference/close-out.md).
 
 ### implement
 
@@ -58,7 +59,7 @@ After `pull-request` `open`: sync per Status lifecycle and adapter; comment PR U
 
 ## Completion criteria
 
-- challenge, groom, intake: per their reference.
+- challenge, groom, intake, close-out: per their reference.
 - implement: `$dev` plan emitted; delivered per `$dev`; ticket synced if PR opened.
 - create: issue created; parent/epic verified; links and status correct.
 - Post-PR sync: synced (or status changes listed) and reported.

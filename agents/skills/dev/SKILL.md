@@ -60,4 +60,4 @@ Emit the **Delivery Ledger** ([`../CONTEXT.md`](../CONTEXT.md)) at delivery.
 
 ## Completion criteria
 
-Shared prep decided; exit-0 honesty; commits made/deferred; Assure done or skip stated; PR opened, worktree removed, or why not.
+Shared prep decided; exit-0 honesty; commits made/deferred; Assure done or skip stated; PR opened, worktree removed, or why not; nothing untracked left; lockfile changed → dependencies re-synced.

@@ -55,4 +55,4 @@ Runs at the switch to `orchestrate`.
 
 - **Slice green** (Definition of Done): bounds clean; gate exit 0 observed; acceptance passes; Readiness Yes/Conditional; no debug leftovers; compat decided; landed or deferred.
 - **Slice blocked**: second attempt failed or `blocked`; worktree discarded; residual recorded; others continue.
-- **Project done**: backlog empty or cut; every PR merged, ready, or a residual-carrying draft; value reported up, board statuses true, own worktrees, branches and scratch removed (orchestrate **Report up**); digest sent.
+- **Project done**: backlog empty or cut; every PR merged, ready, or a residual-carrying draft; reported up, trees clean (orchestrate **Report up**); digest sent.
