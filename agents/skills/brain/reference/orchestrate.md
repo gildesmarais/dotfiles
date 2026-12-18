@@ -78,7 +78,7 @@ After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger 
 
 ## Digest
 
-Once, at Project done, ≤12 lines: a line per shipped PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all; accepted ones become slices); residuals with their draft PR; operator corrections from `Decisions` appended to the harvest inbox (distill offered at 3+); `Cost` line and advisor changed/confirmed tally.
+Once, at Project done, ≤12 lines. It opens with 2–4 plain sentences on what is better for the operator now, said as to a colleague: before and after, no skill names, IDs, or bold. Then a line per shipped PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all; accepted ones become slices); residuals with their draft PR; operator corrections from `Decisions` appended to the harvest inbox (distill offered at 3+); `Cost` line and advisor changed/confirmed tally.
 
 **Team growth:** a slice needing a recurring procedure no skill owns → ledger `Decisions` line `Role gap: <job>`. At Project done, a job on a third distinct `Goal:` across `~/.local/state/brain/` and `archive/` → one Digest decision proposing the role, default a branch of an existing skill, a new skill only if it can't be one; accepted → a slice drafts it (`harvest` `distill`). Never added unasked.
 
