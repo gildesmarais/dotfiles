@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "open3"
 require "optparse"
 
 require_relative "skill/error"
@@ -40,11 +41,32 @@ module Skill
       new(argv).run
     end
 
+    # The installed CLI resolves to the main checkout; run inside another
+    # worktree of the same repo, act on that worktree, so a branch's gate
+    # checks the branch.
+    def self.checkout_root(installed)
+      top = git_out(Dir.pwd, "rev-parse", "--show-toplevel")
+      return installed if top.nil? || File.realpath(top) == File.realpath(installed)
+      return installed unless File.file?(File.join(top, "skill", "src", "cli.rb"))
+
+      same_repo = git_out(top, "rev-parse", "--git-common-dir", absolute: true) ==
+                  git_out(installed, "rev-parse", "--git-common-dir", absolute: true)
+      same_repo ? top : installed
+    end
+
+    def self.git_out(dir, *args, absolute: false)
+      args.insert(1, "--path-format=absolute") if absolute
+      out, status = Open3.capture2("git", "-C", dir, *args, err: File::NULL)
+      status.success? ? out.strip : nil
+    rescue SystemCallError
+      nil
+    end
+
     attr_accessor :project_root
 
     def initialize(argv)
       @argv = argv.dup
-      @dotfiles_root = File.expand_path("../..", __dir__)
+      @dotfiles_root = self.class.checkout_root(File.expand_path("../..", __dir__))
       @project_root = nil
     end
 

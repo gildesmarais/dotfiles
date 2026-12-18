@@ -230,6 +230,26 @@ class SkillCliTest < Minitest::Test
     assert_includes(result.output, "lint ok")
   end
 
+  def test_lint_in_a_worktree_checks_that_worktree
+    create_store_skill("demo")
+    File.write(File.join(@skills_dir, "demo", "SKILL.md"), "# Demo\n")
+    File.write(File.join(@skills_dir, ".budgets.yml"), YAML.dump("words" => {}))
+    git = ->(*args) { system("git", "-C", @dotfiles_root, *args, exception: true, out: File::NULL, err: File::NULL) }
+    git.call("init", "-q")
+    git.call("-c", "user.name=T", "-c", "user.email=t@example.com", "add", "-A")
+    git.call("-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-q", "-m", "init")
+    worktree = File.join(@tmpdir, "wt")
+    git.call("worktree", "add", "-q", worktree)
+    File.write(File.join(worktree, "agents", "skills", "demo", "SKILL.md"), "# Only in the worktree\n")
+
+    in_main = run_skill_from(@script_path, "lint")
+    in_worktree = Open3.capture2e({ "HOME" => @home_dir }, @script_path, "lint", chdir: worktree).first
+
+    refute_includes(in_main.output, "Only in the worktree")
+    assert_includes(in_worktree, File.join("demo", "SKILL.md"))
+    refute_equal(in_main.output, in_worktree)
+  end
+
   def test_lint_fails_without_budgets
     create_store_skill("demo")
     File.write(File.join(@skills_dir, "demo", "SKILL.md"), "# Demo\n")

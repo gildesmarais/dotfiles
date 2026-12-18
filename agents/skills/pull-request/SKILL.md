@@ -33,7 +33,7 @@ Routing edges: "address/fix PR comments" → **resolve**, not reply. Verified-fi
 - **CI wait**: `./scripts/pr-ci-wait [--ready] <pr>` via `run_in_background`, once per push; output names the result.- Frugal fetches: failing-job logs only; unresolved threads only; explicit `--json` fields; no raw JSON.
 - **Push gate**: push only finished commits with an observed green `make ready` (else the repo's full gate); CI confirms, never substitutes. No WIP or probe pushes, drafts included. Every push runs paid CI: batch a round of fixes into one push; merge base only for conflicts or a required up-to-date check.
 - Comment policy: [`reference/gh-api.md`](reference/gh-api.md). Never auto-approve. **Narrow-patch merge** (standing approval): one concern (fix, chore, docs, patch dependency bump), no stable-surface break, migration, auth/secrets, new dependency, or release/publish, and Readiness Yes from a fresh-context agent review on the current head (docs-only and patch bumps skip review) → after **CI wait** green, `gh pr merge --squash` (or the repo's only allowed method). Else ask.
-- **After merge** (any merger): remove its worktree, prune, delete its branches, fetch the default branch.
+- **After merge** (any merger; direct-to-main: after the push): `claude-tidy --apply`; resolve or report what it lists under needs you.
 - Titles, bodies, comments follow the global outward-text rules.
 
 ## Branch reference

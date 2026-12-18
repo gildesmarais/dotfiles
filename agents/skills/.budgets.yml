@@ -25,7 +25,7 @@ words:
   communication/reference/project-update.md: 105
   communication/reference/slack-message.md: 277
   communication/reference/sprint-update.md: 430
-  dev/SKILL.md: 577
+  dev/SKILL.md: 583
   communication/reference/outward-text.md: 339
   dev/reference/plan.md: 264
   dev/reference/surgical-laws.md: 73
@@ -63,7 +63,7 @@ words:
   product-owner/reference/gate.md: 442
   product-owner/reference/rebaseline.md: 309
   product-owner/reference/story-slice.md: 146
-  pull-request/SKILL.md: 457
+  pull-request/SKILL.md: 461
   pull-request/reference/comment.md: 240
   pull-request/reference/conflicts.md: 162
   pull-request/reference/fix-ci.md: 189
