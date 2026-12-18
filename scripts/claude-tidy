@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+#
+# claude-tidy
+#
+# Finds what agent sessions left behind in a git repo and, with `--apply`,
+# removes what is provably finished: local branches whose upstream is gone or
+# that are merged into the default branch, local-only branches contained in
+# one of those (slice branches), and clean worktrees on them or on a detached
+# commit already in a branch. Prints the plan and exits without changing
+# anything unless `--apply` is given. Never touches a dirty worktree, a branch
+# with unpushed or unmerged work, or the main checkout; those are listed under
+# "needs you". A branch or worktree touched in the last two hours counts as in
+# use by a live session and is left alone. `--apply` fetches with --prune first; the preview never uses
+# the network, so "gone" is as fresh as the last fetch.
+#
+# Exit: 0 clean, 2 leftovers found (preview) or left (apply), 1 error.
+# `--hook` (Claude SessionStart): one summary line when anything is found,
+# silent when clean or not in a repo, always exit 0.
+#
+# Usage: claude-tidy [--apply] [--fetch] [--hook] [DIR]
+
+set -euo pipefail
+
+APPLY=false
+FETCH=false
+HOOK=false
+DIR=.
+usage() { echo "Usage: $(basename "$0") [--apply] [--fetch] [--hook] [DIR]" >&2; exit 1; }
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --apply) APPLY=true; FETCH=true ;;
+    --fetch) FETCH=true ;;
+    --hook) HOOK=true ;;
+    -h|--help) echo "Usage: $(basename "$0") [--apply] [--fetch] [--hook] [DIR]" >&2; exit 0 ;;
+    -*) usage ;;
+    *) DIR=$1 ;;
+  esac
+  shift
+done
+
+C_RESET=$'\033[0m'; C_INFO=$'\033[1;34m'; C_SUCCESS=$'\033[1;32m'; C_WARN=$'\033[1;33m'
+
+command -v git >/dev/null || { echo "Error: git not installed (brew install git)." >&2; exit 1; }
+
+# The main checkout owns the worktrees, whichever one DIR points into.
+if ! MAIN=$(git -C "$DIR" worktree list --porcelain 2>/dev/null | awk 'NR==1 {sub(/^worktree /, ""); print; exit}') || [[ -z $MAIN ]]; then
+  $HOOK && exit 0
+  echo "Error: not a git repository: $DIR" >&2; exit 1
+fi
+g() { git -C "$MAIN" "$@"; }
+COMMON=$(cd "$MAIN" && cd "$(git rev-parse --git-common-dir)" && pwd)
+RECENT_MIN=120
+# recent FILE...: true when any file changed within RECENT_MIN minutes (a live session).
+CUTOFF=$(mktemp); trap 'rm -f "$CUTOFF"' EXIT
+touch -t "$(date -v-"${RECENT_MIN}"M +%Y%m%d%H%M.%S)" "$CUTOFF"
+recent() { local f; for f in "$@"; do [[ -e $f && $f -nt $CUTOFF ]] && return 0; done; return 1; }
+
+if $FETCH && g remote get-url origin >/dev/null 2>&1; then
+  g fetch --prune --quiet origin || echo "${C_WARN}fetch failed; using the last known remote state${C_RESET}" >&2
+fi
+
+DEF=$(g symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)
+if [[ -z $DEF ]]; then
+  for b in origin/main origin/master; do g rev-parse --verify --quiet "$b" >/dev/null && { DEF=$b; break; }; done
+fi
+DEF_LOCAL=${DEF#origin/}
+CURRENT=$(g branch --show-current)
+
+done_list=""   # finished branches: "<branch> <reason>"
+local_only=""  # unmerged branches without upstream
+needs=()
+
+done_names=$'\n'  # newline-wrapped names for a builtin membership test
+is_done() { [[ $done_names == *$'\n'"$1"$'\n'* ]]; }
+mark_done() { done_list+="$1 $2"$'\n'; done_names+="$1"$'\n'; }
+merged=$'\n'
+[[ -n $DEF ]] && merged+=$(g for-each-ref --merged "$DEF" --format='%(refname:short)' refs/heads)$'\n'
+
+while IFS='|' read -r b up track; do
+  [[ $b == "$DEF_LOCAL" ]] && continue
+  recent "$COMMON/logs/refs/heads/$b" && continue
+  if [[ $track == "[gone]" ]]; then
+    mark_done "$b" upstream-gone
+  elif [[ $merged == *$'\n'"$b"$'\n'* ]]; then
+    mark_done "$b" merged
+  elif [[ -z $up ]]; then
+    local_only+="$b"$'\n'
+  elif [[ $track == *ahead* ]]; then
+    needs+=("branch $b: unpushed commits ($track)")
+  fi
+done < <(g for-each-ref --format='%(refname:short)|%(upstream)|%(upstream:track)' refs/heads)
+
+# A local-only branch inside a finished one (a slice of a squash-merged PR) is finished too.
+# One lookup per branch; the hook skips it to stay fast and counts them as needing review.
+while IFS= read -r b; do
+  [[ -z $b ]] && continue
+  if $HOOK; then needs+=("branch $b: local only"); continue; fi
+  holder=""
+  while IFS= read -r c; do
+    if [[ $c != "$b" ]] && is_done "$c"; then holder=$c; break; fi
+  done < <(g for-each-ref --contains "$b" --format='%(refname:short)' refs/heads)
+  if [[ -n $holder ]]; then
+    mark_done "$b" "in-$holder"
+  else
+    needs+=("branch $b: local only, unmerged")
+  fi
+done <<< "$local_only"
+
+if [[ -n $DEF_LOCAL ]] && g rev-parse --verify --quiet "refs/heads/$DEF_LOCAL" >/dev/null; then
+  ahead=$(g rev-list --count "$DEF..$DEF_LOCAL" 2>/dev/null || echo 0)
+  [[ $ahead -gt 0 ]] && needs+=("branch $DEF_LOCAL: $ahead unpushed commits")
+fi
+
+# Worktrees after the main one: path, HEAD, branch (empty when detached).
+wt_remove=()
+wt_prune=false
+busy=""        # finished branches held by a worktree that stays
+path="" head="" branch=""
+flush_worktree() {
+  [[ -z $path || $path == "$MAIN" ]] && return 0
+  if [[ ! -d $path ]]; then wt_prune=true; return 0; fi
+  local dirty gd
+  gd=$(git -C "$path" rev-parse --absolute-git-dir 2>/dev/null || true)
+  recent "$gd/index" "$gd/logs/HEAD" "$gd/HEAD" && return 0
+  dirty=$(git -C "$path" status --porcelain 2>/dev/null | head -n1)
+  if [[ -n $branch ]]; then
+    is_done "$branch" || return 0
+    if [[ -n $dirty ]]; then needs+=("worktree $path: uncommitted changes on finished branch $branch"); busy+="$branch"$'\n'
+    else wt_remove+=("$path"); fi
+  else
+    local held
+    held=$( { [[ -n $DEF ]] && g merge-base --is-ancestor "$head" "$DEF" 2>/dev/null && echo "$DEF"; } || g for-each-ref --contains "$head" --count=1 --format='%(refname:short)' refs/heads)
+    if [[ -n $dirty ]]; then needs+=("worktree $path: detached with uncommitted changes")
+    elif [[ -z $held ]]; then needs+=("worktree $path: detached commit in no branch")
+    else wt_remove+=("$path"); fi
+  fi
+}
+while IFS= read -r line; do
+  case "$line" in
+    "worktree "*) flush_worktree; path=${line#worktree }; head=""; branch="" ;;
+    "HEAD "*) head=${line#HEAD } ;;
+    "branch "*) branch=${line#branch refs/heads/} ;;
+  esac
+done < <(g worktree list --porcelain)
+flush_worktree
+
+# The main checkout's own branch stays; switching it is the operator's call.
+if [[ -n $CURRENT ]] && is_done "$CURRENT"; then
+  needs+=("main checkout is on finished branch $CURRENT; switch to $DEF_LOCAL")
+  busy+="$CURRENT"$'\n'
+fi
+
+branches=()
+while read -r b reason; do
+  [[ -z $b ]] && continue
+  grep -qxF -- "$b" <<< "$busy" && continue
+  branches+=("$b|$reason")
+done <<< "$done_list"
+
+found=$(( ${#branches[@]} + ${#wt_remove[@]} + ${#needs[@]} ))
+if $HOOK; then
+  if [[ $found -gt 0 ]]; then
+    echo "Repo leftovers in $MAIN: ${#branches[@]} finished branches, ${#wt_remove[@]} worktrees to remove, ${#needs[@]} need the operator. Preview: claude-tidy $MAIN; clean: claude-tidy --apply $MAIN."
+  fi
+  exit 0
+fi
+
+if [[ $found -eq 0 ]] && ! $wt_prune; then
+  echo "${C_SUCCESS}clean${C_RESET} $MAIN"; exit 0
+fi
+
+verb=$($APPLY && echo "removing" || echo "would remove")
+printf "%s%s%s\n" "$C_INFO" "$MAIN" "$C_RESET"
+for p in ${wt_remove[@]+"${wt_remove[@]}"}; do
+  echo "  $verb worktree $p"
+  $APPLY && { g worktree remove "$p" || needs+=("worktree $p: remove failed"); }
+done
+if $wt_prune || [[ ${#wt_remove[@]} -gt 0 ]]; then $APPLY && g worktree prune; fi
+for entry in ${branches[@]+"${branches[@]}"}; do
+  b=${entry%%|*}
+  echo "  $verb branch $b (${entry#*|})"
+  $APPLY && { g branch -D --quiet "$b" || needs+=("branch $b: delete failed"); }
+done
+if [[ ${#needs[@]} -gt 0 ]]; then
+  printf "%sneeds you:%s\n" "$C_WARN" "$C_RESET"
+  printf '  %s\n' "${needs[@]}"
+fi
+if $APPLY && [[ ${#needs[@]} -eq 0 ]]; then echo "${C_SUCCESS}clean${C_RESET}"; exit 0; fi
+exit 2
