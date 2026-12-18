@@ -28,8 +28,8 @@ Hard limits (everything else is a default):
 
 ## Pick branch
 
-- a question, or no goal named (default): `consult`, read-only: read [`reference/consult.md`](reference/consult.md) first, use its Answer template
-- a goal named (multi-repo, long-running, many PRs): `orchestrate` (align, brief, verify, digest, ledger): [`reference/orchestrate.md`](reference/orchestrate.md)
+- a question, or no goal named (default): `consult`
+- a goal named (multi-repo, long-running, many PRs): `orchestrate`
 - "should we build X?": PO hat, `product-owner` `gate`
 - one surgical change in one repo: stop → `$dev`
 
@@ -42,6 +42,11 @@ At the switch to `orchestrate`:
 3. **Ledger:** open or resume the Brain Ledger; after `/compact` or restart, re-read only it.
 4. **Backlog:** cut the contract into slices: PO hat for value and order (`gate`, `story-slice`), architect hat for seams and each slice's `surgical` | `design` call; start silently.
 
+## Branch reference
+
+- **`consult`** (read-only): read [`reference/consult.md`](reference/consult.md) first; use its Answer template.
+- **`orchestrate`** (align, brief, verify, digest, ledger): [`reference/orchestrate.md`](reference/orchestrate.md).
+
 ## Handoff
 
 - Hands return the **Delivery Ledger** (incl. `Discoveries`): code via `$dev` `implement`, research with sources.
@@ -50,6 +55,6 @@ At the switch to `orchestrate`:
 
 ## Completion criteria
 
-- **Slice green** (Definition of Done): bounds clean; gate exit 0 observed; acceptance passes; Readiness Yes/Conditional; no debug leftovers; compat decided; landed or deferred.
+- **Slice green** (Definition of Done): bounds clean; gate exit 0 observed; acceptance passes; Readiness Yes/Conditional (risk-cue slice now, else on the PR head); no debug leftovers; compat decided; landed or deferred.
 - **Slice blocked**: second attempt failed or `blocked`; worktree discarded, residual recorded; others continue.
 - **Project done**: backlog empty or cut; every PR merged, ready, or a residual-carrying draft; reported up, trees clean (orchestrate **Report up**); digest sent.
