@@ -124,11 +124,12 @@ flush_worktree() {
   gd=$(git -C "$path" rev-parse --absolute-git-dir 2>/dev/null || true)
   if recent "$gd/index" "$gd/logs/HEAD" "$gd/HEAD"; then
     if [[ -n $branch ]] && is_done "$branch"; then
-      needs+=("worktree $path: in use by a live session on finished branch $branch"); busy+="$branch"$'\n'
+      busy+="$branch"$'\n'
     fi
     return 0
   fi
-  dirty=$(git -C "$path" status --porcelain 2>/dev/null | head -n1)
+  # A failed status (broken worktree) counts as dirty: kept, never removed.
+  dirty=$(git -C "$path" status --porcelain 2>/dev/null) || dirty=unreadable
   if [[ -n $branch ]]; then
     is_done "$branch" || return 0
     if [[ -n $dirty ]]; then needs+=("worktree $path: uncommitted changes on finished branch $branch"); busy+="$branch"$'\n'
