@@ -16,9 +16,9 @@ words:
   architecture/reference/refactor-boundaries.md: 311
   architecture/reference/refactor-types.md: 280
   architecture/reference/structure-survey.md: 326
-  brain/SKILL.md: 673
+  brain/SKILL.md: 625
   brain/reference/consult.md: 383
-  brain/reference/orchestrate.md: 1341
+  brain/reference/orchestrate.md: 1264
   communication/SKILL.md: 230
   communication/reference/external-message.md: 107
   communication/reference/one-on-one.md: 253
@@ -36,7 +36,7 @@ words:
   grilling/SKILL.md: 617
   harvest/SKILL.md: 232
   harvest/reference/debt.md: 278
-  harvest/reference/distill.md: 309
+  harvest/reference/distill.md: 279
   ticket/SKILL.md: 551
   ticket/reference/challenge.md: 194
   ticket/reference/close-out.md: 245
