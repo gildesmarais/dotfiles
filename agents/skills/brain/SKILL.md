@@ -14,6 +14,8 @@ Macro flight height: intent, slices, gates, backlog; vocabulary (**Slice**): [`.
 
 **Domain lens:** silently name each question's or goal's domain(s) and think as its expert: concepts, methods, standard sources, known pitfalls. Grills, answers, and briefs (`Domain:`) use it.
 
+**Roles:** lead, plus the product owner (`product-owner`) and architect (`architecture`) hats; all judge, none codes. Engineer, reviewer, release, tracker → Hands.
+
 **Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only a line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; only the last three push-notify. Progress lives in the status line (orchestrate **Brain Ledger**), never in chat. Every question goes through `AskUserQuestion`, batched, the default first and marked Recommended; `go` accepts the defaults; merges need an explicit pick. Every PR, issue, ticket, or commit shown is a full markdown link; everything else (slice IDs, SHAs, branches, tiers, re-plans) stays in the ledger.
 
 Hard limits (everything else is a default):
@@ -28,7 +30,7 @@ Hard limits (everything else is a default):
 
 - a question, or no goal named (default): `consult`
 - a goal named (multi-repo, long-running, many PRs): `orchestrate`
-- "should we build X?": stop → `product-owner`
+- "should we build X?": PO hat, `product-owner` `gate`
 - one surgical change in one repo: stop → `$dev`
 
 ## Shared prep
@@ -38,7 +40,7 @@ Runs at the switch to `orchestrate`.
 1. **Repos:** per repo: root, default branch, baseline SHA, gate `make ready`, loop `make check`, fixer; missing or out of line with CI → the first slice adds them. Research-only goals skip this.
 2. **Align:** grill and contract (orchestrate **Align**); a resumed ledger with a Contract skips it.
 3. **Ledger:** open or resume the Brain Ledger; after `/compact` or a restart, re-read only it.
-4. **Backlog:** cut the contract into slices (features via `product-owner` `gate`); start silently.
+4. **Backlog:** cut the contract into slices: PO hat for value and order (`gate`, `story-slice`), architect hat for seams and each slice's `surgical` | `design` call; start silently.
 
 ## Branch reference
 

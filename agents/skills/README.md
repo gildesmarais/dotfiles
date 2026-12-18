@@ -25,6 +25,20 @@ Requires Node.js and GitHub access. Verify: `npx skills list -g`. Browse: `--lis
 | **Harvest**     | Learning & debt loop    | [`harvest`](harvest/)                                                                                                                                                                       | `distill` (default); `debt`; `trim`                                                                                                                                                                                                                                                                      |
 | **Orchestrate** | Long-running delivery   | [`brain`](brain/)                                                                                                                                                                           | `consult` (default); `orchestrate` (Hands via `$dev`; live backlog)                                                                                                                                                                                                                                      |
 
+## Roles
+
+Each skill is a role on one team; each procedure has one owner. The Brain leads and wears the PO and architect hats itself (judgment, no code); the other roles are Hands.
+
+| Role          | Skill            | Owns                                                        |
+| ------------- | ---------------- | ----------------------------------------------------------- |
+| Lead          | `brain`          | contract, backlog, delegation, verification                 |
+| Product owner | `product-owner`  | what to build, value, order                                 |
+| Architect     | `architecture`   | system shape, seams, ownership                              |
+| Engineer      | `dev`            | the change, gates, phase commits, clean tree                |
+| Reviewer      | `review.gil`     | safe to merge                                               |
+| Release       | `pull-request`   | open, CI, merge, after-merge cleanup                        |
+| Tracker       | `ticket`         | ticket status, board, delivery close-out                    |
+
 ## Optional packs (not OS SoT)
 
 Third-party skills: [skills.sh](https://skills.sh/). `grilling` started there and now lives here as a fork.

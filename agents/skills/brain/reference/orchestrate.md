@@ -8,7 +8,8 @@ Via `AskUserQuestion`, before any Hand:
 
 1. **Round 1** (tiny goal: skip to contract): ≤4 self-contained, domain-grounded questions, default first, marked Recommended; options ≤15 words each.
 2. **Round 2** only for a real fork an answer opened; never a third.
-3. **Contract**, ≤5 lines, no IDs: Outcome · Done-when · Out-of-scope · Autonomy. One question: `go` or amend. `go` starts work.
+3. **Both hats** before the contract: PO (`product-owner` `gate`: value, out-of-scope) and architect (axioms: owner modules, seams, stable surfaces at risk); a tree survey is a research Hand (`architecture` `structure-survey`).
+4. **Contract**, ≤5 lines, no IDs: Outcome · Done-when · Out-of-scope · Autonomy. One question: `go` or amend. `go` starts work.
 
 ## Hand brief
 
@@ -29,7 +30,7 @@ Why: <contract outcome; product docs pointer if any>
 Domain: <expert lens; key sources>
 Repo: <root> · Base: <branch>@<sha> — Setup: `git switch -c <slice branch> <sha>`
 Whitelist: <paths> · Read-only context: <paths or none> · Entry points: <file:symbol or none>
-Ruled out: <eliminated approaches or none> · Prior attempt: <failure + cause or none>
+Design: <surgical | design + seam decisions> · Ruled out: <eliminated approaches or none> · Prior attempt: <failure + cause or none>
 Acceptance: <observable check; behavior change → test failing before, passing after>
 Gate: <check> · Fix: <fixer or none> · Timebox: <turns> · Checkpoint: <none | plan>
 ```
@@ -75,7 +76,7 @@ Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check
 
 ## Re-plan
 
-After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger only, one-line reason each). Unknowns first, cosmetic last; cut scope before stretching time (cuts become residuals). Choices inside the contract take the Brain's default into Pending; product scope → `product-owner` `gate` and interrupt.
+After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger only, one-line reason each). Unknowns first, cosmetic last; cut scope before stretching time (cuts become residuals). Choices inside the contract take the Brain's default into Pending; a Discovery that moves an owner or seam → architect hat, re-cut dependents; product scope → PO hat `gate` and interrupt.
 
 ## Digest
 
