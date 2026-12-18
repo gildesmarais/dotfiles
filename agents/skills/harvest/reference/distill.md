@@ -14,6 +14,10 @@ What a skill line must earn: [`trim.md`](trim.md). Preventive Mantra form (`SKIL
 | Global language | Idiom, compiler quirk, gem/crate/package behavior         | Runtime-specific checklist item            | `~/.dotfiles/agents/skills/<lang>-dev/reference.md`            |
 | Global workflow | Git, PR sizing, CI triage, branch hygiene                 | SDLC checklist item                        | `~/.dotfiles/agents/skills/<skill>/reference/...`              |
 
+## Inbox
+
+`~/.local/state/harvest/inbox.md`, one line per operator correction (reject, redo, amendment, or an interrupt answer off the default): `<date> · <repo> · <target skill or AGENTS.md> · <class> · <correction, one line, no quotes>`. Written when the task is reported done; the Brain writes its ledger's at Project done. At 3+ lines, that reply or the Digest offers one decision: distill now. A run groups lines by class and feeds the Procedure; accepted lines are deleted, rejected ones move to `inbox-archive.md` with a one-line reason. An accepted rule that changes behaviour gets one eval case from that session in `<skill>/evals/`; run only that skill's suite.
+
 ## Procedure
 
 1. Draft the mantra.
