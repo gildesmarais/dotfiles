@@ -113,6 +113,7 @@ fi
 
 # Worktrees after the main one: path, HEAD, branch (empty when detached).
 wt_remove=()
+wt_branch=()   # branch of each wt_remove entry, same index
 wt_prune=false
 busy=""        # finished branches held by a worktree that stays
 path="" head="" branch=""
@@ -121,18 +122,23 @@ flush_worktree() {
   if [[ ! -d $path ]]; then wt_prune=true; return 0; fi
   local dirty gd
   gd=$(git -C "$path" rev-parse --absolute-git-dir 2>/dev/null || true)
-  recent "$gd/index" "$gd/logs/HEAD" "$gd/HEAD" && return 0
+  if recent "$gd/index" "$gd/logs/HEAD" "$gd/HEAD"; then
+    if [[ -n $branch ]] && is_done "$branch"; then
+      needs+=("worktree $path: in use by a live session on finished branch $branch"); busy+="$branch"$'\n'
+    fi
+    return 0
+  fi
   dirty=$(git -C "$path" status --porcelain 2>/dev/null | head -n1)
   if [[ -n $branch ]]; then
     is_done "$branch" || return 0
     if [[ -n $dirty ]]; then needs+=("worktree $path: uncommitted changes on finished branch $branch"); busy+="$branch"$'\n'
-    else wt_remove+=("$path"); fi
+    else wt_remove+=("$path"); wt_branch+=("$branch"); fi
   else
     local held
     held=$( { [[ -n $DEF ]] && g merge-base --is-ancestor "$head" "$DEF" 2>/dev/null && echo "$DEF"; } || g for-each-ref --contains "$head" --count=1 --format='%(refname:short)' refs/heads)
     if [[ -n $dirty ]]; then needs+=("worktree $path: detached with uncommitted changes")
     elif [[ -z $held ]]; then needs+=("worktree $path: detached commit in no branch")
-    else wt_remove+=("$path"); fi
+    else wt_remove+=("$path"); wt_branch+=(""); fi
   fi
 }
 while IFS= read -r line; do
@@ -173,11 +179,15 @@ verb=$($APPLY && echo "removing" || echo "would remove")
 printf "%s%s%s\n" "$C_INFO" "$MAIN" "$C_RESET"
 for p in ${wt_remove[@]+"${wt_remove[@]}"}; do
   echo "  $verb worktree $p"
-  $APPLY && { g worktree remove "$p" || needs+=("worktree $p: remove failed"); }
+  if $APPLY && ! g worktree remove "$p"; then
+    needs+=("worktree $p: remove failed")
+    for i in "${!wt_remove[@]}"; do [[ ${wt_remove[$i]} == "$p" ]] && busy+="${wt_branch[$i]}"$'\n'; done
+  fi
 done
 if $wt_prune || [[ ${#wt_remove[@]} -gt 0 ]]; then $APPLY && g worktree prune; fi
 for entry in ${branches[@]+"${branches[@]}"}; do
   b=${entry%%|*}
+  grep -qxF -- "$b" <<< "$busy" && continue
   echo "  $verb branch $b (${entry#*|})"
   $APPLY && { g branch -D --quiet "$b" || needs+=("branch $b: delete failed"); }
 done
