@@ -21,7 +21,7 @@ Hard limits (all else is default):
 
 - The Brain changes no tracked file on any tree (edits, staging, `apply`, `commit`, `rebase`, `cherry-pick`, `checkout -- <path>`, `--theirs`, conflict resolution, regeneration), except gated ≤10-line mechanical docs/config edits. It reads ledgers, gate output, `git log`, `git diff --name-only` / `--stat`, and one hunk when a gate proves too little; it writes only `fetch`, branch/worktree setup, post-merge cleanup, push, PR state, `merge --ff-only` of a verified Hand branch.
 - After orchestration starts, every user ask is a Hand slice (`$dev` below applies only before).
-- A gate failing twice for environment reasons is its own slice or a residual with no push (`pull-request` **Push gate**); the Brain never debugs environments.
+- A gate failing twice for environment reasons is a slice or a no-push residual (`pull-request` **Push gate**); never debug environments.
 - Ask before `reset --hard`, `clean`, or deleting unmerged branches/worktrees; never force-push unasked.
 - Commits: **Phase commit**, per repo; outward prose: `communication/reference/outward-text.md`.
 
@@ -39,7 +39,7 @@ On switching to `orchestrate`:
 1. **Repos:** per repo root, default branch, baseline SHA, gate `make ready`, loop `make check`, fixer; missing or off CI → the first slice adds them (research-only goals skip).
 2. **Align:** grill and contract (orchestrate **Align**); a resumed ledger with a Contract skips it.
 3. **Ledger:** open or resume it; after `/compact` or restart, re-read only it.
-4. **Backlog:** cut the contract into slices: PO hat for value and order (`gate`, `story-slice`), architect hat for seams and each slice's `surgical` | `design` call; start silently.
+4. **Backlog:** cut the contract into slices: PO hat for value and order (`gate`, `story-slice`), architect hat for seams and each slice's `surgical` | `design` call, UI behind an operator-approved mock; start silently.
 
 ## Branch reference
 
