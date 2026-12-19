@@ -17,7 +17,7 @@ Make the board tell the truth: Create bar + Scrum Master hygiene (WIP, status, l
 - Ticket text: Context / Outcome / AC.
 - Tracker facts per `SKILL.md` Shared prep; inspect a reference card and the link schema before judging link direction.
 - Create adding user-facing scope → `gate` (or user confirm) first.
-- **One tranche in flight:** nothing else enters Ready or In Progress while its sub-issues are open.
+- **One tranche in flight:** no second tranche starts while the current one has open sub-issues.
 
 ## Pipeline
 
