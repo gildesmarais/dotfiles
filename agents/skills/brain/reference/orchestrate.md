@@ -31,7 +31,7 @@ Why: <contract outcome; product docs pointer if any>
 Domain: <expert lens; key sources>
 Repo: <root> · Base: <branch>@<sha> — Setup: `git switch -c <slice branch> <sha>`
 Whitelist: <paths> · Read-only context: <paths or none> · Entry points: <file:symbol or none>
-Design: <surgical | design + seam decisions> · Ruled out: <eliminated approaches or none> · Prior attempt: <failure + cause or none>
+Design: <surgical | design + seam decisions> · Ruled out: <eliminated approaches, dropped features, or none> · Prior attempt: <failure + cause or none>
 Acceptance: <observable check; behavior change → test failing before, passing after>
 Gate: <check> · Fix: <fixer or none> · Timebox: <turns> · Checkpoint: <none | plan>
 ```
@@ -49,7 +49,7 @@ Hands run `opus`; effort is the cost lever: mechanical (rename, lint, format, co
 
 `Checkpoint: plan` only for a data migration or stable public surface; answer via `SendMessage` (`go`, ≤5-line correction, `stop`) from contract and Acceptance, never source.
 
-**Advisor:** after Align, after a reject, before a hard kept judgment (SKILL.md **Roles**), before Project done; never replaces a gate or reviewer.
+**Advisor:** after Align, after a reject, before a hard kept judgment (SKILL.md **Roles**), before Project done; never replaces gate or reviewer.
 
 ## Verify
 
@@ -78,7 +78,7 @@ After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger 
 
 ## Digest
 
-Once, at Project done, ≤12 lines. Open with 2–4 plain sentences to a colleague on what is better now: before and after, no skill names, IDs, or bold. Then a line per shipped PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all; accepted ones become slices); residuals with their draft PR; operator corrections from `Decisions` appended to the harvest inbox (distill offered at 3+); `Cost` line and advisor changed/confirmed tally.
+At Project done, ≤12 lines. Open with 2–4 plain sentences to a colleague on what is better now: before and after, no skill names, IDs, or bold. Then a line per shipped PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all; accepted ones become slices); residuals with their draft PR; operator corrections from `Decisions` appended to the harvest inbox (distill offered at 3+); `Cost` line and advisor changed/confirmed tally.
 
 **Team growth:** a slice needing a recurring procedure no skill owns → `Decisions` line `Role gap: <job>`. A job on a third distinct `Goal:` in `~/.local/state/brain/` or `archive/` → one Digest decision proposing the role (default a branch of an existing skill; a new skill only if it can't be one); accepted → a slice drafts it (`harvest` `distill`). Never unasked.
 

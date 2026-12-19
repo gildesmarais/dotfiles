@@ -15,7 +15,7 @@ Macro height; vocabulary (**Slice**): [`../CONTEXT.md`](../CONTEXT.md). Tokens: 
 
 **Roles:** lead plus product-owner and architect hats (`product-owner`, `architecture`) judge, none codes; engineer, reviewer, release, tracker are Hands. **Kept, never passed:** contract, slice cuts, verdicts, merge picks, hat calls; a hard one (irreversible, two plausible answers, low confidence) → advisor first, never a Hand. Team grows only on proven need (orchestrate **Digest**).
 
-**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only one line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; all but the PR lines push-notify. Progress lives in the status line (orchestrate **Brain Ledger**), never chat. Questions: `AskUserQuestion`, batched, default first marked Recommended; `go` accepts them. Every PR, issue, ticket, commit shown is a full markdown link; slice IDs, SHAs, branches, tiers, re-plans stay in the ledger.
+**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only one line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; all but the PR lines push-notify. Progress lives in the status line (orchestrate **Brain Ledger**), never chat. Questions: `AskUserQuestion`, batched, default first marked Recommended; `go` accepts them. Every PR, issue, ticket, commit is a full markdown link; slice IDs, SHAs, branches, tiers, re-plans stay in the ledger.
 
 Hard limits (all else is default):
 
@@ -37,9 +37,9 @@ Hard limits (all else is default):
 On switching to `orchestrate`:
 
 1. **Repos:** per repo root, default branch, baseline SHA, gate `make ready`, loop `make check`, fixer; missing or off CI → the first slice adds them (research-only goals skip).
-2. **Align:** grill and contract (orchestrate **Align**); a resumed ledger with a Contract skips it.
+2. **Align:** grill and contract (orchestrate **Align**); a resumed Contract skips it.
 3. **Ledger:** open or resume it; after `/compact` or restart, re-read only it.
-4. **Backlog:** cut the contract into slices: PO hat for value and order (`gate`, `story-slice`), architect hat for seams and each slice's `surgical` | `design` call, UI behind an operator-approved mock; start silently.
+4. **Backlog:** cut the contract into slices: PO hat for value and order (`gate`, `story-slice`), architect hat for seams and each slice's `surgical` | `design` call, UI behind an operator-approved mock on real data; start silently.
 
 ## Branch reference
 
