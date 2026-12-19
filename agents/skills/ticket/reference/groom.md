@@ -5,18 +5,19 @@ Make the board tell the truth: Create bar + Scrum Master hygiene (WIP, status, l
 ## Intake (max 2 questions; never re-ask)
 
 1. **Depth:** `1` structure only (titles, parents, status, comments, epic roles; no new issues) | `2` (default) + evidenced Stories/Tasks | `3` + cleanup tickets the user named or code requires.
-2. **Sequencing lock:** only when docs/board conflict; one sentence.
+2. **Sequencing lock:** only on a docs/board conflict.
 
 ## Hard rules
 
-- Local backlog docs are inputs; the board wins after the lock.
+- Backlog docs are inputs; the board wins after the lock.
 - **Create bar (depth ≥ 2):** cited code evidence or a named gap on a ticket; else Amend AC / Rehome / On Hold / Research Further.
 - Remove → Hide (On Hold) → Consolidate (rehome/amend) → Automate → Add (create).
-- Done foundation stays Done (never reopen as MVP). Close per `SKILL.md` Status lifecycle.
-- Empty future epics stay parked until evidence or an explicit Create ask.
-- Ticket text: short Context / Outcome / AC.
-- Tracker facts (status names, link types, Ready transitions, epic/parent field) per `SKILL.md` Shared prep. Inspect a working reference card and the link schema before judging link direction.
+- Done foundation stays Done; close per `SKILL.md` Status lifecycle.
+- Empty future epics stay parked until evidence or a Create ask.
+- Ticket text: Context / Outcome / AC.
+- Tracker facts per `SKILL.md` Shared prep; inspect a reference card and the link schema before judging link direction.
 - Create adding user-facing scope → `gate` (or user confirm) first.
+- **One tranche in flight:** nothing else enters Ready or In Progress while its sub-issues are open.
 
 ## Pipeline
 

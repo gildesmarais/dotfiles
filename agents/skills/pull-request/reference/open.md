@@ -8,7 +8,7 @@ First match of `/[A-Z][A-Z0-9]+-\d+/` in `git branch --show-current`; an explici
 
 ## Commit scope
 
-- Session-touched files only, as explicit `git add` paths after `git status --short`. Evidence order: session → stated task → minimal dirty set. Ambiguous → list candidates, ask.
+- Session-touched files only, as explicit `git add` paths after `git status --short`. Evidence order: session → stated task → minimal dirty set. Ambiguous → ask.
 - Never clean, revert, or stash unrelated changes; staged diff must equal the intended files.
 - Cite Assure evidence if available; never block an explicit open.
 
@@ -21,21 +21,22 @@ type(scope): [ABC-123] summary
 type(scope): summary
 ```
 
-Repo conventions also apply. `Resolves: DEBT-<NUMBER>`: [`../../harvest/reference/debt.md`](../../harvest/reference/debt.md).
+`Resolves: DEBT-<NUMBER>`: [`../../harvest/reference/debt.md`](../../harvest/reference/debt.md).
 
 ## PR
 
 - Title/body per [`pr-narrative.md`](pr-narrative.md), from full `base...HEAD`; list only validation run.
 - Base: the repo's default branch, unless the repo declares another.
 - Open needs the **Push gate** (SKILL.md); red → stop, report. On default branch → branch first, unless `AGENTS.md` says direct-to-main: then commit and push to default, no PR.
+- Release-fed default branch (repo says so) → each push or merge is release-grade: user-facing change complete or unreachable.
 - Push with upstream, then `gh pr create --draft --base <default> --title … --body …`. `gh` unavailable → manual step.
 - **CI wait** `--ready` (SKILL.md): green or no CI → ready; red → stays draft, report. Never merge.
 
 ## Ticket sync
 
-PR resolves a ticket → `ticket` **Post-PR sync** without re-asking. Unavailable → report, continue. Own PR owing Delivery Ledger `Rollout` removal → `ticket` `create` Cutover follow-up (same epic); else Residuals. Report ticket ID in Output.
+PR resolves a ticket → `ticket` **Post-PR sync** without re-asking. Unavailable → report. Own PR owing Delivery Ledger `Rollout` removal → `ticket` `create` Cutover follow-up (same epic); else Residuals. Report ticket ID in Output.
 
 ## Output
 
-**Done when** the PR URL is confirmed, CI's result is known, and the ticket is synced or its skip stated. Report: branch, ticket, commit hash + title, validation run, PR URL, CI result, ticket status or skip reason, files left out.
+**Done when** PR URL, CI result, and ticket sync or skip are known. Report: branch, ticket, commit, validation run, PR URL, CI result, ticket status, files left out.
 
