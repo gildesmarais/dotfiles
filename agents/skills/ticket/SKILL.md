@@ -23,7 +23,7 @@ description: >-
 
 ## Shared prep
 
-- **Tracker:** `<project>/.agents/tracker.md` (`kind: jira|github`, status names, link types, epic/parent field, team channel, portfolio link type) wins, else discover (never hardcode); unclear kind → infer, else ask once, never guessing across orgs. Load only the matching adapter ([`reference/jira.md`](reference/jira.md) | [`reference/github.md`](reference/github.md)); it owns every tracker call.
+- **Tracker:** `<project>/.agents/tracker.md` (kind, statuses, link types, parent field, channel, portfolio link) wins, else discover (never hardcode); unclear kind → infer, else ask once. Load only the matching adapter ([`reference/jira.md`](reference/jira.md) | [`reference/github.md`](reference/github.md)); it owns every tracker call.
 - **Fetch:** fields, parent/epic, links, comments, attachments, linked docs in parallel; never ask to restate; mark assumed AC.
 - **Product gate:** non-trivial user-facing scope → `product-owner` `gate`; continue on Build Now only. Multi-slice / UX-mandated AC → `product-owner` `story-slice` → `$dev` `plan`. Skip bug fix/refactor/infra.
 - Observability/security cues, Assure, phase commits, land: `$dev` Shared prep + Handoff via **Handoff load** ([`../CONTEXT.md`](../CONTEXT.md)).
@@ -45,13 +45,13 @@ Fetch ticket + observability evidence, read code; gate → `$dev` `plan` → fre
 
 ### Status lifecycle
 
-List available status changes first; apply if unambiguous, else ask once. Targets: created → **Ready** (or equivalent); started → **In Progress** only if asked or workflow-used; PR opened → **Ready for Review** (else `In Review`/`Code Review`, else ask); Done / Won't Do only as requested; a merge sets Done only via GitHub's closing keyword.
+List available status changes first; apply if unambiguous, else ask once. Targets: created → **Ready** (or equivalent); started → **In Progress** only if asked or workflow-used; PR opened → **Ready for Review** (else `In Review`/`Code Review`, else ask); Done / Won't Do only as requested; a merge sets Done only via GitHub's closing keyword. Direct-to-main: push → **In Review** + sha comment; close only on observed acceptance (app-driving test or owner); commits omit closing keywords.
 
-Before closing as Done/duplicate/superseded (incl. completed epic/idea): comment a redirect naming the canonical target and team channel (Shared prep); close with the matching reason, hidden from grouped views.
+Before closing as Done/duplicate/superseded: comment a redirect naming the canonical target and team channel; close with the matching reason, hidden from grouped views.
 
 ### Post-PR sync
 
-After `pull-request` `open`: sync per Status lifecycle and adapter; comment PR URL + branch if comment tools exist (transition regardless). Report ticket ID, status, PR URL; on failure, list status changes.
+After `pull-request` `open`: sync per Status lifecycle; comment PR URL + branch. Report ticket ID, status, PR URL; failures list status changes.
 
 ## Handoff
 

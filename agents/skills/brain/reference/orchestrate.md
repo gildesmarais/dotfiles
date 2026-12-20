@@ -56,16 +56,16 @@ Hands run `opus`; effort is the cost lever: mechanical (rename, lint, format, co
 Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check before each land.
 
 1. **Bounds:** branch descends from Base, worktree clean, `git diff --name-only <base> <branch>` ⊆ whitelist, `git log <base>..<branch>` only the Hand's commits, no conflict markers.
-2. **Gate:** the Brain runs gate (never Fix) + acceptance; exit 0 observed.
+2. **Gate:** the Brain runs gate (never Fix) + acceptance where fixtures resolve; exit 0 observed with tests run (none ran: rerun).
 3. **Review:** per SKILL.md Handoff, before push at the latest. Readiness No → Reject (PR review: a fix slice from the Findings).
-4. **Land:** PR flow → `git fetch . <slice>:<pr branch>`; after its last slice, push, `pull-request` `open`, CI in background. Direct-to-main → clean tree and HEAD == expected → `git merge --ff-only`; dirty tree or moved HEAD = another writer → interrupt, re-plan overlapping slices, never patch. Non-ff → Update variant, re-verify.
+4. **Land:** PR flow → `git fetch . <slice>:<pr branch>`; after its last slice, push, `pull-request` `open`, CI in background. Direct-to-main → clean tree and HEAD == expected → `git merge --ff-only`; dirty tree or moved HEAD = another writer → interrupt, re-plan, never patch. Non-ff → Update variant, re-verify. Tracker Hand syncs Status per Land.
 5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify; else retry once at high effort from the PR branch's head, `Ruled out` and `Prior attempt` from the diagnosis.
 
 ## Slices and PRs
 
 - **PR shape:** one PR per outcome a reviewer judges in one sitting, no size cap; slices run sequentially, each branched from the PR branch's head. Split only at a risk boundary (migration, public API, auth/secrets) or unrelated outcome; a small fix to an open PR rides on it.
 - **Wave:** ≥3 independent same-shape slices in different PRs → one `Workflow` of parallel Hands, Verify each.
-- **Branch:** PR `<TICKET>-<outcome>`, else `brain/<goal>-<outcome>`; slice `<pr branch>--<slice>`. One `<repo>/.claude/worktrees/<name>` per PR (main checkout assumed busy) via `make worktree`, else `git worktree add <absolute path>`; share package caches, never build output. No stacks: a dependent slice waits for its parent's merge, then branches from the new trunk (`gh stack` only where the repo enabled it).
+- **Branch:** PR `<TICKET>-<outcome>`, else `brain/<goal>-<outcome>`; slice `<pr branch>--<slice>`. One `<repo>/.claude/worktrees/<name>` per PR via `make worktree`, else `git worktree add`; share package caches, never build output. No stacks: a dependent slice branches from trunk after its parent merges (`gh stack` where enabled).
 - **CI:** red → a Hand fixes it, two attempts, else draft with a residual.
 - **Merge:** narrow patch → `pull-request` narrow-patch merge. Else each green + Readiness Yes PR joins the merge batch (`[repo#N](url): <outcome> · risk <low|med|high>`, push-notified; `merge all` / `merge <n>`); `Merge which?` multiSelect only when no Hand is running or startable. Only picked PRs merge (`gh pr merge --squash`).
 - **After merge** (operator merges too, seen at re-plan): `pull-request` After merge, plus delete slice branches; re-plan dependents.
