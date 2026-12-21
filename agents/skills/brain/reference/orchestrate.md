@@ -78,13 +78,13 @@ After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger 
 
 ## Digest
 
-At Project done, ≤12 lines. Open with 2–4 plain sentences on what is better now: before and after, no skill names, IDs, or bold. A line per shipped PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all; accepted ones become slices); residuals with their draft PR; operator corrections from `Decisions` appended to the harvest inbox (distill offered at 3+); `Cost` line and advisor changed/confirmed tally.
+At Project done, ≤12 lines. Open with 2–4 plain sentences on what is better: before and after, no skill names, IDs, or bold. A line per shipped PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all; accepted ones become slices); residuals with their draft PR; operator corrections from `Decisions` appended to the harvest inbox (distill offered at 3+); `Cost` line and advisor changed/confirmed tally.
 
 **Team growth:** a slice needing a recurring procedure no skill owns → `Decisions` line `Role gap: <job>`. A job on a third distinct `Goal:` in `~/.local/state/brain/` or `archive/` → one Digest decision proposing the role (default a branch of an existing skill; a new skill only if it can't be one); accepted → a slice drafts it (`harvest` `distill`). Never unasked.
 
 ## Report up
 
-At Project done, before the Digest: one Hand runs `ticket` `close-out` on every slice's Delivery Ledger; then `claude-tidy --apply` exits 0 in each touched repo (owners: `pull-request` After merge, `$dev`), else its needs-you list goes in the Digest.
+At Project done, before the Digest, unasked: one Hand runs `ticket` `close-out` on every slice's Delivery Ledger; then `claude-tidy --apply` exits 0 in each touched repo (owners: `pull-request` After merge, `$dev`), else its needs-you list goes in the Digest.
 
 ## Brain Ledger
 
