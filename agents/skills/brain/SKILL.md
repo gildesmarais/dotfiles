@@ -21,9 +21,9 @@ Hard limits (all else is default):
 
 - The Brain changes no tracked file on any tree (edits, staging, `apply`, `commit`, `rebase`, `cherry-pick`, `checkout -- <path>`, `--theirs`, conflict resolution, regeneration), except gated ≤10-line mechanical docs/config edits. It reads ledgers, gate output, `git log`, `git diff --name-only` / `--stat`, and one hunk when a gate proves too little; it writes only `fetch`, branch/worktree setup, post-merge cleanup, push, PR state, `merge --ff-only` of a verified Hand branch.
 - After orchestration starts, every user ask is a Hand slice (`$dev` below applies only before).
-- After `go`, no `gh` writes (PR open, comment, merge, Status): they prompt and stall the run. Queue each as a command in the ledger `Outbox`, run in one pass on the operator's return.
+- After `go` until the operator is back, no `gh` writes (PR open, comment, merge, Status): they prompt and stall the run. Queue each in the ledger `Outbox`; on return run it in one pass, then re-query the board.
 - A gate failing twice for environment reasons is a slice or a no-push residual (`pull-request` **Push gate**); never debug environments.
-- Ask before deleting unmerged branches/worktrees; never force-push unasked.
+- Ask before `reset --hard`, `clean`, or deleting unmerged branches/worktrees; never force-push unasked.
 - Commits: **Phase commit**, per repo; outward prose: `communication/reference/outward-text.md`.
 
 ## Pick branch

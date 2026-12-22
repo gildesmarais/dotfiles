@@ -58,7 +58,7 @@ Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check
 1. **Bounds:** branch descends from Base, worktree clean, `git diff --name-only <base> <branch>` ⊆ whitelist, `git log <base>..<branch>` only the Hand's commits, no conflict markers.
 2. **Gate:** the Brain runs gate (never Fix) + acceptance where fixtures resolve; exit 0 observed with tests run (none ran: rerun).
 3. **Review:** per SKILL.md Handoff, before push at the latest. Readiness No → Reject (PR review: a fix slice from the Findings).
-4. **Land:** PR flow → `git fetch . <slice>:<pr branch>`; after its last slice, push, `pull-request` `open`, CI in background. Direct-to-main → clean tree and HEAD == expected → `git merge --ff-only`; dirty tree or moved HEAD = another writer → interrupt, re-plan, never patch. Non-ff → Update variant, re-verify. Each Land queues its Status in `Outbox`.
+4. **Land:** PR flow → `git fetch . <slice>:<pr branch>`; after its last slice, push, `pull-request` `open` (away: `Outbox`), CI in background. Direct-to-main → clean tree and HEAD == expected → `git merge --ff-only`; dirty tree or moved HEAD = another writer → interrupt, re-plan, never patch. Non-ff → Update variant, re-verify. Each Land syncs its Status (away: `Outbox`).
 5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify; else retry once at high effort from the PR branch's head, `Ruled out` and `Prior attempt` from the diagnosis.
 
 ## Slices and PRs
@@ -67,7 +67,7 @@ Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check
 - **Wave:** ≥3 independent same-shape slices in different PRs → one `Workflow` of parallel Hands, Verify each.
 - **Branch:** PR `<TICKET>-<outcome>`, else `brain/<goal>-<outcome>`; slice `<pr branch>--<slice>`. One `<repo>/.claude/worktrees/<name>` per PR via `make worktree`, else `git worktree add`; share package caches, never build output. No stacks: a dependent slice branches from trunk after its parent merges (`gh stack` where enabled).
 - **CI:** red → a Hand fixes it, two attempts, else draft with a residual.
-- **Merge:** narrow patch → `pull-request` narrow-patch merge. Else each green + Readiness Yes PR joins the merge batch (`[repo#N](url): <outcome> · risk <low|med|high>`, push-notified; `merge all` / `merge <n>`); `Merge which?` multiSelect only when no Hand is running or startable. Only picked PRs merge (`gh pr merge --squash`).
+- **Merge:** narrow patch → `pull-request` narrow-patch merge (away: `Outbox`). Else each green + Readiness Yes PR joins the merge batch (`[repo#N](url): <outcome> · risk <low|med|high>`, push-notified; `merge all` / `merge <n>`); `Merge which?` multiSelect only when no Hand is running or startable. Only picked PRs merge (`gh pr merge --squash`).
 - **After merge** (operator merges too, seen at re-plan): `pull-request` After merge, plus delete slice branches; re-plan dependents.
 - **Resume:** `continue` resumes from the ledger, no questions; live PR state wins.
 - **Handoff:** at each re-plan read `~/.local/state/brain/ctx/<cwd, / → _>` (context %); ≥60 → ledger `Handoff: yes`, push-notify, ask the operator to `/clear`, then `/brain`.
@@ -84,7 +84,7 @@ At Project done, ≤12 lines. Open with 2–4 plain sentences on what is better:
 
 ## Report up
 
-At Project done, before the Digest, unasked: one Hand queues `ticket` `close-out` for every slice's Delivery Ledger in `Outbox`; then `claude-tidy --apply` exits 0 in each touched repo (owners: `pull-request` After merge, `$dev`), else its needs-you list goes in the Digest.
+At Project done, before the Digest, unasked: one Hand runs `ticket` `close-out` on every slice's Delivery Ledger (away: its writes and re-query wait in `Outbox`); then `claude-tidy --apply` exits 0 in each touched repo (owners: `pull-request` After merge, `$dev`), else its needs-you list goes in the Digest.
 
 ## Brain Ledger
 
