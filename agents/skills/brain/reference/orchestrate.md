@@ -58,7 +58,7 @@ Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check
 1. **Bounds:** branch descends from Base, worktree clean, `git diff --name-only <base> <branch>` ⊆ whitelist, `git log <base>..<branch>` only the Hand's commits, no conflict markers.
 2. **Gate:** the Brain runs gate (never Fix) + acceptance where fixtures resolve; exit 0 observed with tests run (none ran: rerun).
 3. **Review:** per SKILL.md Handoff, before push at the latest. Readiness No → Reject (PR review: a fix slice from the Findings).
-4. **Land:** PR flow → `git fetch . <slice>:<pr branch>`; after its last slice, push, `pull-request` `open`, CI in background. Direct-to-main → clean tree and HEAD == expected → `git merge --ff-only`; dirty tree or moved HEAD = another writer → interrupt, re-plan, never patch. Non-ff → Update variant, re-verify. Tracker Hand syncs Status per Land.
+4. **Land:** PR flow → `git fetch . <slice>:<pr branch>`; after its last slice, push, `pull-request` `open`, CI in background. Direct-to-main → clean tree and HEAD == expected → `git merge --ff-only`; dirty tree or moved HEAD = another writer → interrupt, re-plan, never patch. Non-ff → Update variant, re-verify. Each Land queues its Status in `Outbox`.
 5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify; else retry once at high effort from the PR branch's head, `Ruled out` and `Prior attempt` from the diagnosis.
 
 ## Slices and PRs
@@ -78,13 +78,13 @@ After each verdict, fold `Discoveries` and `Ruled out` into the Backlog (ledger 
 
 ## Digest
 
-At Project done, ≤12 lines. Open with 2–4 plain sentences on what is better: before and after, no skill names, IDs, or bold. A line per shipped PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all; accepted ones become slices); residuals with their draft PR; operator corrections from `Decisions` appended to the harvest inbox (distill offered at 3+); `Cost` line and advisor changed/confirmed tally.
+At Project done, ≤12 lines. Open with 2–4 plain sentences on what is better: before and after, no skill names, IDs, or bold. A line per shipped PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all; accepted ones become slices); residuals with their draft PR; operator corrections from `Decisions` appended to the harvest inbox (distill offered at 3+); `Outbox` as one runnable block; `Cost` line and advisor changed/confirmed tally.
 
 **Team growth:** a slice needing a recurring procedure no skill owns → `Decisions` line `Role gap: <job>`. A job on a third distinct `Goal:` in `~/.local/state/brain/` or `archive/` → one Digest decision proposing the role (default a branch of an existing skill; a new skill only if it can't be one); accepted → a slice drafts it (`harvest` `distill`). Never unasked.
 
 ## Report up
 
-At Project done, before the Digest, unasked: one Hand runs `ticket` `close-out` on every slice's Delivery Ledger; then `claude-tidy --apply` exits 0 in each touched repo (owners: `pull-request` After merge, `$dev`), else its needs-you list goes in the Digest.
+At Project done, before the Digest, unasked: one Hand queues `ticket` `close-out` for every slice's Delivery Ledger in `Outbox`; then `claude-tidy --apply` exits 0 in each touched repo (owners: `pull-request` After merge, `$dev`), else its needs-you list goes in the Digest.
 
 ## Brain Ledger
 
@@ -95,6 +95,6 @@ Goal: <one line> · Contract: <as in Align>
 Repos: <root> · <target branch> · <expected HEAD> · <gate>
 | Slice | Repo | Status | PR | Head SHA | CI | Residual |
 Backlog: <ordered slices; last re-plan reason>
-Decisions: <date: decision, why> · Pending: <defaulted choices for the digest>
+Decisions: <date: decision, why> · Pending: <defaulted choices for the digest> · Outbox: <queued gh commands>
 Cost: Hands <n per tier/effort> · reviews <n> · rejects <n> · retries <n> · Advisor: <date: topic, changed | confirmed>
 ```
