@@ -1,7 +1,7 @@
 # Entry points for this machine's dotfiles. rcup's hooks/post-up converges mise.
 SKILL := ./scripts/skill
 
-.PHONY: up install check
+.PHONY: up install check wallpaper
 
 # Sync an installed machine: pull, relink, check the skill store.
 up:
@@ -27,3 +27,7 @@ check:
 			*) continue;; \
 		esac; n=$$((n+1)); \
 	done; echo "checked $$n scripts"; exit $$rc
+
+# Render the pixel-exact wallpapers for the live displays and set them.
+wallpaper:
+	./scripts/wallpaper --apply

@@ -1,0 +1,143 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# wallpaper
+#
+# Renders one pixel-exact cross wallpaper per live display mode (black, with
+# 2pt #ff8800 lines) and optionally sets each display's wallpaper to its file.
+# Files land in wallpapers/macos-<major>/<W>x<H>.png; the macOS major is part
+# of the path because the menu bar height changes between releases.
+#
+# Measured live with NSScreen: points size, backing scale, and the top inset
+# (frame.maxY - visibleFrame.maxY, or safeAreaInsets.top if larger). The
+# built-in display also gets its native-panel 2x mode (a fixed entry,
+# 1280x832pt = 2560x1664px, because the API can't name the panel's native
+# mode) so switching back to Default has an exact file.
+#
+# Geometry, in pixels (scale = backing factor, t = 2 * scale, T = inset * scale):
+#   vertical line:   full height, x0 = floor((W - t) / 2)
+#   horizontal line: full width,  y0 = T + floor((H - T - t) / 2)
+# Floor puts an odd remainder one pixel toward the top/left. No anti-aliasing.
+# Output is byte-identical across runs (no timestamps), tagged sRGB.
+#
+# Never touches: display modes, other wallpaper settings.
+# Default renders only (writes inside this repo); --apply also sets wallpapers.
+#
+# Usage: wallpaper [--render-only | --apply] [-h]
+
+require 'fileutils'
+require 'open3'
+require 'tmpdir'
+require 'zlib'
+
+ACCENT = '#ff8800' # owner: scripts/neon-ember-palette
+BACKGROUND = '#000000'
+LINE_PT = 2
+BUILTIN_NATIVE = { w_pt: 1280, h_pt: 832, scale: 2 }.freeze # panel-native Default mode
+ROOT = File.expand_path('..', __dir__)
+
+def usage = warn('Usage: wallpaper [--render-only | --apply] [-h]')
+
+def die(msg)
+  warn "Error: #{msg}"
+  exit 1
+end
+
+SWIFT = <<~'SWIFT'
+  import AppKit
+  let a = Array(CommandLine.arguments.dropFirst())
+  func did(_ s: NSScreen) -> UInt32 { (s.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as! NSNumber).uint32Value }
+  if a.first == "apply" {
+    for p in a.dropFirst() {
+      let kv = p.split(separator: "=", maxSplits: 1).map(String.init)
+      guard let s = NSScreen.screens.first(where: { did($0) == UInt32(kv[0]) }) else { continue }
+      try NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: kv[1]), for: s, options: [:])
+    }
+  } else {
+    for s in NSScreen.screens {
+      let top = max(s.frame.maxY - s.visibleFrame.maxY, s.safeAreaInsets.top)
+      print([String(did(s)), s.localizedName, String(Int(s.frame.width)), String(Int(s.frame.height)),
+             String(Int(s.backingScaleFactor)), String(Int(top)), CGDisplayIsBuiltin(did(s)) != 0 ? "1" : "0"].joined(separator: "\t"))
+    }
+  }
+SWIFT
+
+def swift(*args)
+  Dir.mktmpdir do |dir|
+    src = File.join(dir, 'wallpaper.swift')
+    File.write(src, SWIFT)
+    out, err, st = Open3.capture3('swift', src, *args)
+    die("swift failed: #{err}") unless st.success?
+    out
+  end
+end
+
+def modes
+  swift.lines.flat_map do |line|
+    id, name, w, h, scale, top, builtin = line.chomp.split("\t")
+    cur = { id: id, name: name, w_pt: w.to_i, h_pt: h.to_i, scale: scale.to_i, top: top.to_i }
+    next [cur] unless builtin == '1'
+
+    nat = BUILTIN_NATIVE.merge(id: id, name: name, top: top.to_i)
+    [cur, nat].uniq { _1.values_at(:w_pt, :h_pt, :scale) }
+  end
+end
+
+def dims(mode) = [mode[:w_pt] * mode[:scale], mode[:h_pt] * mode[:scale]]
+
+def render(mode, path)
+  w, h = dims(mode)
+  t = LINE_PT * mode[:scale]
+  top_px = mode[:top] * mode[:scale]
+  x0 = (w - t) / 2
+  y0 = top_px + ((h - top_px - t) / 2)
+  FileUtils.mkdir_p(File.dirname(path))
+  ok = system('magick', '-size', "#{w}x#{h}", "xc:#{BACKGROUND}", '+antialias', '-fill', ACCENT,
+              '-draw', "rectangle #{x0},0 #{x0 + t - 1},#{h - 1}",
+              '-draw', "rectangle 0,#{y0} #{w - 1},#{y0 + t - 1}",
+              '-colorspace', 'sRGB', '-depth', '8',
+              '-define', 'png:color-type=2',
+              '-define', 'png:exclude-chunk=bKGD,cHRM,eXIf,gAMA,iCCP,iTXt,oFFs,pHYs,sPLT,tEXt,tIME,zTXt,date,time',
+              "PNG:#{path}")
+  die("magick failed for #{path}") unless ok
+
+  tag_srgb(path)
+end
+
+# ImageMagick writes no sRGB chunk here, so insert one (perceptual intent)
+# right after IHDR: 8-byte signature + 25-byte IHDR chunk.
+def tag_srgb(path)
+  png = File.binread(path)
+  chunk = [1, 'sRGB', 0].pack('Na4C') + [Zlib.crc32("sRGB\x00")].pack('N')
+  File.binwrite(path, png[0, 33] + chunk + png[33..])
+end
+
+apply = false
+until ARGV.empty?
+  case ARGV.shift
+  when '--render-only' then apply = false
+  when '--apply' then apply = true
+  when '-h', '--help' then usage; exit 0
+  else usage; exit 1
+  end
+end
+
+die('magick not installed (brew install imagemagick).') unless system('command -v magick >/dev/null')
+die('swift not available (xcode-select --install).') unless system('command -v swift >/dev/null')
+
+major = `sw_vers -productVersion`.strip.split('.').first
+dir = File.join(ROOT, 'wallpapers', "macos-#{major}")
+all = modes
+all.each do |m|
+  w, h = dims(m)
+  path = File.join(dir, "#{w}x#{h}.png")
+  render(m, path)
+  puts "#{m[:name]} #{m[:w_pt]}x#{m[:h_pt]}pt @#{m[:scale]}x top #{m[:top]}pt -> #{path.delete_prefix("#{ROOT}/")}"
+end
+
+if apply
+  # One file per display: its current mode (first entry per display id).
+  pairs = all.uniq { _1[:id] }.map { |m| "#{m[:id]}=#{File.join(dir, dims(m).join('x'))}.png" }
+  swift('apply', *pairs)
+  puts "applied #{pairs.size} display(s)"
+end
