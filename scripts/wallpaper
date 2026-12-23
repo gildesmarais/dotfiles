@@ -99,9 +99,20 @@ SWIFT = <<~'SWIFT'
     }
     let opts: [NSWorkspace.DesktopImageOptionKey: Any] = [
       .imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue, .allowClipping: true]
+    let target = URL(fileURLWithPath: kv[1])
+    var swapped = ""
     do {
-      try NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: kv[1]), for: s, options: opts)
-      print("applied \(n) \(kv[1])"); fflush(stdout)
+      // macOS ignores a same-URL set and keeps its cached render, so move off the path first.
+      if let cur = NSWorkspace.shared.desktopImageURL(for: s), cur.resolvingSymlinksInPath() == target.resolvingSymlinksInPath() {
+        let alt = ["/System/Library/CoreServices/DefaultDesktop.heic", "/System/Library/CoreServices/DefaultDesktop.png"]
+          .first { FileManager.default.fileExists(atPath: $0) }
+        if let alt = alt {
+          try NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: alt), for: s, options: opts)
+          swapped = " (refreshed via \((alt as NSString).lastPathComponent))"
+        }
+      }
+      try NSWorkspace.shared.setDesktopImageURL(target, for: s, options: opts)
+      print("applied \(n) \(kv[1])\(swapped)"); fflush(stdout)
     } catch {
       FileHandle.standardError.write(Data("set failed for \(n): \(error)\n".utf8)); failed = true
     }
