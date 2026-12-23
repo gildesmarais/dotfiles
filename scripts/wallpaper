@@ -29,7 +29,9 @@
 # Refuses to overwrite a file that would change (a different top inset, e.g.
 # an auto-hidden menu bar) unless --force, and exits non-zero when two modes
 # of one size disagree on the top inset. Never touches display modes. --apply
-# sets the wallpaper of the current Space only (no scaling, no clipping).
+# sets the wallpaper of the current Space only (fill-screen scaling: the image has the screen's
+# exact aspect ratio, so fill maps it 1:1 onto backing pixels whatever dpi the
+# PNG, which has no pHYs chunk, is read as).
 # Default renders only (writes inside this repo).
 #
 # Test hook: WALLPAPER_MEASURE_FILE=<tsv> replaces the live measurement
@@ -54,7 +56,10 @@ C_WARN = "\e[1;33m"
 
 def usage = $stderr.puts('Usage: wallpaper [--render-only | --apply] [--force] [-h]')
 
+SWIFT_STATE = { pid: nil, dir: nil, err: +'' }
+
 def die(msg)
+  $stderr.puts SWIFT_STATE[:err] unless SWIFT_STATE[:err].empty?
   $stderr.puts "Error: #{msg}"
   exit 1
 end
@@ -86,7 +91,7 @@ SWIFT = <<~'SWIFT'
       FileHandle.standardError.write(Data("no screen for: \(line)\n".utf8)); failed = true; continue
     }
     let opts: [NSWorkspace.DesktopImageOptionKey: Any] = [
-      .imageScaling: NSImageScaling.scaleNone.rawValue, .allowClipping: false]
+      .imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue, .allowClipping: true]
     do {
       try NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: kv[1]), for: s, options: opts)
       print("applied \(n) \(kv[1])"); fflush(stdout)
@@ -137,7 +142,8 @@ def parse(lines)
 end
 
 def line_y0(path, h)
-  rows = `magick #{path} -crop 1x#{h}+5+0 txt:-`.lines
+  out, = Open3.capture2('magick', path, '-crop', "1x#{h}+5+0", 'txt:-')
+  rows = out.lines
   idx = rows.index { _1.include?('#FF8800') }
   idx && (idx - 1) # txt: has a header line
 end
@@ -185,25 +191,36 @@ die('magick not installed (brew install imagemagick).') unless system('command -
 stub = ENV['WALLPAPER_MEASURE_FILE']
 die('--apply cannot combine with WALLPAPER_MEASURE_FILE') if stub && apply
 
+at_exit do
+  Process.kill('KILL', SWIFT_STATE[:pid]) if SWIFT_STATE[:pid]
+  Process.wait(SWIFT_STATE[:pid]) if SWIFT_STATE[:pid]
+rescue SystemCallError
+  nil
+ensure
+  FileUtils.rm_rf(SWIFT_STATE[:dir]) if SWIFT_STATE[:dir]
+end
+
 modes = []
 swift_io = nil
 if stub
   modes = parse(File.readlines(stub, chomp: true))
 else
   die('swift toolchain not found (xcode-select --install).') unless system('xcrun --find swift >/dev/null 2>&1')
-  cache = Dir.mktmpdir('wallpaper-swift')
+  cache = SWIFT_STATE[:dir] = Dir.mktmpdir('wallpaper-swift')
   src = File.join(cache, 'wallpaper.swift')
   File.write(src, SWIFT)
   swift_io = Open3.popen3('swift', '-module-cache-path', File.join(cache, 'modules'), src)
   inn, out, err, thr = swift_io
-  errs = Thread.new { err.read }
+  SWIFT_STATE[:pid] = thr.pid
+  Thread.new { err.each_line { SWIFT_STATE[:err] << _1 } }
   rows = []
   while (l = out.gets) && l.chomp != 'END'
     rows << l.chomp
   end
   if l.nil?
     thr.join
-    die("swift failed: #{errs.value}")
+    sleep 0.1
+    die('swift failed')
   end
   modes = parse(rows)
 end
@@ -249,7 +266,8 @@ if swift_io
   inn.close
   applied = out.each_line.select { _1.start_with?('applied ') }
   status = thr.value
-  die('swift apply failed (see above)') unless status.success?
+  sleep 0.1 # let the stderr reader drain
+  die('swift apply failed') unless status.success?
   puts "#{C_SUCCESS}#{applied.join.gsub(ROOT + '/', '')}#{C_RESET}" if apply
   die("applied #{applied.size} of #{modes.count { _1.note == 'live' }} displays") if apply && applied.size != modes.count { _1.note == 'live' }
 end

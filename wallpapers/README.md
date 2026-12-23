@@ -41,8 +41,9 @@ no top inset to scale, the current one is kept.
   an auto-hidden menu bar) is refused with the old and new line position;
   `--force` overwrites.
 - Two modes of one size with different top insets abort the run.
-- `--apply` sets the wallpaper of the current Space only, unscaled and
-  unclipped, and fails if any display is unmatched or a set fails.
+- `--apply` sets the wallpaper of the current Space only, with the Fill
+  Screen setting (the image has the screen's exact aspect ratio, so fill maps
+  it 1:1 onto backing pixels whatever dpi the PNG is read as), and fails if any display is unmatched or a set fails.
 
 ## Scaled-mode caveat
 
