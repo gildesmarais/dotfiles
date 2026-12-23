@@ -4,7 +4,7 @@
 # wallpaper
 #
 # Renders one pixel-exact cross wallpaper per live display mode (black, with
-# 2pt #ff8800 lines) and optionally sets each display's wallpaper to its file.
+# 2pt #ff8800 lines over a faint dot grid) and optionally sets each display's wallpaper to its file.
 # Files land in wallpapers/macos-<major>/<W>x<H>.png; the macOS major is part
 # of the path because the menu bar height can change between releases.
 #
@@ -24,6 +24,9 @@
 #   vertical line:   full height, x0 = floor((W - t) / 2)
 #   horizontal line: full width,  y0 = T + floor((H - T - t) / 2)
 # Floor puts an odd remainder one pixel toward the top/left. No anti-aliasing.
+# Dot grid: a 1pt x 1pt dot (scale x scale px) in DOT at every 32pt crossing,
+# anchored to the cross (x0 + k*32pt, y0 + k*32pt, k any integer) and covering
+# the whole frame, under the cross. Built as a tile, so dots stay exact.
 # Output is byte-identical across runs (no timestamps), tagged sRGB.
 #
 # Refuses to overwrite a file that would change (a different top inset, e.g.
@@ -47,7 +50,11 @@ require 'zlib'
 
 ACCENT = '#ff8800' # owner: scripts/neon-ember-palette
 BACKGROUND = '#000000'
+# Dot grid colour: OKLCH at the accent hue (56.5 degrees), chroma 0.02, lightness
+# chosen for a 1.40:1 WCAG contrast ratio against BACKGROUND.
+DOT = '#2f251d'
 LINE_PT = 2
+GRID_PT = 32
 ROOT = File.expand_path('..', __dir__)
 C_RESET = "\e[0m"
 C_INFO = "\e[1;34m"
@@ -152,7 +159,13 @@ def render(mode, path)
   t = LINE_PT * mode.scale
   x0 = (mode.w - t) / 2
   y0 = mode.top + ((mode.h - mode.top - t) / 2)
-  ok = system('magick', '-size', "#{mode.w}x#{mode.h}", "xc:#{BACKGROUND}", '+antialias', '-fill', ACCENT,
+  step = GRID_PT * mode.scale
+  # Tile with one dot at its origin; the crop offset moves a dot onto (x0, y0).
+  tile = ['(', '-size', "#{step}x#{step}", "xc:#{BACKGROUND}", '+antialias', '-fill', DOT,
+          '-draw', "rectangle 0,0 #{mode.scale - 1},#{mode.scale - 1}", '-write', 'mpr:dots', '+delete', ')']
+  ok = system('magick', *tile, '-size', "#{mode.w + step}x#{mode.h + step}", 'tile:mpr:dots',
+              '-crop', "#{mode.w}x#{mode.h}+#{(step - (x0 % step)) % step}+#{(step - (y0 % step)) % step}", '+repage',
+              '+antialias', '-fill', ACCENT,
               '-draw', "rectangle #{x0},0 #{x0 + t - 1},#{mode.h - 1}",
               '-draw', "rectangle 0,#{y0} #{mode.w - 1},#{y0 + t - 1}",
               '-colorspace', 'sRGB', '-depth', '8', '-define', 'png:color-type=2',

@@ -24,7 +24,13 @@ the top inset (menu bar or notch, `frame.maxY - visibleFrame.maxY`). Pixels:
 - Horizontal line: full width, centered in the usable area below the menu bar,
   `y0 = T + floor((H - T - t) / 2)`.
 - Floor moves an odd remainder one pixel toward the top/left.
-- Integer rectangles, no anti-aliasing: exactly two colors, black and `#ff8800`.
+- Dot grid: one dot of `scale x scale` pixels (1pt) at every 32pt crossing,
+  anchored to the cross (`x0 + k * 32pt`, `y0 + k * 32pt`, any integer `k`) and
+  covering the whole frame; the cross is drawn on top, so no dot sits inside it.
+- Dot color `#2f251d`: OKLCH at the accent hue (56.5 degrees), chroma 0.02,
+  1.40:1 contrast against black, so the dots are the only texture and stay quiet.
+- Integer rectangles, no anti-aliasing: exactly three colors, black, `#2f251d`,
+  and `#ff8800`.
 - sRGB tagged, no timestamps; reruns are byte-identical.
 
 The built-in display also gets its native-panel mode (the mode macOS flags
