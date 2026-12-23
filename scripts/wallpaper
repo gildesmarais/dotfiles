@@ -6,24 +6,37 @@
 # Renders one pixel-exact cross wallpaper per live display mode (black, with
 # 2pt #ff8800 lines) and optionally sets each display's wallpaper to its file.
 # Files land in wallpapers/macos-<major>/<W>x<H>.png; the macOS major is part
-# of the path because the menu bar height changes between releases.
+# of the path because the menu bar height can change between releases.
 #
-# Measured live with NSScreen: points size, backing scale, and the top inset
-# (frame.maxY - visibleFrame.maxY, or safeAreaInsets.top if larger). The
-# built-in display also gets its native-panel 2x mode (a fixed entry,
-# 1280x832pt = 2560x1664px, because the API can't name the panel's native
-# mode) so switching back to Default has an exact file.
+# Measured live with NSScreen in one swift run: points size, backing scale, and
+# the top inset (frame.maxY - visibleFrame.maxY, or safeAreaInsets.top if
+# larger). Sizes are rounded to whole points and must give whole pixels.
 #
-# Geometry, in pixels (scale = backing factor, t = 2 * scale, T = inset * scale):
+# The built-in display also gets its native-panel 2x mode (the mode flagged
+# native in CGDisplayCopyAllDisplayModes), but only when it differs from the
+# current mode, so switching to it has an exact file. Its top inset is a
+# prediction: the current top in backing pixels scaled by (native backing
+# width / current backing width), converted to points, rounded up. With no
+# top inset (no notch or menu bar) the current top is kept. A live run in
+# that mode re-renders the file with the measured top.
+#
+# Geometry, in pixels (scale = backing factor, t = 2 * scale, T = top * scale):
 #   vertical line:   full height, x0 = floor((W - t) / 2)
 #   horizontal line: full width,  y0 = T + floor((H - T - t) / 2)
 # Floor puts an odd remainder one pixel toward the top/left. No anti-aliasing.
 # Output is byte-identical across runs (no timestamps), tagged sRGB.
 #
-# Never touches: display modes, other wallpaper settings.
-# Default renders only (writes inside this repo); --apply also sets wallpapers.
+# Refuses to overwrite a file that would change (a different top inset, e.g.
+# an auto-hidden menu bar) unless --force, and exits non-zero when two modes
+# of one size disagree on the top inset. Never touches display modes. --apply
+# sets the wallpaper of the current Space only (no scaling, no clipping).
+# Default renders only (writes inside this repo).
 #
-# Usage: wallpaper [--render-only | --apply] [-h]
+# Test hook: WALLPAPER_MEASURE_FILE=<tsv> replaces the live measurement
+# (render only): id, name, w_pt, h_pt, scale, top_pt, builtin(0/1), then for a
+# built-in the native mode: w_pt, h_pt, pixel w, pixel h.
+#
+# Usage: wallpaper [--render-only | --apply] [--force] [-h]
 
 require 'fileutils'
 require 'open3'
@@ -33,71 +46,111 @@ require 'zlib'
 ACCENT = '#ff8800' # owner: scripts/neon-ember-palette
 BACKGROUND = '#000000'
 LINE_PT = 2
-BUILTIN_NATIVE = { w_pt: 1280, h_pt: 832, scale: 2 }.freeze # panel-native Default mode
 ROOT = File.expand_path('..', __dir__)
+C_RESET = "\e[0m"
+C_INFO = "\e[1;34m"
+C_SUCCESS = "\e[1;32m"
+C_WARN = "\e[1;33m"
 
-def usage = warn('Usage: wallpaper [--render-only | --apply] [-h]')
+def usage = $stderr.puts('Usage: wallpaper [--render-only | --apply] [--force] [-h]')
 
 def die(msg)
-  warn "Error: #{msg}"
+  $stderr.puts "Error: #{msg}"
   exit 1
 end
 
 SWIFT = <<~'SWIFT'
   import AppKit
-  let a = Array(CommandLine.arguments.dropFirst())
   func did(_ s: NSScreen) -> UInt32 { (s.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as! NSNumber).uint32Value }
-  if a.first == "apply" {
-    for p in a.dropFirst() {
-      let kv = p.split(separator: "=", maxSplits: 1).map(String.init)
-      guard let s = NSScreen.screens.first(where: { did($0) == UInt32(kv[0]) }) else { continue }
-      try NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: kv[1]), for: s, options: [:])
+  func pt(_ v: CGFloat) -> String { String(Int(v.rounded())) }
+  for s in NSScreen.screens {
+    let id = did(s)
+    let top = max(s.frame.maxY - s.visibleFrame.maxY, s.safeAreaInsets.top)
+    var f = [String(id), s.localizedName, pt(s.frame.width), pt(s.frame.height), String(Double(s.backingScaleFactor)), pt(top)]
+    if CGDisplayIsBuiltin(id) != 0 {
+      f.append("1")
+      let opts = [kCGDisplayShowDuplicateLowResolutionModes as String: true] as CFDictionary
+      let modes = (CGDisplayCopyAllDisplayModes(id, opts) as? [CGDisplayMode]) ?? []
+      if let n = modes.first(where: { $0.ioFlags & 0x02000000 != 0 && $0.pixelWidth > $0.width }) {
+        f += [String(n.width), String(n.height), String(n.pixelWidth), String(n.pixelHeight)]
+      }
+    } else { f.append("0") }
+    print(f.joined(separator: "\t"))
+  }
+  print("END")
+  fflush(stdout)
+  var failed = false
+  while let line = readLine() {
+    let kv = line.split(separator: "\t", maxSplits: 1).map(String.init)
+    guard kv.count == 2, let n = UInt32(kv[0]), let s = NSScreen.screens.first(where: { did($0) == n }) else {
+      FileHandle.standardError.write(Data("no screen for: \(line)\n".utf8)); failed = true; continue
     }
-  } else {
-    for s in NSScreen.screens {
-      let top = max(s.frame.maxY - s.visibleFrame.maxY, s.safeAreaInsets.top)
-      print([String(did(s)), s.localizedName, String(Int(s.frame.width)), String(Int(s.frame.height)),
-             String(Int(s.backingScaleFactor)), String(Int(top)), CGDisplayIsBuiltin(did(s)) != 0 ? "1" : "0"].joined(separator: "\t"))
+    let opts: [NSWorkspace.DesktopImageOptionKey: Any] = [
+      .imageScaling: NSImageScaling.scaleNone.rawValue, .allowClipping: false]
+    do {
+      try NSWorkspace.shared.setDesktopImageURL(URL(fileURLWithPath: kv[1]), for: s, options: opts)
+      print("applied \(n) \(kv[1])"); fflush(stdout)
+    } catch {
+      FileHandle.standardError.write(Data("set failed for \(n): \(error)\n".utf8)); failed = true
     }
   }
+  exit(failed ? 1 : 0)
 SWIFT
 
-def swift(*args)
-  Dir.mktmpdir do |dir|
-    src = File.join(dir, 'wallpaper.swift')
-    File.write(src, SWIFT)
-    out, err, st = Open3.capture3('swift', src, *args)
-    die("swift failed: #{err}") unless st.success?
-    out
+def whole(value, what)
+  r = Rational(value)
+  die("#{what} is #{value}, not a whole number of pixels") unless r.denominator == 1
+  r.to_i
+end
+
+# One mode to render: pixel size, scale, and top inset in pixels.
+Mode = Struct.new(:id, :name, :w, :h, :scale, :top, :note, keyword_init: true)
+
+def current_mode(f)
+  scale = Rational(f[4])
+  Mode.new(id: f[0], name: f[1], w: whole(Rational(f[2]) * scale, "#{f[1]} width"),
+           h: whole(Rational(f[3]) * scale, "#{f[1]} height"), scale: whole(scale, "#{f[1]} scale"),
+           top: whole(Rational(f[5]) * scale, "#{f[1]} top inset"), note: 'live')
+end
+
+def native_mode(cur, f)
+  nw, nh, npw, nph = f[7..10].map { Rational(_1) }
+  scale = whole(npw / nw, "#{cur.name} native scale")
+  return nil if [npw, nph, scale] == [cur.w, cur.h, cur.scale]
+
+  if cur.top.zero?
+    top = 0
+    note = 'native, no top inset to scale: kept current'
+  else
+    top = (Rational(cur.top) * npw / cur.w / scale).ceil * scale
+    note = 'native, top predicted'
+  end
+  Mode.new(id: cur.id, name: cur.name, w: npw.to_i, h: nph.to_i, scale: scale, top: top, note: note)
+end
+
+def parse(lines)
+  lines.map { _1.split("\t") }.flat_map do |f|
+    cur = current_mode(f)
+    nat = f[6] == '1' && f.size >= 11 ? native_mode(cur, f) : nil
+    [cur, nat].compact
   end
 end
 
-def modes
-  swift.lines.flat_map do |line|
-    id, name, w, h, scale, top, builtin = line.chomp.split("\t")
-    cur = { id: id, name: name, w_pt: w.to_i, h_pt: h.to_i, scale: scale.to_i, top: top.to_i }
-    next [cur] unless builtin == '1'
-
-    nat = BUILTIN_NATIVE.merge(id: id, name: name, top: top.to_i)
-    [cur, nat].uniq { _1.values_at(:w_pt, :h_pt, :scale) }
-  end
+def line_y0(path, h)
+  rows = `magick #{path} -crop 1x#{h}+5+0 txt:-`.lines
+  idx = rows.index { _1.include?('#FF8800') }
+  idx && (idx - 1) # txt: has a header line
 end
-
-def dims(mode) = [mode[:w_pt] * mode[:scale], mode[:h_pt] * mode[:scale]]
 
 def render(mode, path)
-  w, h = dims(mode)
-  t = LINE_PT * mode[:scale]
-  top_px = mode[:top] * mode[:scale]
-  x0 = (w - t) / 2
-  y0 = top_px + ((h - top_px - t) / 2)
-  FileUtils.mkdir_p(File.dirname(path))
-  ok = system('magick', '-size', "#{w}x#{h}", "xc:#{BACKGROUND}", '+antialias', '-fill', ACCENT,
-              '-draw', "rectangle #{x0},0 #{x0 + t - 1},#{h - 1}",
-              '-draw', "rectangle 0,#{y0} #{w - 1},#{y0 + t - 1}",
-              '-colorspace', 'sRGB', '-depth', '8',
-              '-define', 'png:color-type=2',
-              '-define', 'png:exclude-chunk=bKGD,cHRM,eXIf,gAMA,iCCP,iTXt,oFFs,pHYs,sPLT,tEXt,tIME,zTXt,date,time',
+  t = LINE_PT * mode.scale
+  x0 = (mode.w - t) / 2
+  y0 = mode.top + ((mode.h - mode.top - t) / 2)
+  ok = system('magick', '-size', "#{mode.w}x#{mode.h}", "xc:#{BACKGROUND}", '+antialias', '-fill', ACCENT,
+              '-draw', "rectangle #{x0},0 #{x0 + t - 1},#{mode.h - 1}",
+              '-draw', "rectangle 0,#{y0} #{mode.w - 1},#{y0 + t - 1}",
+              '-colorspace', 'sRGB', '-depth', '8', '-define', 'png:color-type=2',
+              '-define', 'png:exclude-chunk=bKGD,cHRM,eXIf,gAMA,iCCP,iTXt,oFFs,pHYs,sPLT,sRGB,tEXt,tIME,zTXt,date,time',
               "PNG:#{path}")
   die("magick failed for #{path}") unless ok
 
@@ -105,39 +158,98 @@ def render(mode, path)
 end
 
 # ImageMagick writes no sRGB chunk here, so insert one (perceptual intent)
-# right after IHDR: 8-byte signature + 25-byte IHDR chunk.
+# right after IHDR (8-byte signature + 25-byte IHDR chunk), unless present.
 def tag_srgb(path)
   png = File.binread(path)
+  return if png[37, 4] == 'sRGB'
+
   chunk = [1, 'sRGB', 0].pack('Na4C') + [Zlib.crc32("sRGB\x00")].pack('N')
   File.binwrite(path, png[0, 33] + chunk + png[33..])
 end
 
+def describe(m) = "#{m.name} #{m.w}x#{m.h}px @#{m.scale}x top #{Rational(m.top, m.scale).to_f}pt (#{m.note})"
+
 apply = false
-until ARGV.empty?
+force = false
+while ARGV.any?
   case ARGV.shift
   when '--render-only' then apply = false
   when '--apply' then apply = true
+  when '--force' then force = true
   when '-h', '--help' then usage; exit 0
   else usage; exit 1
   end
 end
 
 die('magick not installed (brew install imagemagick).') unless system('command -v magick >/dev/null')
-die('swift not available (xcode-select --install).') unless system('command -v swift >/dev/null')
+stub = ENV['WALLPAPER_MEASURE_FILE']
+die('--apply cannot combine with WALLPAPER_MEASURE_FILE') if stub && apply
+
+modes = []
+swift_io = nil
+if stub
+  modes = parse(File.readlines(stub, chomp: true))
+else
+  die('swift toolchain not found (xcode-select --install).') unless system('xcrun --find swift >/dev/null 2>&1')
+  cache = Dir.mktmpdir('wallpaper-swift')
+  src = File.join(cache, 'wallpaper.swift')
+  File.write(src, SWIFT)
+  swift_io = Open3.popen3('swift', '-module-cache-path', File.join(cache, 'modules'), src)
+  inn, out, err, thr = swift_io
+  errs = Thread.new { err.read }
+  rows = []
+  while (l = out.gets) && l.chomp != 'END'
+    rows << l.chomp
+  end
+  if l.nil?
+    thr.join
+    die("swift failed: #{errs.value}")
+  end
+  modes = parse(rows)
+end
+
+# Same size, different top: ambiguous, refuse.
+modes.group_by { [_1.w, _1.h] }.each do |(w, h), group|
+  next if group.map(&:top).uniq.size == 1
+
+  die("#{w}x#{h} requested with different top insets: #{group.map { "#{_1.name} #{_1.top}px" }.join(', ')}")
+end
 
 major = `sw_vers -productVersion`.strip.split('.').first
 dir = File.join(ROOT, 'wallpapers', "macos-#{major}")
-all = modes
-all.each do |m|
-  w, h = dims(m)
-  path = File.join(dir, "#{w}x#{h}.png")
-  render(m, path)
-  puts "#{m[:name]} #{m[:w_pt]}x#{m[:h_pt]}pt @#{m[:scale]}x top #{m[:top]}pt -> #{path.delete_prefix("#{ROOT}/")}"
+FileUtils.mkdir_p(dir)
+staged = {}
+refused = []
+Dir.mktmpdir('wallpaper-render') do |tmp|
+  modes.uniq { [_1.w, _1.h] }.each do |m|
+    final = File.join(dir, "#{m.w}x#{m.h}.png")
+    new = File.join(tmp, "#{m.w}x#{m.h}.png")
+    render(m, new)
+    if File.exist?(final) && !FileUtils.compare_file(final, new)
+      old_y0 = line_y0(final, m.h)
+      old_top = old_y0 && ((2 * old_y0) - m.h + (LINE_PT * m.scale))
+      msg = "#{final.delete_prefix("#{ROOT}/")}: existing horizontal line y0=#{old_y0} (implied top ~#{old_top}px), " \
+            "new top #{m.top}px"
+      force ? $stderr.puts("#{C_WARN}overwriting #{msg}#{C_RESET}") : refused << msg
+    end
+    staged[final] = new
+    puts "#{C_INFO}#{describe(m)}#{C_RESET} -> #{final.delete_prefix("#{ROOT}/")}"
+  end
+  die("would change existing files (rerun with --force):\n  #{refused.join("\n  ")}") unless refused.empty?
+
+  staged.each { |final, new| FileUtils.cp(new, final) }
 end
 
-if apply
-  # One file per display: its current mode (first entry per display id).
-  pairs = all.uniq { _1[:id] }.map { |m| "#{m[:id]}=#{File.join(dir, dims(m).join('x'))}.png" }
-  swift('apply', *pairs)
-  puts "applied #{pairs.size} display(s)"
+if swift_io
+  inn, out, _err, thr = swift_io
+  if apply
+    # One file per display: its current ("live") mode.
+    modes.select { _1.note == 'live' }.each { |m| inn.puts "#{m.id}\t#{File.join(dir, "#{m.w}x#{m.h}.png")}" }
+  end
+  inn.close
+  applied = out.each_line.select { _1.start_with?('applied ') }
+  status = thr.value
+  die('swift apply failed (see above)') unless status.success?
+  puts "#{C_SUCCESS}#{applied.join.gsub(ROOT + '/', '')}#{C_RESET}" if apply
+  die("applied #{applied.size} of #{modes.count { _1.note == 'live' }} displays") if apply && applied.size != modes.count { _1.note == 'live' }
 end

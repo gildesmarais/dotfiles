@@ -40,6 +40,7 @@ aws-vault = "latest"
 | Script                           | What it does                                                                                                                                | Prerequisites                                                         |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `./scripts/macos-defaults` | Lists macOS defaults that differ from my preferred values (`--apply` writes them) and prints the manual tweaks. | macOS. |
+| `./scripts/wallpaper` | Renders pixel-exact cross wallpapers per live display mode into `wallpapers/macos-<major>/` (`--apply`, or `make wallpaper`, sets them). | macOS; `imagemagick`, Xcode `swift`. |
 | `./scripts/download-audio`       | Fetches audio from a URL with yt-dlp.                                                                    | `yt-dlp`, `ffmpeg`; both in the Brewfile.    |
 | `./scripts/skill`                | Store hygiene for `agents/skills` (`list`, `promote`, `rename`). Agent install on this machine is `rcup`; any machine can use `npx skills`. | Ruby 2.6+, optional `git` for auto-detecting the project root.        |
 | `./scripts/playground`           | Picks or creates playground projects for `pg`; interactive mode supports `Ctrl-O` to open the highlighted folder in Finder.                 | `fzf`, `rg`; macOS `open` for Finder shortcut.                        |

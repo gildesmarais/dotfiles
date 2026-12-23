@@ -27,9 +27,22 @@ the top inset (menu bar or notch, `frame.maxY - visibleFrame.maxY`). Pixels:
 - Integer rectangles, no anti-aliasing: exactly two colors, black and `#ff8800`.
 - sRGB tagged, no timestamps; reruns are byte-identical.
 
-The built-in display also gets its native-panel mode (1280x832 pt at 2x, a
-fixed entry in the script because the API cannot name the panel's native
-mode), so switching back to Default has an exact file.
+The built-in display also gets its native-panel mode (the mode macOS flags
+native, 1280x832 pt at 2x on this laptop), but only when it differs from the
+current one, so switching back to Default has an exact file. Its top inset is a
+prediction: the current top in backing pixels, scaled by native over current
+backing width, converted to points and rounded up (here 32 pt becomes 28 pt).
+A live run while in that mode re-renders the file with the measured top. With
+no top inset to scale, the current one is kept.
+
+## Safety
+
+- A render that would change an existing file (a different top inset, such as
+  an auto-hidden menu bar) is refused with the old and new line position;
+  `--force` overwrites.
+- Two modes of one size with different top insets abort the run.
+- `--apply` sets the wallpaper of the current Space only, unscaled and
+  unclipped, and fails if any display is unmatched or a set fails.
 
 ## Scaled-mode caveat
 
