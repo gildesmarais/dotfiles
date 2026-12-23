@@ -16,7 +16,7 @@ install:
 	rcup -v
 	$(SKILL) lint
 
-# Syntax-check the shell scripts in scripts/ (by shebang); shellcheck skips zsh.
+# Syntax-check scripts/ by shebang: shell (+shellcheck, not zsh), ruby, python.
 check:
 	@command -v shellcheck >/dev/null || { echo "Error: shellcheck not installed (brew install shellcheck)."; exit 1; }
 	@n=0; rc=0; for f in scripts/*; do \
@@ -24,6 +24,8 @@ check:
 		case "$$(head -n1 "$$f")" in \
 			*bash*|*/sh|*"env sh"*) bash -n "$$f" && shellcheck "$$f" || rc=1;; \
 			*zsh*) zsh -n "$$f" || rc=1;; \
+			*ruby*) ruby -c "$$f" >/dev/null || rc=1;; \
+			*python*) python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])' "$$f" || rc=1;; \
 			*) continue;; \
 		esac; n=$$((n+1)); \
 	done; echo "checked $$n scripts"; exit $$rc
