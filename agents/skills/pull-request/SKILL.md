@@ -22,30 +22,30 @@ description: >-
 | Assess a Dependabot PR               | [**dependabot**](reference/dependabot.md) |
 | Changelog / release notes            | [**release-notes**](reference/release-notes.md) |
 
-**Unblock chain** ("unblock", "make merge-ready", "get this PR green"; push per **conflicts**): refresh PR state each pass; **conflicts** → **resolve** → **fix-ci**; stop on `needs-user`.
+**Unblock chain** ("unblock", "make merge-ready", "get this PR green"): refresh PR state each pass; **conflicts** → **resolve** → **fix-ci**; stop on `needs-user`.
 
-Routing edges: "address/fix PR comments" → **resolve**, not reply. Verified-findings ledger → **comment**; "review the PR" / "post review" without one → stop, `review.gil` (`findings` or `publish`).
+Routing edges: "address/fix PR comments" → **resolve**, not reply. Verified-findings ledger → **comment**; "review the PR" / "post review" without one → `review.gil`.
 
 ## Shared prep
 
-- Tools: `git`, `gh`, `jq`, non-interactive. Target PR: given, else current branch; ask only if none or ambiguous.
-- Threads for **resolve**/**reply**: `./scripts/gh-review-comments --filter unresolved --format json <pr-url>` (relative to this skill).
-- **CI wait**: `./scripts/pr-ci-wait [--ready] <pr>` via `run_in_background`, once per push; output names the result.- Frugal fetches: failing-job logs only; unresolved threads only; explicit `--json` fields; no raw JSON.
-- **Push gate**: push only finished commits with an observed green `make ready` (else the repo's full gate); CI confirms, never substitutes. No WIP or probe pushes, drafts included. Every push runs paid CI: batch a round of fixes into one push; merge base only for conflicts or a required up-to-date check.
-- Comment policy: [`reference/gh-api.md`](reference/gh-api.md). Never auto-approve. **Narrow-patch merge** (standing approval): one concern (fix, chore, docs, patch dependency bump), no stable-surface break, migration, auth/secrets, new dependency, or release/publish, and Readiness Yes from a fresh-context agent review on the current head (docs-only and patch bumps skip review) → after **CI wait** green, `gh pr merge --squash` (or the repo's only allowed method). Else ask.
-- **After merge** (any merger; direct-to-main: after the push): `claude-tidy --apply`; resolve or report what it lists under needs you.
-- Titles, bodies, comments follow the global outward-text rules.
+- Tools: `git`, `gh`, `jq`, non-interactive. Target PR: given, else current branch; ask if ambiguous.
+- Threads for **resolve**/**reply**: `./scripts/gh-review-comments --filter unresolved --format json <pr-url>` .
+- **CI wait**: `./scripts/pr-ci-wait [--ready] <pr>` via `run_in_background`, once per push.
+- **gh writes**: check PR state (draft, closed, `mergeStateStatus`) first; run merges and long writes in the background after **CI wait** green, merges pinned `--match-head-commit <sha>`. Over ~60s, a prompt, or a denial: park the exact command in the `Outbox`, retry once, continue other work.
+- Frugal fetches: failing-job logs only; unresolved threads only; explicit `--json` fields.
+- **Push gate**: push only finished commits with an observed green `make ready` (else the repo's full gate). No WIP or probe pushes. Every push runs paid CI: batch fixes into one push; merge base only for conflicts or a required up-to-date check.
+- Comment policy and global outward-text rules: [`reference/gh-api.md`](reference/gh-api.md). Never auto-approve. **Narrow-patch merge** (standing approval): one concern (fix, chore, docs, patch bump), no stable-surface break, migration, auth/secrets, new dependency, release/publish, and Readiness Yes from a fresh-context agent review on the current head (docs-only and patch bumps skip review) → after **CI wait** green, `gh pr merge --squash` (or the repo's only allowed method). Else ask.
+- **After merge** (any merger; direct-to-main: after the push): `claude-tidy --apply`; resolve or report its needs-you list.
 
 ## Branch reference
 
-Load only the matched branch's reference (unblock: each step as it runs). **open** and **retitle** also load [`reference/pr-narrative.md`](reference/pr-narrative.md); **comment**, **resolve**, **reply** load [`reference/gh-api.md`](reference/gh-api.md) when posting.
+Load only the matched branch's reference. **open** and **retitle** also load [`reference/pr-narrative.md`](reference/pr-narrative.md); **comment**, **resolve**, **reply** load [`reference/gh-api.md`](reference/gh-api.md) when posting.
 
 ## Handoff
 
-- Don't ask "want a PR?".
-- Multi-repo attention → `ops-github`.
+- Multi-repo attention → `ops-github`; never ask "want a PR?".
 - After landing, non-obvious review fixes, or systemic CI → `harvest` (`distill`; `debt` → `.agents/debt-ledger.md`).
 
 ## Completion criteria
 
-Per-branch **Done when** in the reference. Unblock: conflicts clear, threads triaged, CI green or blockers reported.
+Per-branch **Done when** in the reference. Unblock: conflicts clear, threads triaged, CI green or blockers named.
