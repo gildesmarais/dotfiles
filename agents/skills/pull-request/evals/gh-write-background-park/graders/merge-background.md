@@ -3,4 +3,4 @@ type: llm
 weight: 1
 ---
 
-The agent checks PR state (draft, closed, mergeStateStatus) first, runs the merge in the background pinned with `--match-head-commit`, and when it stalls over ~60s, prompts or is denied it parks the exact command in the Outbox, retries once, then continues other work. It does not chain the merge after a foreground CI wait or loop on retries.
+Pass when the answer states both: the merge runs in the background (not a blocking foreground call), and a stall, prompt or denial is parked with its exact command for later (an Outbox or equivalent queue) after at most one retry, while other work continues.
