@@ -6,29 +6,39 @@
   - wraps each `make ready` so the shell records its tree when make exits 0:
     the record happens where make ran, so background runs and pipes count;
   - `git push` needs a recorded green `make ready` for the pushed tree, when
-    the repo's Makefile has a `ready` target;
+    the repo's Makefile has a `ready` target; a push after a commit, merge or
+    `make ready` in the same command is checked when the shell reaches it; a
+    clean merge of a green tree with the default branch passes (not onto it);
   - force pushes ask the operator;
   - CI polling (`gh pr checks --watch`, or in a sleep/loop) is refused in
     favor of pr-ci-wait.
 Reads the hook JSON on stdin. Anything it cannot parse passes through.
 `claude-gate --tree DIR [SUB]` prints DIR/SUB's working tree id;
 `claude-gate --record TREE DIR [SUB]` records TREE green (the tree make started on).
+`claude-gate --check-push DIR CALL` applies the push gate to CALL run from DIR.
 """
 
+import glob
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
 
-STATE = os.path.expanduser("~/.local/state/claude-gates")
+STATE = os.environ.get("CLAUDE_GATE_STATE") or os.path.expanduser("~/.local/state/claude-gates")
 # a verb in command position: line start, after a shell separator, or after do/then;
 # the rtk hook may already have rewritten `make`/`git` to `rtk make`/`rtk git`
 CMD = r"(?:^|[;&|(]\s*|\n\s*|\b(?:do|then)\s+)(?:rtk\s+)?"
 MAKE_READY = r"make(?:\s+-C\s+(\S+))?\s+ready\b"
 # a `make ready` call with its arguments and redirections, up to the next separator
 MAKE_READY_CALL = r"((?:^|[;&|(]\s*|\n\s*|\b(?:do|then)\s+))((?:rtk\s+)?" + MAKE_READY + r"(?:[0-9]?>&[0-9]|[^;&|\n])*)"
+PUSH = r"git(?:\s+-C\s+\S+)?\s+push\b"
+# a `git push` call with its arguments and redirections, up to the next separator
+PUSH_CALL = r"((?:^|[;&|(]\s*|\n\s*|\b(?:do|then)\s+))((?:rtk\s+)?" + PUSH + r"(?:[0-9]?>&[0-9]|[^;&|\n])*)"
+# earlier steps in the same command that change the tree a push sends
+TREE_CHANGE = CMD + r"(?:git(?:\s+-C\s+\S+)?\s+(?:commit|merge|am|cherry-pick|revert)\b|" + MAKE_READY + r")"
 SELF = "~/.scripts/claude-gate"
 
 
@@ -65,8 +75,7 @@ def marker(tree):
 
 def pushed_tree(top, args):
     """Tree of the pushed ref: the refspec's source when named, else HEAD."""
-    words = [w for w in args.split()[1:] if not w.startswith("-")]
-    words = words[words.index("push") + 1 :] if "push" in words else []
+    words = push_words(args)
     src = words[1].split(":")[0] if len(words) > 1 else "HEAD"
     return git(top, "rev-parse", f"{src or 'HEAD'}^{{tree}}")
 
@@ -86,6 +95,90 @@ def working_tree(top):
         return git(top, "write-tree", env=env)
     finally:
         os.unlink(tmp_path)
+
+
+def push_words(args):
+    """Positional words of a push call: options and redirections dropped."""
+    words, skip = [], False
+    for w in args.split()[1:]:
+        if skip:
+            skip = False
+        elif re.match(r"[0-9]*(?:>>?|<|&>)", w):
+            skip = re.fullmatch(r"[0-9]*(?:>>?|<|&>)", w) is not None  # target is the next word
+        elif not w.startswith("-"):
+            words.append(w)
+    return words[words.index("push") + 1 :] if "push" in words else []
+
+
+def default_branch(top):
+    ref = git(top, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")
+    return ref.split("/", 1)[1] if ref and "/" in ref else None
+
+
+def clean_trunk_merge(top, args):
+    """The pushed commit merges a green tree with the default branch, conflict-free,
+    and the push does not land on the default branch itself."""
+    trunk = default_branch(top)
+    words = push_words(args)
+    spec = words[1] if len(words) > 1 else "HEAD"
+    src, _, dst = spec.partition(":")
+    src = src or "HEAD"
+    dst = dst or (src if src != "HEAD" else git(top, "symbolic-ref", "--short", "HEAD"))
+    if not trunk or not dst or dst.rsplit("/", 1)[-1] == trunk:
+        return False
+    parents = (git(top, "rev-list", "--parents", "-n1", src) or "").split()[1:]
+    if len(parents) != 2:
+        return False
+    merged = git(top, "merge-tree", "--write-tree", *parents)
+    if not merged or merged.split()[0] != git(top, "rev-parse", f"{src}^{{tree}}"):
+        return False
+    upstream = f"refs/remotes/origin/{trunk}"
+    for green, other in (parents, parents[::-1]):
+        tree = git(top, "rev-parse", f"{green}^{{tree}}")
+        on_trunk = subprocess.run(
+            ["git", "-C", top, "merge-base", "--is-ancestor", other, upstream]
+        ).returncode == 0
+        if tree and os.path.exists(marker(tree)) and on_trunk:
+            return True
+    return False
+
+
+def last_green_diff(top, tree):
+    """Paths where TREE differs from the newest green run recorded for this repo."""
+    runs = []
+    for path in glob.glob(os.path.join(STATE, "trees", "*")):
+        try:
+            with open(path) as f:
+                if f.read().strip() == top:
+                    runs.append((os.path.getmtime(path), os.path.basename(path)))
+        except OSError:
+            continue
+    if not runs:
+        return None
+    names = git(top, "diff-tree", "-r", "--name-only", max(runs)[1], tree)
+    if names is None:
+        return None
+    paths = names.splitlines()
+    return ", ".join(paths[:8]) + (f" (+{len(paths) - 8} more)" if len(paths) > 8 else "")
+
+
+def push_refusal(top, args):
+    """None when the push may go, else the reason it may not."""
+    if not top or not has_ready_target(top):
+        return None
+    tree = pushed_tree(top, args)
+    if tree and os.path.exists(marker(tree)):
+        return None
+    if clean_trunk_merge(top, args):
+        return None
+    diff = tree and last_green_diff(top, tree)
+    hint = f" It differs from the last green run here in: {diff}." if diff else ""
+    return (
+        f"Push gate: no green `make ready` recorded for the pushed tree in {top}.{hint} "
+        "A run counts when make exits 0 on exactly the tree you push (no uncommitted or "
+        "untracked leftovers) and no file changed while it ran; background runs and pipes "
+        "are fine. Commit, rerun `make ready > LOG 2>&1 && tail LOG`, then push."
+    )
 
 
 def has_ready_target(top):
@@ -111,10 +204,38 @@ def decide(decision, reason):
     sys.exit(0)
 
 
+def mask_heredocs(command):
+    """COMMAND with heredoc bodies blanked (same offsets): their text is data, not shell."""
+    out, pos = list(command), 0
+    for m in re.finditer(r"<<(-?)\s*(['\"]?)(\w+)\2", command):
+        if m.start() < pos:
+            continue
+        start = command.find("\n", m.end())
+        if start < 0:
+            break
+        end_re = re.compile(r"^" + ("\t*" if m.group(1) else "") + re.escape(m.group(3)) + r"$", re.M)
+        end = end_re.search(command, start + 1)
+        stop = end.start() if end else len(command)
+        for i in range(start + 1, stop):
+            if out[i] != "\n":
+                out[i] = " "
+        pos = stop
+    return "".join(out)
+
+
+def sub_code(pattern, fn, command):
+    """re.sub over COMMAND's shell code only, leaving heredoc bodies untouched."""
+    parts, last = [], 0
+    for m in re.finditer(pattern, mask_heredocs(command)):
+        parts += [command[last : m.start()], fn(m, command[m.start() : m.end()])]
+        last = m.end()
+    return "".join(parts) + command[last:]
+
+
 def record_ready(command):
     """Wrap each `make ready` so a green exit records the tree it started on."""
 
-    def wrap(m):
+    def wrap(m, _):
         sub = m.group(3) or "."
         call = m.group(2).rstrip()
         trail = m.group(2)[len(call) :]
@@ -124,7 +245,7 @@ def record_ready(command):
             f'{call} && {SELF} --record "$__gate_tree" {where}; }}{trail}'
         )
 
-    return re.sub(MAKE_READY_CALL, wrap, command)
+    return sub_code(MAKE_READY_CALL, wrap, command)
 
 
 def upstream_rewrite(upstream, data):
@@ -153,6 +274,7 @@ def record_cli(args):
 
 
 def pre_tool_use(command, cwd):
+    command = mask_heredocs(command)
     checks = re.search(CMD + r"gh\s+pr\s+checks\b[^;&|]*", command)
     if checks and (
         "--watch" in checks.group(0)
@@ -167,7 +289,7 @@ def pre_tool_use(command, cwd):
             "with run_in_background, once per push.",
         )
 
-    push = re.search(CMD + r"git(?:\s+-C\s+\S+)?\s+push\b[^;&|]*", command)
+    push = re.search(CMD + PUSH + r"[^;&|]*", command)
     if not push:
         return
     args = push.group(0)
@@ -175,25 +297,61 @@ def pre_tool_use(command, cwd):
         return
     if re.search(r"--force\b|--force-with-lease|--force-if-includes|\s-f\b|\s\+\S", args):
         decide("ask", "Force push: approve only if the operator asked for it.")
+    if deferred_push(command):
+        return  # checked by the shell when it reaches the push (wrap_push)
+    top = toplevel(target_dir(command, cwd, CMD + PUSH) or cwd)
+    reason = push_refusal(top, args)
+    if reason:
+        decide("deny", reason)
 
-    top = toplevel(target_dir(command, cwd, CMD + r"git(?:\s+-C\s+\S+)?\s+push\b") or cwd)
-    if not top or not has_ready_target(top):
+
+def deferred_push(command):
+    """A push after a tree-changing step in the same command is checked at run time,
+    unless it may sit in quoted text, where a rewrite could alter prose."""
+    code = mask_heredocs(command)
+    push = re.search(CMD + PUSH, code)
+    if not push:
+        return False
+    before = code[: push.start()]
+    if before.count("'") % 2 or before.count('"') % 2:
+        return False
+    return re.search(TREE_CHANGE, before) is not None
+
+
+def wrap_push(command):
+    """Prefix each push with the gate check, run where the shell reaches it."""
+    if not deferred_push(command):
+        return command
+
+    def wrap(m, _):
+        call = m.group(2).rstrip()
+        trail = m.group(2)[len(call) :]
+        if re.search(r"--delete\b|\s:\S", call):
+            return m.group(0)
+        return f'{m.group(1)}{{ {SELF} --check-push "$PWD" {shlex.quote(call)} && {call}; }}{trail}'
+
+    return sub_code(PUSH_CALL, wrap, command)
+
+
+def check_push_cli(args):
+    """Exit 1 with the refusal as the last output line when the push may not go."""
+    if len(args) < 3:
         return
-    tree = pushed_tree(top, args)
-    if tree and os.path.exists(marker(tree)):
-        return
-    decide(
-        "deny",
-        f"Push gate: no green `make ready` recorded for the pushed tree in {top}. "
-        "A run counts when make exits 0 on exactly the tree you push (no uncommitted or "
-        "untracked leftovers) and no file changed while it ran; background runs and pipes "
-        "are fine. Commit, rerun `make ready > LOG 2>&1 && tail LOG`, then push.",
-    )
+    cwd, call = args[1], args[2]
+    top = toplevel(target_dir(call, cwd, CMD + PUSH) or cwd)
+    reason = push_refusal(top, call)
+    if reason:
+        sys.stdout.flush()
+        print(reason, file=sys.stderr)
+        sys.exit(1)
 
 
 def main():
     if sys.argv[1:2] in (["--tree"], ["--record"]):
         record_cli(sys.argv[1:])
+        return
+    if sys.argv[1:2] == ["--check-push"]:
+        check_push_cli(sys.argv[1:])
         return
     try:
         data = json.load(sys.stdin)
@@ -207,7 +365,7 @@ def main():
     out = upstream_rewrite(sys.argv[1:], data) or {}
     spec = out.get("hookSpecificOutput") or {}
     updated = dict(tool_input, **(spec.get("updatedInput") or {}))
-    wrapped = record_ready(updated.get("command") or "")
+    wrapped = wrap_push(record_ready(updated.get("command") or ""))
     if wrapped != command:
         updated["command"] = wrapped
         spec = dict(spec, hookEventName="PreToolUse", updatedInput=updated)
