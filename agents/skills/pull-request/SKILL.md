@@ -35,7 +35,7 @@ Routing edges: "fix PR comments" → **resolve**, not reply. Verified-findings l
 - **Push gate**: push only finished commits with an observed green `make ready` (else the repo's full gate); CI confirms, never substitutes. No WIP or probe pushes, drafts included. Every push runs paid CI: batch fixes; merge base only for conflicts or a required up-to-date check.
 - Comment policy: [`reference/gh-api.md`](reference/gh-api.md). Never auto-approve. **Narrow-patch merge** (standing approval): one concern (fix, chore, docs, patch dependency bump), no stable-surface break, migration, auth/secrets, new dependency, release/publish, and Readiness Yes from a fresh-context review of the head (docs-only and patch bumps skip review) → after **CI wait** green, `gh pr merge --squash` (or the repo's only method). Else ask.
 - **Merge and other long gh writes**: check PR state (draft, closed, `mergeStateStatus`), then run in the background, merges pinned `--match-head-commit <sha>`. Over ~60s, a prompt, or a denial: `Outbox` the command, retry once, move on.
-- **After merge** (any merger; direct-to-main: after the push): `claude-tidy --apply`; resolve or report its needs-you list.
+- **After merge** (any merger; direct-to-main: after the push): `claude-tidy --apply`; resolve or report its needs-you list; fix new conflicts on open PRs sharing its base before calling any ready.
 - Titles, bodies, comments follow outward-text rules.
 
 ## Branch reference

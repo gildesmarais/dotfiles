@@ -10,6 +10,8 @@ Subagents: run on Sonnet by default (`CLAUDE_CODE_SUBAGENT_MODEL` in settings); 
 
 Shell: agent shells have no `noclobber` or `-i` file aliases, so `>`, `cp`, `mv`, and `ln` overwrite silently. Check the target first when it may hold untracked work. Write `${VAR}:...` because zsh parses `$VAR:x` as a history modifier, and does not word-split an unquoted `$var`, so pass separate arguments or arrays. Never let a pipe hide a `git push` failure: run it unpiped or with `set -o pipefail`, and stop on a non-zero exit.
 
+Auto mode: a call that gets no verdict is reissued once, alone in its own response and unchanged; then park the step and continue. Never retry it through a wrapper or variant.
+
 Regex: don't use `[...]+\z` on page text, because CodeQL flags it.
 
 Delivery: this is standing approval to commit, push, and open a PR for finished code changes once the repo gate is green, following `pull-request` `open`. CI decides whether the PR leaves draft. Merge only per `pull-request` narrow-patch merge or on ask; never force-push unasked. When the repo's `AGENTS.md` says direct-to-main, commit to `main` and push there instead of opening a PR. Skip when the user says not to, the task changes no code, you are a subagent, or the repo is `~/.dotfiles`, which commits directly to `master`.

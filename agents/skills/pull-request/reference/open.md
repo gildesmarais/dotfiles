@@ -11,6 +11,7 @@ First match of `/[A-Z][A-Z0-9]+-\d+/` in `git branch --show-current`; an explici
 - Session-touched files only, as explicit `git add` paths after `git status --short`. Evidence order: session → stated task → minimal dirty set. Ambiguous → ask.
 - Never clean, revert, or stash unrelated changes; staged diff must equal the intended files.
 - Cite Assure evidence if available; never block an explicit open.
+- Repo you don't own: first prove the bug with a failing public-API test, audit the whole component, grep every consumer of anything removed, get a fresh-context review, turn the fork's CI green; one complete proposal, never piecemeal.
 
 ## Commit message
 
