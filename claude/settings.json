@@ -74,22 +74,61 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "~/.scripts/claude-gate rtk hook claude" }
+          {
+            "type": "command",
+            "command": "~/.scripts/claude-gate rtk hook claude"
+          }
         ]
       }
     ],
     "Notification": [
-      { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.scripts/claude-attention",
+            "async": true
+          }
+        ]
+      }
     ],
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.scripts/claude-attention",
+            "async": true
+          }
+        ]
+      }
     ],
     "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.scripts/claude-attention",
+            "async": true
+          }
+        ]
+      }
     ],
     "PostToolUse": [
-      { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.scripts/claude-attention",
+            "async": true
+          }
+        ]
+      }
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.scripts/claude-statusline"
   },
   "enabledPlugins": {
     "ruby-lsp@claude-plugins-official": false,
@@ -100,21 +139,18 @@
   },
   "modelSettings": {
     "claude-sonnet-5-5": {
-      "autoCompactWindow": 400000
+      "autoCompactWindow": "auto"
     },
     "claude-opus-5-5": {
-      "autoCompactWindow": 400000
+      "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {
-      "autoCompactWindow": 400000
+      "autoCompactWindow": "auto"
     }
   },
   "advisorModel": "fable",
-  "statusLine": {
-    "type": "command",
-    "command": "~/.scripts/claude-statusline"
-  },
   "terminalProgressBarEnabled": false,
+  "skipWorkflowUsageWarning": true,
   "theme": "dark",
   "autoMode": {
     "allow": [
@@ -147,6 +183,6 @@
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment"
     ]
   },
-  "skipWorkflowUsageWarning": true,
-  "includeCoAuthoredBy": false
+  "includeCoAuthoredBy": false,
+  "agentPushNotifEnabled": true
 }
