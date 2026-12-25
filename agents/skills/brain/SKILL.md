@@ -32,6 +32,7 @@ Hard limits (all else is default):
 - a goal: `orchestrate`
 - "should we build X?": PO hat, `product-owner` `gate`
 - one surgical change in one repo: stop → `$dev`
+- `save` (also orchestrate **Resume** handoff): start nothing; Hands return or stay in the ledger as branch + head SHA (resume reads git, never agent handles); rewrite the ledger with `Handoff: yes (<date time>)`, Pending, Outbox, waits as Status rows; status file `saved: /clear, then /brain`; reply `Saved. /clear, then /brain.`
 
 ## Shared prep
 

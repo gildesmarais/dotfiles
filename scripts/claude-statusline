@@ -20,7 +20,7 @@ level() {
 }
 
 # "|" because read merges runs of whitespace separators, dropping empty fields
-IFS='|' read -r dir model ctx added removed limit <<EOF
+IFS='|' read -r dir model ctx added removed limit tokens <<EOF
 $(jq -r '[
   .workspace.current_dir,
   .model.display_name,
@@ -28,7 +28,8 @@ $(jq -r '[
   (.cost.total_lines_added // 0),
   (.cost.total_lines_removed // 0),
   ([.rate_limits.five_hour.used_percentage, .rate_limits.seven_day.used_percentage]
-    | map(select(. != null)) | max // "" | if . == "" then . else floor end)
+    | map(select(. != null)) | max // "" | if . == "" then . else floor end),
+  (.context_window.total_input_tokens // "")
 ] | map(tostring) | join("|")')
 EOF
 
@@ -61,9 +62,9 @@ brain=$(find "$HOME/.local/state/brain" -maxdepth 1 -name '*.status' -mmin -4320
 
 if [ -n "$ctx" ]; then
   out="$out  $(level "$ctx")ctx $ctx%$reset"
-  # the brain skill reads this to hand off to a fresh session before context fills
+  # the brain skill reads "<percent> <tokens>" to hand off before context fills
   mkdir -p "$HOME/.local/state/brain/ctx" &&
-    printf '%s\n' "$ctx" >"$HOME/.local/state/brain/ctx/$(printf %s "$dir" | tr / _)"
+    printf '%s %s\n' "$ctx" "$tokens" >"$HOME/.local/state/brain/ctx/$(printf %s "$dir" | tr / _)"
 fi
 out="$out  $dim$model$reset"
 [ "$added$removed" != 00 ] && out="$out  $dim+$added/−$removed$reset"

@@ -6,7 +6,7 @@ Via `AskUserQuestion`:
 1. **Round 1** (tiny goal: skip to contract): ≤4 self-contained, domain-grounded questions, default first marked Recommended, options ≤15 words.
 2. **Round 2** only for a fork an answer opened; never a third. An operator who cannot choose gets one reversible default (union, keep-all, freeze), not the same fork again.
 3. **Both hats** before the contract: PO (`product-owner` `gate`), architect (owners, seams, stable surfaces at risk).
-4. **Contract**, ≤5 lines, no IDs: Outcome · Done-when · Out-of-scope · Autonomy; ask `go`.
+4. **Contract**, ≤5 lines, no IDs: Outcome · Done-when · Out-of-scope · Autonomy (incl. `continue <n>` tranches, default 0); ask `go`.
 
 ## Hand brief
 
@@ -60,11 +60,11 @@ Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check
 - **CI:** red → a Hand fixes it, two attempts, else draft with a residual.
 - **Merge:** narrow patch → `pull-request` narrow-patch merge (away: `Outbox`). Else each green + Readiness Yes PR joins the merge batch (`[repo#N](url): <outcome> · risk <low|med|high>`, push-notified; `merge all` / `merge <n>`); `Merge which?` multiSelect only when no Hand is running or startable. Only picked PRs merge (`gh pr merge --squash`).
 - **After merge**: `pull-request` After merge, delete slice branches; re-plan dependents.
-- **Resume:** `continue` resumes from the ledger, no questions; live PR state wins. **Handoff:** at each re-plan read `~/.local/state/brain/ctx/<cwd, / → _>` (context %); ≥60 → ledger `Handoff: yes`, push-notify, ask the operator to `/clear`, then `/brain`.
+- **Resume:** `continue` resumes from the ledger, no questions; live PR state wins. **Handoff:** ledger current at every turn end; each re-plan reads `~/.local/state/brain/ctx/<cwd, / → _>` (`<percent> <tokens>`): ≥150k tokens or ≥60% → SKILL.md `save`, push-notified; away: save silently, keep working, the `/clear` ask rides the next merge batch or digest.
 
 ## Re-plan
 
-After each verdict, fold `Discoveries` and `Ruled out` into the Backlog: unknowns first; cut scope before stretching time. In-contract choices default into Pending; a Discovery moving an owner or seam → architect hat, re-cut; product scope → PO hat `gate`, interrupt.
+After each verdict, fold `Discoveries` and `Ruled out` into the Backlog: unknowns first; cut scope before stretching time. In-contract choices default into Pending; a Discovery moving an owner or seam → architect hat, re-cut; product scope → PO hat `gate`, interrupt. **Tranche close**, `continue <n>`: PO hat `gate`s the next tranche `story-slice` named; Build Now within Outcome → slice silently, one digest line each; else, re-baseline tripped, or `n` spent → Pending, Project done.
 
 ## Digest
 
@@ -85,7 +85,7 @@ Before the Digest, one Hand runs `ticket` `close-out` on every slice's Delivery 
 `~/.local/state/brain/<goal-slug>.md`, or `<repo>/.agents/brain-ledger.md` on request; one per goal, rewritten per verdict, with `<goal-slug>.status` beside it: per repo one line `<repo root>\t<n> PRs · CI <k> · you: <j>`. At Project done delete the status file; move the ledger to `archive/`.
 
 ```markdown
-Goal: <one line> · Contract: <as in Align>
+Goal: <one line> · Contract: <as in Align> · Handoff: <yes|no> (<date time>)
 Repos: <root> · <target branch> · <expected HEAD> · <gate>
 | Slice | Repo | Status | PR | Head SHA | CI | Residual |
 Backlog: <ordered slices; last re-plan reason>
