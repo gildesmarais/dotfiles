@@ -36,7 +36,7 @@ Task: <branch> — bring onto <trunk>@<sha> per ~/.agents/skills/pull-request/re
 
 ## Tiers
 
-Hands run `opus`; effort is the lever: mechanical (rename, lint, format, config) → `haiku`, low; slice or research → medium; design, cross-boundary, reviewer, reject retry → high.
+Every spawn passes `model`: mechanical (rename, lint, format, config) → `haiku`, low; slice or research → `opus`, medium; design, cross-boundary, reviewer, reject retry → `opus`, high.
 
 `Checkpoint: plan` only for a data migration or stable public surface; answer via `SendMessage` (`go`, ≤5-line correction, `stop`) from contract and Acceptance, never source.
 
