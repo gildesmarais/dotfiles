@@ -10,7 +10,7 @@ Subagents: run on Sonnet by default (`CLAUDE_CODE_SUBAGENT_MODEL` in settings); 
 
 Shell: agent shells have no `noclobber` or `-i` file aliases, so `>`, `cp`, `mv`, and `ln` overwrite silently. Check the target first when it may hold untracked work. Write `${VAR}:...` because zsh parses `$VAR:x` as a history modifier, and does not word-split an unquoted `$var`, so pass separate arguments or arrays. Never let a pipe hide a `git push` failure: run it unpiped or with `set -o pipefail`, and stop on a non-zero exit.
 
-Auto mode: a call that gets no verdict is reissued once, alone in its own response and unchanged; then park the step and continue. Never retry it through a wrapper or variant.
+Auto mode: a call that gets no verdict is reissued once, alone in its own response and unchanged; then park the step and continue. Never retry it through a wrapper or variant. The Bash hook rewrites input, which voids the verdict of every call sent beside it: send each Bash call alone in its response.
 
 Regex: don't use `[...]+\z` on page text, because CodeQL flags it.
 

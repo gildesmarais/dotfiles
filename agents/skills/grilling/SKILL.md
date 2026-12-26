@@ -11,9 +11,9 @@ Work the tree in **rounds**. The **frontier** is every decision whose prerequisi
 
 **Fly high first.** Round 1 settles the job: what it is for, whom it serves, what done looks like. Mechanics (copy, layout, flags, file placement) wait until the job is settled. When the user reframes upward ("is this page needed at all?"), drop the frontier beneath the reframe and rebuild it.
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+Each answer reshapes the tree: recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 
-When an ask-question tool is available (such as `AskUserQuestion`), run each round through it: at most 4 questions per call, the recommended option first and marked "(Recommended)", short options so the user can type the rich answer as Other. Ask the rest of the frontier in the next call. The text format is the fallback:
+When an ask-question tool is available (such as `AskUserQuestion`), run each round through it: at most 4 questions per call, the recommended option first and marked "(Recommended)", two or more short options (free text goes in chat), so the user can type the rich answer as Other. Ask the rest of the frontier in the next call. The text format is the fallback:
 
 ```
 ❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
@@ -27,7 +27,7 @@ Word each question so "yes" accepts your recommended answer.
 
 Ask only real forks. A decision no reasonable owner would dispute goes into one **Defaults I'll take** list shown with the round, one line each, which the user can veto by reply; it is stated, never silently assumed.
 
-Recommend the smallest option that does the job, and offer "drop it" when not building it is plausible. Users override toward simpler far more often than toward more, so extra machinery (markers, compat layers, new files, split PRs) needs a stated reason.
+Recommend the smallest option that does the job, and offer "drop it" when not building it is plausible. When the user trims one rule, offer its whole class. Users override toward simpler, so extra machinery (markers, compat layers, new files) needs a stated reason.
 
 Every question that asks the user for a fact only they hold (what happened, what was measured, what a document says) offers **N/A**: "can't say, or can't back it". N/A means the claim softens or goes; never fill the gap with a guess.
 

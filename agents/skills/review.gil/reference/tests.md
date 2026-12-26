@@ -25,7 +25,7 @@ Probe: What bug does this catch? What bug in this diff still passes? Would it pa
 - Dual-runtime encode asserted on one side only → shared fixture vectors both runtimes check.
 - Per-feature unwrap/parse copies where one shared envelope characterization exists or should.
 - Mirrored suites: classify **spec-only twin** vs **dual-ownership twin** (probe → `ruby-dev`); never invent a second lib fold to tidy specs.
-- Micro-units chasing branch-% when floors already pass → fixture-driven product edges.
+- Micro-units chasing branch-% or duplicating integration coverage → fixture-driven edges.
 - Same scenario at three levels without a discriminating difference → one authoritative layer + one smoke.
 - Language-named Vitest/DOM/OpenAPI/hook-tree patterns → `typescript-dev` `reference.md`.
 - Surfaces the project bans from golden-path tests, or helper/mapper changes without colocated tests where enforced (per `AGENTS.md`).
