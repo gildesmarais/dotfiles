@@ -3,7 +3,7 @@
 ## Align
 
 Via `AskUserQuestion`:
-1. **Round 1** (tiny goal: skip to contract): ≤4 self-contained, domain-grounded questions, default first marked Recommended, options ≤15 words.
+1. **Round 1** (tiny goal: skip to contract): ≤4 self-contained, domain-grounded questions, options ≤15 words.
 2. **Round 2** only for a fork an answer opened; never a third. An operator who cannot choose gets one reversible default (union, keep-all, freeze), not the same fork again.
 3. **Both hats** before the contract: PO (`product-owner` `gate`), architect (owners, seams, stable surfaces at risk).
 4. **Contract**, ≤5 lines, no IDs: Outcome · Done-when · Out-of-scope · Autonomy (incl. `continue <n>` tranches, default 0); ask `go`.
@@ -13,9 +13,9 @@ Via `AskUserQuestion`:
 One Hand per slice; fixed part first, task fields last; parallel Hands get disjoint whitelists. `haiku` Hands get only Task, Setup, Whitelist, Acceptance, Gate, plus: edit whitelisted paths only, commit, no push, return branch, head SHA, check exit. Research slice: repo fields `none`, no Setup or commits; Verify = Acceptance plus a reviewer's source check.
 ```text
 Read ~/.agents/skills/dev/SKILL.md, follow `implement` (research Hand: return findings with sources).
-You are a Hand: one slice, then return. Narrowest check per iteration, full
-gate once at the end; smallest correct change, with full judgment and rigor at Definition-of-Done
-quality, never correctness traded for speed; improvements → Discoveries. At the timebox, a wrong
+You are a Hand: one slice, then return. Narrowest check per iteration, the
+Gate line once at the end; smallest correct change at Definition-of-Done
+quality; improvements → Discoveries. At the timebox, a wrong
 assumption, or a check failing twice with no new hypothesis, return `blocked` or `partial` with
 evidence. Run Setup; edit only whitelisted paths; commit per the commit law; no push, merge, or rebase. Token hygiene: ~/.agents/skills/dev/reference/plan.md. Return the Delivery Ledger (<=25 lines) with branch + head SHA; `Discoveries` + `Ruled out` <=15 lines, detail in a named scratch log; unevidenced claims count as undone. Checkpoint `plan`: before the first edit, return only `Plan` (<=10 lines: approach, files, assumptions, risks) and wait.
 
@@ -26,7 +26,7 @@ Repo: <root> · Base: <branch>@<sha> — Setup: `git switch -c <slice branch> <s
 Whitelist: <paths> · Read-only context: <paths or none> · Entry points: <file:symbol or none>
 Design: <surgical | design + seam decisions> · Ruled out: <eliminated approaches, dropped features, or none> · Prior attempt: <failure + cause or none>
 Acceptance: <observable check; behavior change → test failing before, passing after>
-Gate: <check> · Fix: <fixer or none> · Timebox: <turns> · Checkpoint: <none | plan>
+Gate: <slice checks> · Fix: <fixer or none> · Timebox: <turns> · Checkpoint: <none | plan>
 ```
 
 Update variant (mechanical tier):
@@ -38,47 +38,47 @@ Task: <branch> — bring onto <trunk>@<sha> per ~/.agents/skills/pull-request/re
 
 Every spawn passes `model`: mechanical (rename, lint, format, config) → `haiku`, low; slice or research → `opus`, medium; design, cross-boundary, reviewer, reject retry → `opus`, high.
 
-`Checkpoint: plan` only for a data migration or stable public surface; answer via `SendMessage` (`go`, ≤5-line correction, `stop`) from contract and Acceptance, never source.
+`Checkpoint: plan` only for a data migration or stable public surface; answer via `SendMessage` (`go`, ≤5-line correction, `stop`) from contract and Acceptance.
 
 **Advisor:** after Align, after a reject, before a hard kept judgment (SKILL.md **Roles**), before Project done; never replaces gate or reviewer.
 
 ## Verify
 
-Once per slice. **Expected HEAD** per repo: last landed SHA, else Base; re-check each land.
+**Expected HEAD** per repo: last landed SHA, else Base; re-check each land.
 
 1. **Bounds:** branch descends from Base, worktree clean, `git diff --name-only <base> <branch>` ⊆ whitelist, only the Hand's commits, no conflict markers.
-2. **Gate:** the Brain runs gate (never Fix) + acceptance where fixtures resolve; exit 0 observed with tests run (none ran: rerun).
-3. **Review:** per SKILL.md Handoff, before push at the latest. Readiness No → Reject (PR review: fix slice from Findings).
-4. **Land:** PR flow → `git fetch . <slice>:<pr branch>`; after its last slice, push, `pull-request` `open` (away: `Outbox`), CI in background. Direct-to-main → clean tree and HEAD == expected → `git merge --ff-only`; dirty tree or moved HEAD = another writer → interrupt, re-plan, never patch. Non-ff → Update variant, re-verify. Each Land syncs its Status (away: `Outbox`).
-5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify; else retry once at high effort from the PR branch's head, `Ruled out` and `Prior attempt` from the diagnosis.
+2. **Slice checks:** the Brain runs (never Fix) lint, targeted tests, one build showing compiler warnings for changed files, acceptance where fixtures resolve; exit 0 observed with tests run (none ran: rerun). Full gate per slice only for a build-system, dependency, or strict-warning change, or an `AGENTS.md` rule.
+3. **Review:** per SKILL.md Handoff, started at its commit, parallel to the tests; verdict before push. Readiness No → Reject (PR review: fix slice from Findings).
+4. **Land:** one full gate per combined version, exit 0 in the checkout it is pushed from; never bypass a push gate. PR flow → `git fetch . <slice>:<pr branch>`; after its last slice, push, `pull-request` `open`, CI in background. Direct-to-main → clean tree and HEAD == expected → `git merge --ff-only`; dirty tree or moved HEAD = another writer → interrupt, re-plan. Non-ff → Update variant, re-verify. Each Land syncs its Status.
+5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify; else retry once from the PR branch's head, `Ruled out` and `Prior attempt` from the diagnosis. Data safety: a third review No drops the slice from the release.
 
 ## Slices and PRs
 
 - **PR shape:** one PR per outcome a reviewer judges in one sitting, no size cap; slices run sequentially from its head. Split only at a risk boundary (migration, public API, auth/secrets) or unrelated outcome; a small fix to an open PR rides on it.
-- **Wave:** ≥3 independent same-shape slices in different PRs → one `Workflow`, Verify each.
-- **Branch:** PR `<TICKET>-<outcome>` else `brain/<goal>-<outcome>`; slice `<pr branch>--<slice>`. One `<repo>/.claude/worktrees/<name>` per PR via `make worktree`, else `git worktree add`; share package caches, never build output. No stacks: a dependent slice branches from trunk after its parent merges.
+- **Wave:** ≥3 independent same-shape slices in different PRs → one `Workflow`.
+- **Branch:** PR `<TICKET>-<outcome>` else `brain/<goal>-<outcome>`; slice `<pr branch>--<slice>`. One `<repo>/.claude/worktrees/<name>` per PR via `make worktree`, else `git worktree add`; share package caches, never build output. At most 3 builds at once; delete a done slice's build output, warm worktree excepted. No stacks: a dependent slice branches from trunk after its parent merges.
 - **CI:** red → a Hand fixes it, two attempts, else draft with a residual.
-- **Merge:** narrow patch → `pull-request` narrow-patch merge (away: `Outbox`). Else each green + Readiness Yes PR joins the merge batch (`[repo#N](url): <outcome> · risk <low|med|high>`, push-notified; `merge all` / `merge <n>`); `Merge which?` multiSelect only when no Hand is running or startable. Only picked PRs merge (`gh pr merge --squash`).
+- **Merge:** narrow patch → `pull-request` narrow-patch merge. Else each green + Readiness Yes PR joins the merge batch (`[repo#N](url): <outcome> · risk <low|med|high>`; `merge all` / `merge <n>`); `Merge which?` multiSelect only when no Hand is running or startable. Picked PRs only: `gh pr merge --squash`.
 - **After merge**: `pull-request` After merge, delete slice branches; re-plan dependents.
 - **Resume:** `continue` resumes from the ledger, no questions; live PR state wins. **Handoff:** ledger current at every turn end; each re-plan reads `~/.local/state/brain/ctx/<cwd, / → _>` (`<percent> <tokens>`): ≥150k tokens or ≥60% → SKILL.md `save`, push-notified; away: save silently, keep working, the `/clear` ask rides the next merge batch or digest.
 
 ## Re-plan
 
-After each verdict, fold `Discoveries` and `Ruled out` into the Backlog: unknowns first; cut scope before stretching time. In-contract choices default into Pending; a Discovery moving an owner or seam → architect hat, re-cut; product scope → PO hat `gate`, interrupt. **Tranche close**, `continue <n>`: PO hat `gate`s the next tranche `story-slice` named; Build Now within Outcome → slice silently, one digest line each; else, re-baseline tripped, or `n` spent → Pending, Project done.
+After each verdict, fold `Discoveries` and `Ruled out` into the Backlog: unknowns first. In-contract choices default into Pending; a Discovery moving an owner or seam → architect hat, re-cut; product scope → PO hat `gate`, interrupt. **Tranche close**, `continue <n>`: PO hat `gate`s the next tranche `story-slice` named; Build Now within Outcome → slice silently, one digest line each; else, re-baseline tripped, or `n` spent → Pending, Project done.
 
 ## Digest
 
-At Project done, ≤12 lines. Open with 2–4 plain sentences on what is better (before, after), no skill names, IDs, or bold. A line per PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all; accepted ones become slices); residuals with their draft PR; operator corrections appended to the harvest inbox (distill offered at 3+); `Outbox` as one runnable block; `Cost` line and advisor changed/confirmed tally.
+At Project done, ≤12 lines. Open with 2–4 plain sentences on what is better (before, after), no skill names, IDs, or bold. A line per PR; ≤3 decisions (Pending or top Discoveries), each with a default (`accept` takes all); residuals with their draft PR; operator corrections to the `harvest` **Inbox**; `Outbox` as one runnable block; `Cost` line.
 
-**Team growth:** a slice needing a recurring procedure no skill owns → `Decisions` line `Role gap: <job>`. A job on a third distinct `Goal:` in `~/.local/state/brain/` or `archive/` → one Digest decision proposing the role (default a branch of an existing skill); accepted → a slice drafts it (`harvest` `distill`). Never unasked.
+**Team growth:** a recurring procedure no skill owns → `Decisions` line `Role gap: <job>`; at its third distinct `Goal:` in `~/.local/state/brain/` or `archive/`, one Digest decision proposes the role (default a branch of an existing skill); once accepted, a slice drafts it (`harvest`).
 
 ## Unattended
 
-Away: gh writes follow SKILL.md **Hard limits**. Before dark: read every ticket body, pick promptless work. Size by value and gate cost: what the gate alone finishes with the screen locked; slow or screen-bound suites only for touched surfaces, capped, rest a manual checklist; no heavy restructuring. One warm worktree per repo; measure the gate on main first, scale from last run's throughput. Between tranches keep disk above a floor. Denied push: one retry, then digest it. End: no worktrees, stashes or merged branches left; resume note; red main leads next run.
+Before dark: read every ticket body, pick promptless work. Size by value and gate cost: what the gate alone finishes with the screen locked; slow or screen-bound suites only for touched surfaces, capped, rest a manual checklist; no heavy restructuring. One warm worktree per repo; measure the gate on main first, scale from last run's throughput. Between tranches keep disk above a floor. End: no worktrees, stashes or merged branches left; resume note; red main leads next run.
 
 ## Report up
 
-Before the Digest, one Hand runs `ticket` `close-out` on every slice's Delivery Ledger (away: writes wait in `Outbox`); then `claude-tidy --apply` exits 0 in each touched repo, else its needs-you list joins the Digest.
+Before the Digest, one Hand runs `ticket` `close-out` on every slice's Delivery Ledger; then `claude-tidy --apply` exits 0 in each touched repo, else its needs-you list joins the Digest.
 
 ## Brain Ledger
 

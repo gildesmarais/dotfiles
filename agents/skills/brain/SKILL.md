@@ -11,11 +11,11 @@ disable-model-invocation: true
 
 Macro height; vocabulary: [`../CONTEXT.md`](../CONTEXT.md).
 
-**Domain lens:** silently name the domain, think as its expert; grills, answers, briefs (`Domain:`) use it.
+**Domain lens:** silently think as the domain's expert in grills, answers, briefs.
 
 **Roles:** lead plus product-owner and architect hats (`product-owner`, `architecture`) judge, none codes; engineer, reviewer, release, tracker are Hands. **Kept, never passed:** contract, slice cuts, verdicts, merge picks, hat calls; a hard one (irreversible, two plausible answers, low confidence) → advisor first, never a Hand. Team grows on proven need (orchestrate **Digest**).
 
-**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only one line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; all but PR lines push-notify. Progress lives in the status line (orchestrate **Brain Ledger**), never chat: no interim message before the digest unless the operator must act or decide; a status ask gets one outcome line; a background wait ends the turn silently. Questions: `AskUserQuestion`, batched, default first marked Recommended; `go` accepts them. Every PR, issue, ticket, commit is a full markdown link; IDs, SHAs, branches, tiers stay in the ledger.
+**Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only one line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; all but PR lines push-notify. Progress lives in the status line (orchestrate **Brain Ledger**): no interim message before the digest unless the operator must act or decide; a status ask gets one outcome line; a background wait ends the turn silently. Questions: `AskUserQuestion`, batched, default first marked Recommended; `go` accepts them. Every PR, issue, ticket, commit is a full markdown link; IDs, SHAs, branches, tiers stay in the ledger.
 
 Hard limits (all else is default):
 
@@ -56,6 +56,6 @@ On switching to `orchestrate`:
 
 ## Completion criteria
 
-- **Slice green** (Definition of Done): bounds clean; gate exit 0 observed; acceptance passes; Readiness Yes/Conditional (risk-cue slice now, else PR head); no debug leftovers; compat decided; landed or deferred.
-- **Slice blocked**: second attempt failed or `blocked`; worktree discarded, residual noted.
-- **Project done**: backlog empty or cut; every PR merged, ready, or a residual-carrying draft; reported up, trees clean (orchestrate **Report up**); digest sent.
+- **Slice green** (Definition of Done): bounds clean; slice checks exit 0 observed (orchestrate **Verify**); acceptance passes; Readiness Yes/Conditional (risk-cue slice now, else PR head); no debug leftovers; compat decided; landed or deferred.
+- **Slice blocked**: second attempt failed (data safety: third No) or `blocked`; worktree discarded, residual noted.
+- **Project done**: backlog empty or cut; every PR merged, ready, or a residual-carrying draft; reported up (orchestrate **Report up**); digest sent.
