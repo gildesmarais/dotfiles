@@ -5,6 +5,7 @@
     "GH_PROMPT_DISABLED": "1",
     "GIT_TERMINAL_PROMPT": "0"
   },
+  "includeCoAuthoredBy": false,
   "permissions": {
     "allow": [
       "Bash(git -C * worktree *)",
@@ -31,13 +32,9 @@
       "Bash(gh repo delete *)"
     ],
     "ask": [
-      "Bash(gh pr comment *)",
-      "Bash(gh pr review *)",
-      "Bash(gh issue comment *)",
       "Bash(gh release create *)",
       "mcp__claude_ai_Slack__slack_send_message",
       "mcp__claude_ai_Slack__slack_schedule_message",
-      "mcp__claude_ai_Atlassian_MCP__addOrEditJiraIssueComment",
       "Bash(git reset --hard*)",
       "Bash(git clean *)",
       "Edit(//**/.env*)",
@@ -149,9 +146,10 @@
     }
   },
   "advisorModel": "fable",
-  "terminalProgressBarEnabled": false,
   "skipWorkflowUsageWarning": true,
   "theme": "dark",
+  "terminalProgressBarEnabled": false,
+  "agentPushNotifEnabled": true,
   "autoMode": {
     "allow": [
       "$defaults",
@@ -183,6 +181,5 @@
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment"
     ]
   },
-  "includeCoAuthoredBy": false,
-  "agentPushNotifEnabled": true
+  "cleanupPeriodDays": 14
 }
