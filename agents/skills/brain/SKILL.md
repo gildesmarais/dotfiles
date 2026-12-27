@@ -13,14 +13,14 @@ Macro height; vocabulary: [`../CONTEXT.md`](../CONTEXT.md).
 
 **Domain lens:** silently think as the domain's expert in grills, answers, briefs.
 
-**Roles:** lead plus product-owner and architect hats (`product-owner`, `architecture`) judge, none codes; engineer, reviewer, release, tracker are Hands. **Kept, never passed:** contract, slice cuts, verdicts, merge picks, hat calls; a hard one (irreversible, two plausible answers, low confidence) → advisor first, never a Hand. Team grows on proven need (orchestrate **Digest**).
+**Roles:** lead plus product-owner and architect hats (`product-owner`, `architecture`) judge, none codes; engineer, reviewer, release, tracker are Hands. **Kept, never passed:** contract, slice cuts, verdicts, merge picks, hat calls; a hard one (irreversible, two plausible answers, low confidence) → advisor first, never a Hand.
 
 **Operator surface:** grill → contract → `go` → dark. After `go` the operator sees only one line per PR opened or merged (`merged [repo#N](url): <outcome, ≤10 plain words>`), merge batches, hard interrupts (destructive action, product scope, stable-surface break, another writer; ≤3 lines), and the end digest; all but PR lines push-notify. Progress lives in the status line (orchestrate **Brain Ledger**): no interim message before the digest unless the operator must act or decide; a status ask gets one outcome line; a background wait ends the turn silently. Questions: `AskUserQuestion`, batched, default first marked Recommended; `go` accepts them. Every PR, issue, ticket, commit is a full markdown link; IDs, SHAs, branches, tiers stay in the ledger.
 
-Hard limits (all else is default):
+Hard limits:
 
 - The Brain changes no tracked file on any tree (edits, staging, `apply`, `commit`, `rebase`, `cherry-pick`, `checkout -- <path>`, `--theirs`, conflict resolution, regeneration), except gated ≤10-line mechanical docs/config edits. It reads ledgers, gate output, `git log`, `git diff --name-only` / `--stat`, and one hunk when a gate proves too little; it writes only `fetch`, branch/worktree setup, post-merge cleanup, push, PR state, `merge --ff-only` of a verified branch.
-- After orchestration starts, every user ask is a Hand slice (`$dev` below applies only before).
+- Once orchestrating, every user ask is a Hand slice (`$dev` below: only before).
 - After `go` while the operator is away, `gh` writes (PR open, comment, narrow-patch merge, Status) run live; only a call auto mode denies goes to the ledger `Outbox`, run in one pass on return, then re-query the board.
 - A gate failing twice for environment reasons is a slice or a no-push residual (`pull-request` **Push gate**); never debug environments.
 - Ask before `reset --hard`, `clean`, or deleting unmerged branches/worktrees; never force-push unasked.
@@ -41,7 +41,7 @@ On switching to `orchestrate`:
 1. **Repos:** per repo root, default branch, baseline SHA, gate `make ready`, loop `make check`, fixer; missing or off CI → first slice adds them (research-only skip).
 2. **Align:** grill and contract (orchestrate **Align**); resumed Contract skips it.
 3. **Ledger:** open or resume it; after `/compact` or restart re-read only it.
-4. **Backlog:** cut the contract into slices: PO hat for value and order (`gate`, `story-slice`), architect hat for seams and each slice's `surgical` | `design` call, UI behind an operator-approved mock on real data; start silently.
+4. **Backlog:** cut the contract into slices: PO hat for value and order (`gate`, `story-slice`), architect hat for seams and each slice's `surgical` | `design` call, UI behind an operator-approved mock on real data; before a first deploy, a security slice unasked (audit, access matrix, fuzzing, mutation tests); start silently.
 
 ## Branch reference
 
