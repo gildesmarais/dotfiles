@@ -5,6 +5,9 @@
     builds on its rewrite, so one hook owns the command's final form;
   - wraps each `make ready` so the shell records its tree when make exits 0:
     the record happens where make ran, so background runs and pipes count;
+  - refuses a call that runs a local script file (`bash x.sh`, `source x`,
+    `./x.sh`) whose code calls `make ready`: no record would be written, so
+    the push would be refused after the full run;
   - `git push` needs a recorded green `make ready` for the pushed tree, when
     the repo's Makefile has a `ready` target; a push after a commit, merge or
     `make ready` in the same command is checked when the shell reaches it; a
@@ -39,6 +42,15 @@ PUSH = r"git(?:\s+-C\s+\S+)?\s+push\b"
 PUSH_CALL = r"((?:^|[;&|(]\s*|\n\s*|\b(?:do|then)\s+))((?:rtk\s+)?" + PUSH + r"(?:[0-9]?>&[0-9]|[^;&|\n])*)"
 # earlier steps in the same command that change the tree a push sends
 TREE_CHANGE = CMD + r"(?:git(?:\s+-C\s+\S+)?\s+(?:commit|merge|am|cherry-pick|revert)\b|" + MAKE_READY + r")"
+# command prefixes that still run the next word: `nohup x`, `if x`, `VAR=v x`
+PREFIX = r"(?:(?:nohup|exec|time|env|if|while|until|!)\s+|\w+=\S*\s+)*"
+# a script run in this shell or a child: `bash|sh|zsh [-flags] FILE`, `source|. FILE`, or `./FILE`
+SCRIPT_CALL = (
+    CMD + PREFIX
+    + r"(?P<shell>(?:bash|sh|zsh)(?P<flags>(?:\s+-\w+)*)\s+|(?:source|\.)\s+)?"
+    + r"(?P<file>\"[^\"]+\"|'[^']+'|[^\s;&|()<>'\"]+)"
+)
+SCRIPT_READ_LIMIT = 256 * 1024
 SELF = "~/.scripts/claude-gate"
 
 
@@ -54,14 +66,19 @@ def target_dir(command, cwd, verb_re):
     m = re.search(verb_re, command)
     if not m:
         return None
-    path = cwd
-    cds = re.findall(r"(?:^|[;&|]\s*)cd\s+(\"[^\"]+\"|'[^']+'|\S+)", command[: m.start()])
-    if cds:
-        path = os.path.join(path, os.path.expanduser(cds[-1].strip("\"'")))
+    path = cwd_at(command, cwd, m.start())
     c = re.search(r"\s-C\s+(\S+)", m.group(0))
     if c:
         path = os.path.join(path, os.path.expanduser(c.group(1).strip("\"'")))
     return path
+
+
+def cwd_at(command, cwd, pos):
+    """Directory the shell is in at offset POS: CWD after the last `cd x` before it."""
+    cds = re.findall(r"(?:^|[;&|]\s*)cd\s+(\"[^\"]+\"|'[^']+'|\S+)", command[:pos])
+    if not cds:
+        return cwd
+    return os.path.join(cwd, os.path.expanduser(cds[-1].strip("\"'")))
 
 
 def toplevel(path):
@@ -177,7 +194,7 @@ def push_refusal(top, args):
         f"Push gate: no green `make ready` recorded for the pushed tree in {top}.{hint} "
         "A run counts when make exits 0 on exactly the tree you push (no uncommitted or "
         "untracked leftovers) and no file changed while it ran; background runs and pipes "
-        "are fine. Commit, rerun `make ready > LOG 2>&1 && tail LOG`, then push."
+        "are fine, but a run started from a script file is not recorded. Commit, rerun `make ready > LOG 2>&1 && tail LOG`, then push."
     )
 
 
@@ -273,8 +290,47 @@ def record_cli(args):
             f.write((top or args[2]) + "\n")
 
 
+def script_runs_ready(path):
+    """PATH is a readable local text file whose code (not comments or quoted text in
+    command position) calls `make ready`. Read only, bounded; never executed."""
+    if not os.path.isfile(path):
+        return False  # missing, a directory, or a FIFO that would block the read
+    try:
+        with open(path, "rb") as f:
+            data = f.read(SCRIPT_READ_LIMIT)
+    except OSError:
+        return False
+    if b"\0" in data[:4096]:
+        return False  # a binary
+    code = re.sub(r"(?:^|(?<=\s))#.*", "", mask_heredocs(data.decode(errors="ignore")))
+    return re.search(CMD + PREFIX + MAKE_READY, code) is not None
+
+
+def script_with_ready(command, cwd):
+    """The first script file COMMAND runs that calls `make ready`, else None."""
+    for m in re.finditer(SCRIPT_CALL, command):
+        word = m.group("file")
+        if re.search(r"-\w*c", m.group("flags") or ""):
+            continue  # `bash -c CODE`: the word is code, not a file
+        if not m.group("shell") and "/" not in word:
+            continue  # a plain command looked up on PATH
+        path = os.path.join(cwd_at(command, cwd, m.start()), os.path.expanduser(word.strip("\"'")))
+        if "$" in path or "`" in path:
+            continue  # unresolved without running the shell
+        if script_runs_ready(path):
+            return word
+    return None
+
+
 def pre_tool_use(command, cwd):
     command = mask_heredocs(command)
+    script = script_with_ready(command, cwd)
+    if script:
+        decide(
+            "deny",
+            f"`make ready` inside a script ({script}) is not recorded for the push gate. "
+            "Write it directly in the Bash call; wait loops can stay in front of it.",
+        )
     checks = re.search(CMD + r"gh\s+pr\s+checks\b[^;&|]*", command)
     if checks and (
         "--watch" in checks.group(0)
