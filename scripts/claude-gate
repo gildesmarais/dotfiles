@@ -3,8 +3,9 @@
 
   - `claude-gate UPSTREAM...` runs the upstream hook (`rtk hook claude`) first and
     builds on its rewrite, so one hook owns the command's final form;
-  - wraps each `make ready` so the shell records its tree when make exits 0:
-    the record happens where make ran, so background runs and pipes count;
+  - wraps each `make ready` (bare or after `mise exec --`) so the shell records its
+    tree when make exits 0: the record happens where make ran, so background runs
+    and pipes count; partial targets such as `ready-build` are never recorded;
   - refuses a call that runs a local script file (`bash x.sh`, `source x`,
     `./x.sh`) whose code calls `make ready`: no record would be written, so
     the push would be refused after the full run;
@@ -26,6 +27,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,7 +36,11 @@ STATE = os.environ.get("CLAUDE_GATE_STATE") or os.path.expanduser("~/.local/stat
 # a verb in command position: line start, after a shell separator, or after do/then;
 # the rtk hook may already have rewritten `make`/`git` to `rtk make`/`rtk git`
 CMD = r"(?:^|[;&|(]\s*|\n\s*|\b(?:do|then)\s+)(?:rtk\s+)?"
-MAKE_READY = r"make(?:\s+-C\s+(\S+))?\s+ready\b"
+# `mise exec [tools and flags] --`, whose exit code is make's; not with -C/--cd, which
+# would test another directory than the one recorded
+MISE = r"mise\s+(?:exec|x)(?:\s+(?!--\s|-C|--cd)[^\s;&|()<>]+)*\s+--\s+"
+# the full target only: `ready-build` or `ready-test` prove a part, never the push
+MAKE_READY = r"(?:" + MISE + r")?make(?:\s+-C\s+(\S+))?\s+ready(?![^\s;&|()<>\"'`}])"
 # a `make ready` call with its arguments and redirections, up to the next separator
 MAKE_READY_CALL = r"((?:^|[;&|(]\s*|\n\s*|\b(?:do|then)\s+))((?:rtk\s+)?" + MAKE_READY + r"(?:[0-9]?>&[0-9]|[^;&|\n])*)"
 PUSH = r"git(?:\s+-C\s+\S+)?\s+push\b"
@@ -106,6 +112,7 @@ def working_tree(top):
         if index and os.path.exists(index):
             with open(index, "rb") as src, open(tmp_path, "wb") as dst:
                 dst.write(src.read())
+            shutil.copystat(index, tmp_path)  # git trusts file stats older than its index
         env = dict(os.environ, GIT_INDEX_FILE=tmp_path)
         if git(top, "add", "-A", env=env) is None:
             return None
