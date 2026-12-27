@@ -48,13 +48,13 @@ Every spawn passes `model`: mechanical → `haiku`, low; slice or research → `
 
 1. **Bounds:** branch descends from Base, worktree clean, `git diff --name-only <base> <branch>` ⊆ whitelist, only the Hand's commits, no conflict markers.
 2. **Slice checks:** the Brain runs (never Fix) lint, targeted tests, one build showing changed files' compiler warnings, acceptance where fixtures resolve; exit 0 observed, tests ran (else rerun). Full gate per slice only on a build-system, dependency or strict-warning change, or `AGENTS.md` rule.
-3. **Review:** per SKILL.md Handoff, started at its commit, parallel to tests and next slice; verdict before the full gate. Readiness No → Reject (PR review: fix slice from Findings); Conditional without Critical, better than trunk → land it, findings go to the next slice, no re-review.
+3. **Review:** per SKILL.md Handoff, started at its commit, parallel to tests and next slice; verdict before the full gate. Readiness No → Reject (PR review: fix slice from Findings); Conditional without Critical or open security finding, better than trunk → land it, findings → next slice, no re-review.
 4. **Land:** one full gate per combined version, exit 0 in the pushed checkout; never bypass a push gate. PR flow → `git fetch . <slice>:<pr branch>`; after its last slice, push, `pull-request` `open`, CI in background. Direct-to-main → clean tree and HEAD == expected → `git merge --ff-only`; dirty or moved HEAD = another writer → interrupt, re-plan. Non-ff → Update variant, re-verify. Each Land syncs its Status.
 5. **Reject:** resumable Hand → one `SendMessage` correction, re-verify; else retry once from the PR branch's head, `Ruled out` and `Prior attempt` from the diagnosis. Data safety: a third review No drops the slice from the release.
 
 ## Slices and PRs
 
-- **PR shape:** one PR per outcome a reviewer judges in one sitting, no size cap; slices run sequentially from its head. Split only at a risk boundary (migration, public API, auth/secrets) or unrelated outcome; small fixes ride on the open PR.
+- **PR shape:** one PR per outcome a reviewer judges in one sitting, no size cap; slices run sequentially from its head. Split only at a risk boundary (migration, public API, auth/secrets) or unrelated outcome; small fixes ride the open PR.
 - **Wave:** ≥3 independent same-shape slices in different PRs → one `Workflow`.
 - **Branch:** PR `<TICKET>-<outcome>` else `brain/<goal>-<outcome>`; slice `<pr branch>--<slice>`. One `<repo>/.claude/worktrees/<name>` per PR via `make worktree`, else `git worktree add`; share package caches, never build output. ≤3 builds at once, 1 when load > 4× `hw.ncpu` or disk < 20 GB; at 5-minute load ≥ 30 start no test, gate or measurement, pause running ones, re-check every ≥5 minutes (research → `sonnet`, scans `rg`); delete a done slice's build output, warm worktree excepted. No stacks: a dependent slice branches from trunk after its parent merges.
 - **CI:** red → a Hand fixes it, two attempts, else draft with a residual.
@@ -74,7 +74,7 @@ After each verdict, fold `Discoveries` and `Ruled out` into the Backlog: unknown
 
 ## Unattended
 
-Before dark: read every ticket body, pick promptless work the gate alone finishes with the screen locked, by value and gate cost; slow or screen-bound suites only for touched surfaces, capped, rest a manual checklist; no heavy restructuring. One warm worktree per repo; measure the gate on main first, scale from last run's throughput. End: no worktrees, stashes or merged branches left; resume note; red main leads next run.
+Before dark: read every ticket body, pick promptless work the gate alone finishes with the screen locked, by value and gate cost; slow or screen-bound suites only for touched surfaces, capped, rest a manual checklist; no heavy restructuring. One warm worktree per repo; measure the gate on main first, scale from last run's throughput. End: no worktrees, stashes or merged branches; resume note; red main leads next run.
 
 ## Report up
 
