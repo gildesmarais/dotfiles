@@ -16,7 +16,7 @@ words:
   architecture/reference/refactor-boundaries.md: 311
   architecture/reference/refactor-types.md: 280
   architecture/reference/structure-survey.md: 326
-  brain/SKILL.md: 714
+  brain/SKILL.md: 718
   brain/reference/consult.md: 383
   brain/reference/orchestrate.md: 1345
   communication/SKILL.md: 230
@@ -25,7 +25,7 @@ words:
   communication/reference/project-update.md: 105
   communication/reference/slack-message.md: 277
   communication/reference/sprint-update.md: 430
-  dev/SKILL.md: 583
+  dev/SKILL.md: 610
   communication/reference/outward-text.md: 357
   dev/reference/plan.md: 264
   dev/reference/surgical-laws.md: 150

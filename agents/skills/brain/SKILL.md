@@ -38,7 +38,7 @@ Hard limits:
 
 On switching to `orchestrate`:
 
-1. **Repos:** per repo root, default branch, baseline SHA, gate `make ready`, loop `make check`, fixer; missing or off CI → first slice adds them (research-only skip).
+1. **Repos:** per repo root, default branch, baseline SHA, gate `make ready`, loop `make check`, fixer; missing or off CI → first slice adds them per `dev` **CI cost** (research-only skip).
 2. **Align:** grill and contract (orchestrate **Align**); resumed Contract skips it.
 3. **Ledger:** open or resume it; after `/compact` or restart re-read only it.
 4. **Backlog:** cut the contract into slices: PO hat for value and order (`gate`, `story-slice`), architect hat for seams and each slice's `surgical` | `design` call, UI behind an operator-approved mock on real data; before a first deploy, a security slice unasked (audit, access matrix, fuzzing, mutation tests); start silently.

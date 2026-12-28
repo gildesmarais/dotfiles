@@ -44,6 +44,7 @@ Single Build entry. Repo `AGENTS.md` overrides these defaults. Vocabulary: [`../
 6. **Ordered identifiers** other branches also mint (migration versions, numbered files, sequence ids) come from the framework generator or the clock, never hand-picked; re-check duplicates after merging the base.
 7. **Worktree** only when the checkout is dirty, another writer may be active, or work runs in parallel; remove it after the PR opens. Skip as a Hand or inside a worktree.
 8. **Scope:** out-of-scope finds go to Ledger `Discoveries`.
+9. **CI cost:** Linux; sub-minute checks join a job; macOS only path-filtered or on release; timeout ≈2× a run. `AGENTS.md` CI policy wins; `release-only`/`none` counts as set.
 
 ## Branch reference
 
