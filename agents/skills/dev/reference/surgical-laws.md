@@ -15,7 +15,7 @@ Load on tests, dual delivery paths, acceptance, bulk data, version bumps.
 Self-check each new or changed test:
 
 - **Independent:** known outputs from controlled inputs, never the formula recomputed; config/reference values read from source or pinned in-test, never hard-coded; setup survives config changes.
-- **Can fail:** fail on no-raise; no asserts in may-not-run loops or branches, always-empty-id queries, constant asserts, or mocking the unit under test; stubs never reimplement logic.
+- **Can fail:** fail on no-raise; no asserts in may-not-run loops or branches, always-empty-id queries, constant asserts, or mocking the unit under test; stubs never reimplement logic; assert outcomes, not calls.
 - **No copy asserts:** copy, markup, CSS, translations, messages, snapshot shape, config-as-literal, framework behaviour, unless a contract (API schema, DB constraint, a11y, public API).
 - **Never weaken red:** find the cause; never skip, delete, loosen, or comment it out.
 - **No tautology:** restating a collaborator's return, or another layer's scenario without a discriminating difference, is no test.

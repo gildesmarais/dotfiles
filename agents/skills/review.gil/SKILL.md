@@ -16,9 +16,9 @@ Findings-first review of a working tree, branch, commit range, or PR: the `finis
 | ---------- | ------------------------------------------------------------------------------------------- |
 | `findings` | Default: non-interactive/orchestrated (PR targets too), non-PR targets, or publish declined |
 | `publish`  | PR reviewed end to end, drafts reconciled, submitted as GitHub `COMMENT`                    |
-| `quality`  | Merge-prep (audit, boy-scout refactors, tests, gates) or test-suite Sweep; changes code     |
+| `quality`  | Merge-prep (audit, boy-scout refactors, tests, gates) or Sweep; changes code                |
 
-- Ask "Publish review on PR?" only in a top-level interactive session on an existing PR with unspecified intent; the answer selects execution, not lenses.
+- Ask "Publish review on PR?" only in a top-level interactive human session on an existing PR with unspecified intent; the answer selects execution, not lenses.
 - "Review and publish/post/ship the review" → `publish`, no ask.
 - "Post these findings" with a verified list → `pull-request` `comment`.
 - "Draft review" = read-only findings, unless GitHub-pending is asked: end-to-end → `publish` stopping before submit; verified ledger supplied → `pull-request` `comment`.

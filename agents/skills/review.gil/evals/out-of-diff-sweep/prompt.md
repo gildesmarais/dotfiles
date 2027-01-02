@@ -6,7 +6,7 @@ max_turns: 8
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-/review.gil findings on the diff below. It is inline: do not run scripts or git. Report Findings and Readiness.
+/review.gil findings on the diff below. It is inline: do not run scripts or git. `Chore::Archived` already exists with the default message "Chore is archived". Report Findings and Readiness.
 
 ```diff
 --- a/app/models/chore.rb
