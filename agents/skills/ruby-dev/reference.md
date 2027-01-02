@@ -11,7 +11,7 @@ Ruby/RSpec postures; craft → `architecture`, test rules → `dev` surgical-law
 ## RSpec suite hygiene
 
 4. Matrices → table rows or `it_behaves_like`, not copy-paste contexts.
-5. Same scenario across layers: one authoritative layer (integration first) plus one smoke.
+5. Same scenario across layers → `dev` surgical-laws **No tautology**.
 6. RuboCop `ExampleLength` / `MultipleExpectations` on a discriminating multi-assert → `:aggregate_failures`; don't split.
 7. `Dir.glob` loader for a missing `spec/support/shared_examples` → add real examples or remove the loader.
 

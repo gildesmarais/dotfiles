@@ -56,5 +56,5 @@ Scripts resolve relative to this skill directory. `quality` skips this and runs 
 ## Completion criteria
 
 - **`findings`**: lenses applied; Critical empty/owned; Important owned/rationale; readiness Yes/No/Conditional; finish shape; no GitHub writes.
-- **`quality`**: audit table (or empty); commit stack done/empty; gates green; P0/P1 fixed or listed.
+- **`quality`**: audit/Sweep table (or empty); commit stack done/empty; gates green; P0/P1 fixed or listed.
 - **`publish`**: fresh ledger on PR head SHA; drafts reconciled; `COMMENT` or PENDING (draft-only); URLs; no code.

@@ -54,10 +54,10 @@ Structural dual homes / layer inversion → name `architecture` branches; CSS/to
 
 ## Sweep
 
-On "sweep tests in <path>" (path is scope): Phase 0, one Hand per disjoint test dir, ≤10 delete/merge candidates, targeted runs.
+On "sweep tests in <path>": Phase 0 only, scope that path; one Hand per disjoint test dir, each in its own worktree, else serial; ≤10 proofs; targeted runs.
 
-1. **Inventory:** each test and what it pins.
+1. **Inventory:** each test, what it pins.
 2. **Classify** per surgical-laws: keep/rewrite/merge/delete.
-3. **Prove deletes:** break the pinned production branch; a kept test must fail, else rewrite. Revert the break.
-4. **Assure value:** breaks still fail; gate green; count and runtime before/after.
-5. **Deliver:** PR per test target, `test(...)` commits; body maps deletes to covering tests.
+3. **Prove:** tests pinning nothing (copy, framework, tautology, can't-fail) go unproved; a pinning delete/merge needs a kept test failing on the broken branch, else rewrite; revert.
+4. **Assure value:** re-break each, confirm failure, revert; gate green; count, runtime before/after.
+5. **Deliver:** PR per test target, `test(...)` commits; body lists deletes, each proved one with its covering test.
