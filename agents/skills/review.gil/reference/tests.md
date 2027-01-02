@@ -3,7 +3,7 @@
 ## Scope
 
 - Judge changed tests only, against [`../../dev/reference/surgical-laws.md`](../../dev/reference/surgical-laws.md); no stricter private rules.
-- Blocking (Critical, Readiness No) only when no test in the diff can fail for the changed behaviour: missing, skipped, deleted, loosened, or unable to fail.
+- Blocking (Critical, Readiness No) only when no test in the diff can fail for the changed behaviour: missing, skipped, deleted, loosened so it cannot fail, or unable to fail.
 - Other test findings never set Readiness No; landing and re-review follow `SKILL.md` Handoff.
 - Low-value tests in files outside the diff are never findings, only `quality` Sweep candidates.
 

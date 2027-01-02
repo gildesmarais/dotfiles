@@ -28,7 +28,7 @@ words:
   dev/SKILL.md: 610
   communication/reference/outward-text.md: 357
   dev/reference/plan.md: 264
-  dev/reference/surgical-laws.md: 395
+  dev/reference/surgical-laws.md: 397
   docs/SKILL.md: 287
   docs/reference/architecture.md: 224
   docs/reference/editor.md: 212
@@ -84,7 +84,7 @@ words:
   review.gil/reference/publish.md: 332
   review.gil/reference/quality.md: 552
   review.gil/reference/security.md: 277
-  review.gil/reference/tests.md: 150
+  review.gil/reference/tests.md: 154
   ruby-dev/SKILL.md: 259
   ruby-dev/reference.md: 229
   ruby-on-rails-dev/SKILL.md: 220

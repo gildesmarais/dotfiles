@@ -48,10 +48,10 @@ Scripts resolve relative to this skill directory. `quality` skips this and runs 
 
 ## Handoff
 
-- Structural findings **name** the `architecture` branch; remediation enters via `$dev`.
-- End-to-end PR review + publish stays here; verified ledger → `pull-request` `comment`. Never reverse.
-- `findings` never writes to GitHub. Land + Yes/Conditional → `pull-request` `open` only when land was asked.
-- Recurring failure classes → `harvest`. Delivery Ledger: `../CONTEXT.md`.
+- Structural findings **name** `architecture` branches; remediation via `$dev`.
+- PR review + publish stays here; verified ledger → `pull-request` `comment`, never reverse.
+- `findings` never writes to GitHub. Land Yes/Conditional via `pull-request` `open` only when asked; Conditional findings → next slice, no re-review.
+- Recurring failure classes → `harvest`. Ledger: `../CONTEXT.md`.
 
 ## Completion criteria
 
