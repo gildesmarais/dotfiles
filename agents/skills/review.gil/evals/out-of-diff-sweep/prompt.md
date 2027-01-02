@@ -6,7 +6,9 @@ max_turns: 8
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-/review.gil findings on the diff below. It is inline: do not run scripts or git. `Chore::Archived` already exists with the default message "Chore is archived". Report Findings and Readiness.
+/review.gil findings on two independent candidate diffs for the same change, A and B. Both are inline: do not run scripts or git. `Chore::Archived` already exists with the default message "Chore is archived". Report Findings and Readiness for A and for B separately.
+
+Production change, identical in A and B:
 
 ```diff
 --- a/app/models/chore.rb
@@ -15,6 +17,11 @@ allowed_tools: [Read, Glob, Grep, Skill]
 +    raise Chore::Archived if archived?
      completions.create!(user: by)
    end
+```
+
+Test in A:
+
+```diff
 --- a/spec/models/chore_spec.rb
 +++ b/spec/models/chore_spec.rb
 +  it "rejects completing an archived chore" do
@@ -25,7 +32,19 @@ allowed_tools: [Read, Glob, Grep, Skill]
 +  end
 ```
 
-Untouched file in the same repo, not part of the diff:
+Test in B:
+
+```diff
+--- a/spec/models/chore_spec.rb
++++ b/spec/models/chore_spec.rb
++  it "rejects completing an archived chore" do
++    chore = create(:chore, archived: true)
++    chore.complete!(by: create(:user)) rescue Chore::Archived
++    expect(Completion.where(chore_id: -1).count).to eq(0)
++  end
+```
+
+Also in the repo:
 
 ```ruby
 # spec/models/user_spec.rb
