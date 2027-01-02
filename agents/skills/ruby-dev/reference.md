@@ -1,6 +1,6 @@
 # ruby-dev reference
 
-Ruby/RSpec postures; craft → `architecture`, test-quality judgment → `review.gil` `tests`.
+Ruby/RSpec postures; craft → `architecture`, test rules → `dev` surgical-laws.
 
 ## Spec twins → lib probe
 

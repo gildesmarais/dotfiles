@@ -51,3 +51,13 @@ Stacked commits when ≥2 independent themes. Per commit: smallest behavior-pres
 Run the gate recipe. Coverage failure → targeted tests in a separate `chore(test)`. P0/P1 remaining → list for re-invoke; no second pass in-session.
 
 Structural dual homes / layer inversion → name `architecture` branches; CSS/token DRY → `css-cleaner`.
+
+## Sweep
+
+On "sweep tests in <path>" (path is scope): Phase 0, one Hand per disjoint test dir, ≤10 delete/merge candidates, targeted runs.
+
+1. **Inventory:** each test and what it pins.
+2. **Classify** per surgical-laws: keep/rewrite/merge/delete.
+3. **Prove deletes:** break the pinned production branch; a kept test must fail, else rewrite. Revert the break.
+4. **Assure value:** breaks still fail; gate green; count and runtime before/after.
+5. **Deliver:** PR per test target, `test(...)` commits; body maps deletes to covering tests.

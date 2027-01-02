@@ -34,13 +34,13 @@ Read `.tool-versions` / `AGENTS.md`; default **Ruby 4.0+**. RuboCop present → 
 
 - Behavior-preserving moves: characterization or boundary coverage first.
 - Framework-lifecycle-shaped failure → load `ruby-on-rails-dev` in the same change.
-- [`reference.md`](reference.md): spec twins, RSpec hygiene, SimpleCov floors, CLI/config homes. Test-quality → `review.gil` `tests`.
+- [`reference.md`](reference.md): spec twins, RSpec hygiene, SimpleCov floors, CLI/config homes. Test-writing → `dev` surgical-laws.
 - Entrypoints: `bin/rspec`, `bundle exec rspec`, `bin/rubocop`, or project wrappers.
 
 ## Compose routes
 
 - Rails-shaped → `ruby-on-rails-dev` (with this pack).
-- Suite quality / over-mocking → `review.gil` `tests`.
+- Test review, sweeps → `review.gil` `tests`/`quality`.
 - Spec-twin dual ownership / shared rule kernels → architecture `deep-modules`.
 
 ## Handoff deltas
